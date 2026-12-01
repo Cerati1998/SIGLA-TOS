@@ -25,3 +25,6 @@ El DNI y el brevete solo los ven los roles que los necesitan. Nunca en URLs ni e
 
 ## Desactivar con Soft Deletes
 Desactivar en datos maestros se hace con Soft Deletes (`deleted_at`), no con una columna de estado. Razón: un solo dato indica si el registro está activo.
+
+## Fotos de evidencia en el S3 de SILO
+Toda foto de evidencia (dispositivos de seguridad de los lotes, certificación, checkpoint y los registros futuros que guarden evidencia) se guarda, se sirve y se borra con `PhotoStorage`, en el disco `s3` (el S3 de SILO), nunca en el disco local. Las fotos de perfil siguen en el disco `public`. Razón: decisión del usuario del 2026-12-01 (T99), para tener todas las evidencias en un solo almacenamiento privado.
