@@ -88,6 +88,29 @@ class CertificationConsultationTest extends TestCase
             ->assertSee(route('intranet.certification-photos.thumbnail', CertificationPhoto::query()->first()));
     }
 
+    public function test_a_purged_photo_shows_foto_vencida_in_the_detail_and_in_the_pdf_instead_of_the_photo(): void
+    {
+        $certification = $this->certification('ABCU1234567', closed: true);
+        $purged = CertificationPhoto::query()->firstOrFail();
+        $purged->forceFill(['purged_at' => '2028-12-01 10:00:00'])->save();
+
+        $this->actingAs($this->inspector)
+            ->get(route('intranet.certifications.show', $certification))
+            ->assertOk()
+            ->assertSee('Foto vencida, borrada el 01/12/2028')
+            ->assertDontSee(route('intranet.certification-photos.thumbnail', $purged));
+
+        $html = view('pdf.certifications.certification', [
+            ...app(DescribeCertification::class)->handle($certification),
+            'certification' => $certification,
+            'photoData' => fn (): string => '',
+            'generatedBy' => 'Inspector Uno',
+        ])->render();
+
+        $this->assertStringContainsString('Foto vencida', $html);
+        $this->assertStringContainsString('Borrada el 01/12/2028', $html);
+    }
+
     public function test_the_pdf_is_downloaded_only_from_a_closed_certification_and_carries_the_dni_of_the_driver(): void
     {
         Storage::fake('s3');

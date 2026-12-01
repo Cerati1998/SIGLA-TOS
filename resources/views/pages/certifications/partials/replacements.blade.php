@@ -33,7 +33,11 @@
                         <td class="min-w-56 px-3.5 py-3 break-words">{{ $replacement->reason }}</td>
                         <td class="px-3.5 py-3 whitespace-nowrap">{{ $replacement->replacer->name }}</td>
                         <td class="px-3.5 py-3">
-                            @if ($replacement->removedDevice->discard_photo_path !== null)
+                            @if ($replacement->removedDevice->isDiscardPhotoPurged())
+                                <div class="size-11">
+                                    <x-expired-photo :purged-at="$replacement->removedDevice->discard_photo_purged_at" compact />
+                                </div>
+                            @elseif ($replacement->removedDevice->discard_photo_path !== null)
                                 <x-wire-button xs primary title="Ver la foto del descarte" aria-label="Ver la foto del descarte de {{ $replacement->removedDevice->serial_number }}"
                                     x-on:click="show({{ \Illuminate\Support\Js::from(route('intranet.security-devices.discard-photo', $replacement->removedDevice)) }}, {{ \Illuminate\Support\Js::from($replacement->replacer->name) }}, {{ \Illuminate\Support\Js::from($replacedAt?->format('d/m/Y H:i')) }})">
                                     <i class="fa-solid fa-eye text-sm" aria-hidden="true"></i>
@@ -66,7 +70,15 @@
                     </span>
                 </div>
                 <p class="m-0 text-base break-words">«{{ $replacement->reason }}»</p>
-                @if ($replacement->removedDevice->discard_photo_path !== null)
+                @if ($replacement->removedDevice->isDiscardPhotoPurged())
+                    @php $purgedAt = $lima($replacement->removedDevice->discard_photo_purged_at); @endphp
+                    <div class="flex min-h-11 items-center gap-2.5 text-sm text-ink-muted">
+                        <div class="size-10 flex-none">
+                            <x-expired-photo :purged-at="$replacement->removedDevice->discard_photo_purged_at" compact />
+                        </div>
+                        <span aria-hidden="true">Foto del descarte vencida · borrada el {{ $purgedAt?->format('d/m/Y') }}</span>
+                    </div>
+                @elseif ($replacement->removedDevice->discard_photo_path !== null)
                     <button type="button" x-on:click="show(@js(route('intranet.security-devices.discard-photo', $replacement->removedDevice)), @js($replacement->replacer->name), @js($replacedAt?->format('d/m/Y H:i')))"
                         class="flex min-h-11 items-center gap-2.5 rounded-control border border-line bg-white py-1.5 pr-2.5 pl-1.5 text-left text-base font-medium text-brand">
                         <img src="{{ route('intranet.security-devices.discard-photo.thumbnail', $replacement->removedDevice) }}" alt="" loading="lazy" class="size-10 flex-none rounded object-cover">
