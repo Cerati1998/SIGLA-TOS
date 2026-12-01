@@ -216,6 +216,7 @@ erDiagram
     string discard_reason "null"
     string discard_photo_path "null"
     string discard_thumbnail_path "null"
+    datetime discard_photo_purged_at "null"
   }
   security_device_lot_approvals {
     bigint id PK
@@ -559,6 +560,7 @@ erDiagram
     string thumbnail_path
     bigint uploaded_by FK
     bigint superseded_by_replacement_id FK "null"
+    datetime purged_at "null"
   }
   security_device_replacements {
     bigint id PK
@@ -607,6 +609,7 @@ erDiagram
     string container_thumbnail_path "null"
     bigint container_photo_by FK "null"
     datetime container_photo_at "null"
+    datetime container_photo_purged_at "null"
     text observations "null"
     datetime closed_at "null"
     bigint closed_by FK "null"
@@ -626,6 +629,7 @@ erDiagram
     string path
     string thumbnail_path
     bigint uploaded_by FK
+    datetime purged_at "null"
   }
   checkpoint_marks {
     bigint id PK
@@ -780,6 +784,7 @@ Por ahora hay **una sola empresa** (MACROMAR LOGISTICS). El seeder solo la crea 
 | `client_secret` | text | null. **Cifrado** con `APP_KEY`. |
 | `certificate` | text | null. PEM con el certificado y su clave privada, hasta 32 KB, **cifrado** con `APP_KEY`. |
 | `production` | boolean | Por defecto `false`. |
+| `photo_retention_days` | smallint unsigned null | Días que se guardan las fotos de evidencia, de 360 a 730 (H43). Null: 730 días (2 años). `photos:purge-expired` borra cada día, a las 3:00 de Lima, las fotos cuyo plazo venció, contado desde que se guardó cada una. La foto de los dispositivos GPS no vence. |
 | `timestamps` | | |
 
 Los datos de facturación solo se guardan: SIGLA no factura todavía y ningún proceso los usa (decisión del usuario del 2026-11-04). Las credenciales no van en seeders, no se devuelven al navegador ni se serializan. Si se cambia `APP_KEY`, hay que declarar la anterior en `APP_PREVIOUS_KEYS`; si se pierde, hay que volver a cargarlas.
@@ -891,6 +896,7 @@ Un lote se quita de su anuncio, con sus dispositivos, solo si ninguno de ellos c
 | `discard_reason` | varchar(255) (null) | Motivo del descarte, obligatorio al descartar (T65). |
 | `discard_photo_path` | varchar(255) (null) | Ruta de la foto del descarte en el S3 de SILO (T99), obligatoria al descartar (T77). Los dispositivos de un kit inhabilitado al anular su asignación comparten la foto del kit (H32). |
 | `discard_thumbnail_path` | varchar(255) (null) | Ruta de su miniatura (T77). |
+| `discard_photo_purged_at` | timestamp (null) | Cuándo se borraron los archivos de la foto del descarte porque venció su plazo (H43). Las rutas se conservan; la pantalla muestra «Foto vencida». Los dispositivos que comparten la foto se marcan juntos. |
 | `timestamps` | | |
 
 El anuncio, sus lotes nuevos y sus dispositivos se guardan en una sola transacción: si una serie ya existe, o dos lotes del anuncio traen la misma, no se guarda nada (H07, criterios 6 y 7; H37, criterios 4 y 5; `ReceiveSecurityDeviceLots`). Se descartó `location` del ER. La migración de H29 pasó a `inactive` los dispositivos que estaban `available`, porque ninguno tenía la aprobación registrada.
@@ -1246,6 +1252,7 @@ Las fotos de cada paso (H18), de 1 a n, sin máximo. Se toman con la cámara del
 | `thumbnail_path` | varchar(255) | Ruta de la miniatura, en la subcarpeta `thumbnails`. |
 | `uploaded_by` | bigint FK → `users.id` | Quién la subió. Al reemplazarla, quien la reemplazó. |
 | `superseded_by_replacement_id` | bigint FK → `security_device_replacements.id`, null | El reemplazo de un dispositivo de la sección que dejó la foto sin valor (H38). Se conserva y se ve como «antes del reemplazo», pero no cuenta: la sección necesita una foto con este campo en null. |
+| `purged_at` | timestamp null | Cuándo se borraron sus archivos porque venció su plazo (H43). El registro y sus rutas se conservan, y sigue contando para su sección; la pantalla y el PDF muestran «Foto vencida». |
 | `timestamps` | | `created_at` es la fecha y hora de la subida; al reemplazar la foto, toma la del reemplazo. |
 
 ### 5.26 `security_device_replacements` · `en código`
@@ -1278,6 +1285,7 @@ El checkpoint de una certificación (H34): uno por certificación. Nace la prime
 | `container_thumbnail_path` | varchar(255) null | Su miniatura. |
 | `container_photo_by` | bigint FK → `users.id` null | Quién tomó la foto del contenedor. |
 | `container_photo_at` | datetime null | Cuándo la tomó. |
+| `container_photo_purged_at` | datetime null | Cuándo se borraron sus archivos porque venció su plazo (H43). Las rutas se conservan; el PDF muestra «Foto vencida». |
 | `observations` | text null | Observaciones del último paso, opcionales, hasta 2000 caracteres. Se guardan al salir del campo. |
 | `closed_at` | datetime null | Cuándo se cerró. |
 | `closed_by` | bigint FK → `users.id` null | Quién lo cerró. |
@@ -1309,6 +1317,7 @@ Las fotos del checkpoint (H34): de los pasos de fotos, de 1 a n, y las fotos ext
 | `path` | varchar(255) | Ruta de la foto. |
 | `thumbnail_path` | varchar(255) | Ruta de la miniatura, en la subcarpeta `thumbnails`. |
 | `uploaded_by` | bigint FK → `users.id` | Quién la subió; al reemplazarla, quien la reemplazó. |
+| `purged_at` | timestamp null | Cuándo se borraron sus archivos porque venció su plazo (H43). El registro y sus rutas se conservan; la pantalla y el PDF muestran «Foto vencida». |
 | `timestamps` | | `created_at` es la fecha y hora de la subida o del reemplazo. |
 
 ### 5.30 `checkpoint_marks` · `en código`

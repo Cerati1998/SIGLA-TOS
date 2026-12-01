@@ -7,7 +7,7 @@ use App\Services\PhotoStorage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Serves the photos of the certifications from the private disk, only with a session (H18).
+ * Serves the photos of the certifications from the S3 of SILO, only with a session (H18). A purged photo is gone (H43).
  */
 class CertificationPhotoController extends Controller
 {
@@ -16,6 +16,8 @@ class CertificationPhotoController extends Controller
      */
     public function show(CertificationPhoto $certificationPhoto, PhotoStorage $photoStorage): StreamedResponse
     {
+        abort_if($certificationPhoto->isPurged(), 404);
+
         return $photoStorage->response($certificationPhoto->path);
     }
 
@@ -24,6 +26,8 @@ class CertificationPhotoController extends Controller
      */
     public function thumbnail(CertificationPhoto $certificationPhoto, PhotoStorage $photoStorage): StreamedResponse
     {
+        abort_if($certificationPhoto->isPurged(), 404);
+
         return $photoStorage->response($certificationPhoto->thumbnail_path);
     }
 }

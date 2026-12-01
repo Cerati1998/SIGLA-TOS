@@ -62,13 +62,15 @@ class CertificationController extends Controller
         return Pdf::loadView('pdf.certifications.certification', [
             ...$describeCertification->handle($certification),
             'certification' => $certification,
-            'photoData' => fn (CertificationPhoto|CheckpointPhoto $photo): string => $photoStorage->resizedDataUri($photo->path, self::PDF_PHOTO_SIDE),
+            'photoData' => fn (CertificationPhoto|CheckpointPhoto $photo): string => $photo->isPurged() ? '' : $photoStorage->resizedDataUri($photo->path, self::PDF_PHOTO_SIDE),
             'checkpoint' => $closedCheckpoint === null ? null : [
                 ...$describeCheckpoint->handle($closedCheckpoint),
                 'checkpoint' => $closedCheckpoint,
-                'containerPhoto' => $closedCheckpoint->container_photo_path === null
-                    ? null
-                    : $photoStorage->resizedDataUri($closedCheckpoint->container_photo_path, self::PDF_PHOTO_SIDE),
+                'containerPhoto' => match (true) {
+                    $closedCheckpoint->container_photo_path === null => null,
+                    $closedCheckpoint->isContainerPhotoPurged() => '',
+                    default => $photoStorage->resizedDataUri($closedCheckpoint->container_photo_path, self::PDF_PHOTO_SIDE),
+                },
             ],
             'generatedBy' => $user->name,
         ])

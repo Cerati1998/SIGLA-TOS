@@ -35,11 +35,12 @@ class PhotoStorage
     }
 
     /**
-     * Delete a photo and its thumbnail.
+     * Delete a photo and its thumbnail, and tell whether the storage took the order. A failure is reported to the log by
+     * the disk.
      */
-    public function delete(StoredPhoto $storedPhoto): void
+    public function delete(StoredPhoto $storedPhoto): bool
     {
-        Storage::disk(self::DISK)->delete([$storedPhoto->path, $storedPhoto->thumbnailPath]);
+        return Storage::disk(self::DISK)->delete([$storedPhoto->path, $storedPhoto->thumbnailPath]);
     }
 
     /**

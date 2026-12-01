@@ -27,6 +27,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $client_secret
  * @property string|null $certificate
  * @property bool $production
+ * @property int|null $photo_retention_days
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -46,12 +47,28 @@ use Illuminate\Support\Carbon;
     'client_secret',
     'certificate',
     'production',
+    'photo_retention_days',
 ])]
 #[Hidden(['sol_pass', 'client_secret', 'certificate'])]
 class Company extends Model
 {
     /** @use HasFactory<CompanyFactory> */
     use HasFactory;
+
+    /**
+     * Days the photos of evidence are kept when the company leaves its retention empty: 2 years (H43).
+     */
+    public const int DEFAULT_PHOTO_RETENTION_DAYS = 730;
+
+    /**
+     * Fewest days the photos of evidence can be kept: 1 year (H43).
+     */
+    public const int MIN_PHOTO_RETENTION_DAYS = 360;
+
+    /**
+     * Most days the photos of evidence can be kept: 2 years (H43).
+     */
+    public const int MAX_PHOTO_RETENTION_DAYS = 730;
 
     /**
      * Get the attributes that should be cast.
@@ -65,6 +82,7 @@ class Company extends Model
             'client_secret' => 'encrypted',
             'certificate' => 'encrypted',
             'production' => 'boolean',
+            'photo_retention_days' => 'integer',
         ];
     }
 
@@ -96,5 +114,14 @@ class Company extends Model
     public function logoUrl(): ?string
     {
         return $this->logo_path !== null ? asset('storage/'.$this->logo_path) : null;
+    }
+
+    /**
+     * Get how many days the photos of evidence are kept: the retention of the company, or 730 days when it is empty
+     * (H43).
+     */
+    public function photoRetentionDays(): int
+    {
+        return $this->photo_retention_days ?? self::DEFAULT_PHOTO_RETENTION_DAYS;
     }
 }

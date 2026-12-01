@@ -11,7 +11,11 @@
                     <p class="m-0 text-base break-words">{{ $device->discard_reason ?? '—' }}</p>
                 </div>
 
-                @if ($device->discard_thumbnail_path !== null)
+                @if ($device->isDiscardPhotoPurged())
+                    <div class="h-48">
+                        <x-expired-photo :purged-at="$device->discard_photo_purged_at" />
+                    </div>
+                @elseif ($device->discard_thumbnail_path !== null)
                     <button type="button" x-on:click="viewerOpen = true" class="block cursor-zoom-in overflow-hidden rounded-card" aria-label="Ver la foto en grande">
                         <img src="{{ route('intranet.security-devices.discard-photo.thumbnail', $device) }}" alt="Foto del descarte de {{ $device->serial_number }}" class="h-48 w-full object-cover">
                     </button>
@@ -35,7 +39,7 @@
         </x-slot:footer>
     </x-wire-modal-card>
 
-    @if ($device?->discard_photo_path !== null)
+    @if ($device?->discard_photo_path !== null && ! $device->isDiscardPhotoPurged())
         <template x-teleport="body">
             <div x-show="viewerOpen" x-cloak role="dialog" aria-modal="true" aria-label="Foto del descarte de {{ $device->serial_number }}" x-on:keydown.escape.window="viewerOpen = false" class="fixed inset-0 z-70 flex flex-col bg-ink text-white">
                 <div class="flex h-16 flex-none items-center justify-between px-4">

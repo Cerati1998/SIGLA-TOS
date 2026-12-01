@@ -26,6 +26,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $discard_reason
  * @property string|null $discard_photo_path
  * @property string|null $discard_thumbnail_path
+ * @property Carbon|null $discard_photo_purged_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read SecurityDeviceLot $lot
@@ -50,6 +51,7 @@ class SecurityDevice extends Model
         return [
             'status' => SecurityDeviceStatus::class,
             'discarded_at' => 'datetime',
+            'discard_photo_purged_at' => 'datetime',
         ];
     }
 
@@ -112,5 +114,13 @@ class SecurityDevice extends Model
     public function bulkDispatches(): BelongsToMany
     {
         return $this->belongsToMany(BulkDispatch::class, 'bulk_dispatch_items')->withTimestamps();
+    }
+
+    /**
+     * Whether the photo of the discard was purged from the S3 of SILO because its retention ran out (H43).
+     */
+    public function isDiscardPhotoPurged(): bool
+    {
+        return $this->discard_photo_purged_at !== null;
     }
 }

@@ -193,6 +193,12 @@
                     @else
                         <div class="grid grid-cols-4 gap-2 sm:grid-cols-6">
                             @foreach ($currentPhotos as $photo)
+                                @if ($photo->isPurged())
+                                    <div wire:key="photo-{{ $photo->id }}" class="aspect-square max-md:min-h-11">
+                                        <x-expired-photo :purged-at="$photo->purged_at" />
+                                    </div>
+                                    @continue
+                                @endif
                                 <button type="button" wire:key="photo-{{ $photo->id }}"
                                     x-on:click="show(@js(route('intranet.certification-photos.show', $photo)), @js($photo->uploader->name), @js($lima($photo->created_at)?->format('d/m/Y H:i')))"
                                     class="aspect-square overflow-hidden rounded-control border border-line bg-surface max-md:min-h-11"
@@ -215,6 +221,12 @@
                         <span class="pt-1.5 text-sm text-ink-muted">{{ $oldPhotos->last()?->supersedingReplacement?->isFromReinspection() ? 'Antes de la reinspección' : 'Antes del reemplazo' }} · {{ $oldPhotos->count() }}, ya no cuentan</span>
                         <div class="grid grid-cols-4 gap-2 sm:grid-cols-6">
                             @foreach ($oldPhotos as $photo)
+                                @if ($photo->isPurged())
+                                    <div wire:key="old-photo-{{ $photo->id }}" class="aspect-square opacity-55 max-md:min-h-11">
+                                        <x-expired-photo :purged-at="$photo->purged_at" />
+                                    </div>
+                                    @continue
+                                @endif
                                 <button type="button" wire:key="old-photo-{{ $photo->id }}"
                                     x-on:click="show(@js(route('intranet.certification-photos.show', $photo)), @js($photo->uploader->name), @js($lima($photo->created_at)?->format('d/m/Y H:i')))"
                                     class="aspect-square overflow-hidden rounded-control border border-line bg-surface opacity-55 max-md:min-h-11"

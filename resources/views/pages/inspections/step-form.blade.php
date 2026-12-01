@@ -183,6 +183,12 @@
 
                         <div class="grid grid-cols-2 gap-2.5 md:grid-cols-5">
                             @foreach ($currentPhotos as $photo)
+                                @if ($photo->isPurged())
+                                    <div wire:key="photo-{{ $photo->id }}" class="aspect-square">
+                                        <x-expired-photo :purged-at="$photo->purged_at" />
+                                    </div>
+                                    @continue
+                                @endif
                                 <div wire:key="photo-{{ $photo->id }}" class="relative aspect-square overflow-hidden rounded-lg bg-control"
                                     x-bind:class="isMenuOf({{ $photo->id }}) && 'outline-3 outline-offset-2 outline-brand'">
                                     <button type="button" x-on:click="tapPhoto(@js($viewed($step, $photo, false)))" class="absolute inset-0 size-full" aria-label="Foto {{ $loop->iteration }}">
@@ -235,6 +241,12 @@
                             </div>
                             <div class="grid grid-cols-2 gap-2.5 md:grid-cols-5">
                                 @foreach ($oldPhotos as $photo)
+                                    @if ($photo->isPurged())
+                                        <div wire:key="old-photo-{{ $photo->id }}" class="aspect-square opacity-55">
+                                            <x-expired-photo :purged-at="$photo->purged_at" />
+                                        </div>
+                                        @continue
+                                    @endif
                                     <button type="button" wire:key="old-photo-{{ $photo->id }}"
                                         x-on:click="openViewer(@js($viewed($step, $photo, true)))"
                                         class="relative aspect-square overflow-hidden rounded-lg bg-control opacity-55" aria-label="Ver la foto {{ $loop->iteration }}, {{ $oldLabel($photo) }}">

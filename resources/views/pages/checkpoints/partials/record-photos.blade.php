@@ -9,6 +9,12 @@
     @endphp
     <div class="grid grid-cols-3 gap-2 sm:grid-cols-6">
         @foreach ($photos as $photo)
+            @if ($photo->isPurged())
+                <div wire:key="photo-{{ $photo->id }}" class="aspect-square max-md:min-h-11">
+                    <x-expired-photo :purged-at="$photo->purged_at" />
+                </div>
+                @continue
+            @endif
             <button type="button" wire:key="photo-{{ $photo->id }}"
                 x-on:click="show(@js(route('intranet.checkpoint-photos.show', $photo)), @js($photo->uploader->name), @js($lima($photo->created_at)?->format('d/m/Y H:i')))"
                 class="aspect-square overflow-hidden rounded-control border border-line bg-surface max-md:min-h-11"
