@@ -48,14 +48,19 @@ Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas siguen desde T98. 
 - [ ] **T102** · Armar y aprobar las historias de E10 que salieron de la daily del 2026-11-27, sin construirlas: el despacho del candado desde bodega, vinculado a un kit, y el candado como dato del despacho; reasignar un candado desde bodega si falla la inspección; el aviso en la certificación para instalar el candado y en el checkpoint para retirarlo, con su bitácora desde la instalación hasta el retiro, y la consulta con los hitos (certificación, instalación, checkpoint, reinspección, reasignación y retiro) y su detalle. Cada historia queda en el backlog con sus criterios y sus suposiciones cerradas. Quién: Scrum Master con Claude Code. 2 h.
 - [ ] **T103** · Revisiones a 390 px pendientes del Sprint 4: las pantallas de H39 (T90) y H40 (T92), y la foto del contenedor del checkpoint (H34, T70) con un contenedor real. Lo que se encuentre se anota como tarea propia (acuerdo 5). Quién: Scrum Master. 0.5 h.
 
+### Corrección encontrada el 2026-12-01
+Encontrada al intentar el merge del PR #139 (plan del sprint): la verificación de GitHub falló al migrar desde cero. Agregada al sprint el 2026-12-01 por el acuerdo 5. Las horas son una propuesta de Claude Code.
+- [x] **T104** · H33 y T93 · El sistema vuelve a levantar desde cero. La migración que carga el catálogo de secciones (2026-11-24) corre `CertificationSectionCatalogSeeder`, que desde T93 marca `skips_reinspection`, una columna que recién crea la migración del 2026-11-27; en una base nueva, como la de la verificación de GitHub, fallaba con «Unknown column 'skips_reinspection'». El seeder marca la columna solo si ya existe: en una base nueva la marca la migración del 2026-11-27, que ya marca «Verificación de cinta de puerta» por su nombre. Producción no cambia, porque esa migración ya corrió. No cambia la pantalla. Quién: Claude Code. 0.25 h. (Hecho el 2026-12-01 con Claude Code, PR #139, en la rama del plan, porque sin ella el PR no pasa la verificación. Unas 0.2 h reales. Se probó con `migrate` desde cero en una base aparte: corren las 79 migraciones, quedan las 45 secciones y solo la cinta de puerta lleva la marca. El error venía de `main` desde T93, PR #132.)
+
 ## Total estimado
 | Bloque | Tareas | Horas |
 | --- | --- | --- |
 | Pedidos nuevos del 2026-12-01 | T98, T99 | 2.75 h |
 | Pendientes del Sprint 4 | T100, T101, T102, T103 | 4.5 h |
-| **Total** | | **7.25 h** |
+| Corrección encontrada el 2026-12-01 | T104 | 0.25 h |
+| **Total** | | **7.5 h** |
 
-Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen, que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
+Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, agregada el 2026-12-01), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
 
 ## Orden de trabajo
 Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión pendiente (T100), un diseño sin aprobar (T98) o las credenciales de SILO en el `.env` (T99).
@@ -68,6 +73,7 @@ Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión p
 | 4 | T101 · H43 · Retención de fotos | `feature/H43-retencion-fotos` | rama de T99 | T100 |
 | — | T102 · Historias de E10 | `docs/T102-historias-e10` | `main` | nada |
 | — | T103 · Revisiones a 390 px | — | — | nada |
+| — | T104 · Levantar desde cero | `docs/sprint-5-plan` | `main` | nada |
 
 - **Orden de merge:** T99 antes de T101.
 - **Si T99 cambia** por la revisión, Claude Code lleva el cambio a la rama de T101 antes de pedir su visto bueno.
