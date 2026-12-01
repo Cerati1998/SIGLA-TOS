@@ -53,7 +53,7 @@ Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas siguen desde T98. 
     - qué se ve en lugar de la foto, en la pantalla y en el PDF;
     - cada cuánto corre la tarea.
   - Quién: Scrum Master con Claude Code. 0.5 h. Frena a T101.
-  - (Hecho el 2026-12-01: el usuario cerró las seis suposiciones y aprobó H43 ese día. La tarea de borrado es el comando `photos:purge-expired`, que corre cada día a las 3:00 a. m. y también a mano.)
+  - (Hecho el 2026-12-01, PR #144; la marca del PR va en el de T101, porque el #144 se fusionó antes de anotarla. El usuario cerró las seis suposiciones y aprobó H43 ese día. La tarea de borrado es el comando `photos:purge-expired`, que corre cada día a las 3:00 a. m. y también a mano.)
 - [ ] **T101** · H43 · Retención de fotos. Construir lo aprobado en T100:
   - el dato «Retención de fotos (días)» en la empresa, con su migración y su campo en la pantalla de la empresa (H27);
   - la tarea programada diaria que borra del S3 de SILO, con `PhotoStorage`, las fotos de evidencia vencidas, con sus miniaturas;
