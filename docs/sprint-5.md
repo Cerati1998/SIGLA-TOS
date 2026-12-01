@@ -39,7 +39,7 @@ Propuestos en `docs/sprint-4-report.md` (sección 9.2). Confirmados por el usuar
 Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas siguen desde T98. Las horas son una propuesta de Claude Code, más bajas que en el Sprint 4 por el acuerdo 1.
 
 ### Pedidos nuevos del 2026-12-01
-- [ ] **T98** · Plantilla de acceso y H01 · Inicio de sesión en el celular. A 390 px, la tarjeta del inicio de sesión ocupa casi todo el ancho de la pantalla, con el margen lateral de 16 px de la identidad visual, en vez de verse estrecha y ajustada. Aplica a todas las pantallas de la plantilla de acceso (iniciar sesión, olvidé mi contraseña, restablecer, confirmar la contraseña y la verificación en dos pasos), porque comparten el layout. En escritorio no cambia. Incluye corregir primero la versión móvil de la plantilla «Acceso» y el diseño de H01 en el lienzo, que el usuario aprueba antes de construir, y revisarlo en el navegador a 390 px y en escritorio (acuerdo 5 del Sprint 3). Quién: Claude Code. 0.75 h (0.25 h de diseño y 0.5 h de construcción).
+- [x] **T98** · Plantilla de acceso y H01 · Inicio de sesión en el celular. A 390 px, la tarjeta del inicio de sesión ocupa casi todo el ancho de la pantalla, con el margen lateral de 16 px de la identidad visual, en vez de verse estrecha y ajustada. Aplica a todas las pantallas de la plantilla de acceso (iniciar sesión, olvidé mi contraseña, restablecer, confirmar la contraseña y la verificación en dos pasos), porque comparten el layout. Incluye corregir primero la versión móvil de la plantilla «Acceso» y el diseño de H01 en el lienzo, que el usuario aprueba antes de construir, y revisarlo en el navegador a 390 px y en escritorio (acuerdo 5 del Sprint 3). Además, por pedido del usuario del 2026-12-01: en escritorio, desde 1024 px, detrás de la tarjeta rota un carrusel de 5 fotos del patio de Grupo Macromar, a pantalla completa y bajo una capa del azul de la marca, con la tarjeta al medio; en el celular no se descarga ninguna foto. Incluye limpiar las fotos (algunos logos de Seatrade y, en la primera, CMA CGM y Hapag-Lloyd) y aprobar su diseño en el lienzo. Quién: Claude Code. 2.75 h (subida desde 0.75 h por el usuario el 2026-12-01, al sumar el carrusel de escritorio: 0.75 h del celular y 2 h del carrusel). (Hecho el 2026-12-01 con Claude Code, PR #147. Unas 3 h reales: unas 0.75 h del celular, hasta su commit a las 11:01, y unas 2.25 h del carrusel, desde la primera foto hasta subir la rama a las 16:24, con pausas. El usuario probó el celular y el escritorio. Se revisó en Chrome a 390, 1280 y 1920 px: a 390 px los campos miden 318 × 48 y no se descarga ninguna foto; en escritorio la tarjeta queda al medio y las fotos cambian cada 8 s. Pasan las 44 pruebas de acceso.)
 - [x] **T99** · Fotos en el S3 de SILO. Todas las fotos que guarda `PhotoStorage` (certificación, checkpoint con su contenedor, anulación, descarte y reemplazo de dispositivos, y dispositivos GPS), con sus miniaturas, se guardan en un disco S3 propio, apuntado al almacenamiento de SILO, y se leen desde ahí: el visor, la descarga y el PDF de la certificación. Las fotos siguen privadas: se ven solo con sesión, a través de SIGLA, como hoy. El disco se configura solo por `.env` (endpoint de SILO, bucket, región, llaves y estilo de ruta), con el bloque que pega el usuario; nada de llaves en el código. Instala `league/flysystem-aws-s3-v3`, aprobado por el usuario el 2026-12-01. Se parte de cero: las fotos que ya están en el disco local no se mueven (decisión del usuario del 2026-12-01). Toda foto de un módulo nuevo va al mismo disco. No cambia la pantalla, así que no tiene diseño en el lienzo. Incluye anotar la decisión en «Decisiones de producto y técnicas» del backlog y probarlo con el S3 real de SILO. Quién: Claude Code. 2 h. Decisiones del usuario del 2026-12-01: el logo de la empresa y las fotos de perfil siguen en el disco `public`, porque no son fotos de la operación, y las fotos no se sirven con un enlace temporal de SILO, sino a través de SIGLA. (Hecho el 2026-12-01 con Claude Code, PR #140; la marca del PR va en el de T106, porque el #140 se fusionó antes de anotarla. Unas 0.35 h reales: del primer commit, a las 09:50, a la prueba con SILO, a las 10:10. Se probó en local contra el bucket de pruebas de SILO: guardar, ver, borrar y leer para el PDF. El primer endpoint, `https://publiperu.com`, era la web y no la API S3; el bueno es `https://s3-bucket.publiperu.com`. Guardar una foto con su miniatura tarda unos 5 s desde local, y leerla para el PDF, unos 0.2 s. La prueba en pantalla y la de la subida en producción pasan a T105, por decisión del usuario del 2026-12-01. Al construir, el disco `s3` reporta sus fallas al log.)
 
 ### Pendientes del Sprint 4 (`docs/sprint-4-report.md`, sección 10)
@@ -83,21 +83,21 @@ Encontrada al desplegar el PR #140 (T99) y agregada al sprint por el acuerdo 5. 
 ## Total estimado
 | Bloque | Tareas | Horas |
 | --- | --- | --- |
-| Pedidos nuevos del 2026-12-01 | T98, T99 | 2.75 h |
+| Pedidos nuevos del 2026-12-01 | T98, T99 | 4.75 h |
 | Pendientes del Sprint 4 | T100, T101, T102, T103 | 5.5 h |
 | Corrección encontrada el 2026-12-01 | T104 | 0.25 h |
 | Pedido del 2026-12-01, al probar T99 | T105 | 1.5 h |
 | Corrección encontrada el 2026-12-01, al desplegar T99 | T106 | 0.25 h |
-| **Total** | | **10.25 h** |
+| **Total** | | **12.25 h** |
 
-Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, 19 h con T105 y 18.75 h con T106, agregadas el 2026-12-01; 17.75 h desde que T101 subió a 2.5 h), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
+Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, 19 h con T105 y 18.75 h con T106, agregadas el 2026-12-01; 17.75 h desde que T101 subió a 2.5 h y 15.75 h desde que T98 subió a 2.75 h), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
 
 ## Orden de trabajo
 Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión pendiente (T100), un diseño sin aprobar (T98) o las credenciales de SILO en el `.env` (T99).
 
 | Orden | Tarea | Rama | Parte de | Espera |
 | --- | --- | --- | --- | --- |
-| 1 | T98 · Inicio de sesión en el celular | `fix/T98-login-celular` | `main` | diseño aprobado |
+| 1 | T98 · Inicio de sesión en el celular | `fix/T98-login-celular` | `main` | hecha (PR #147) |
 | 2 | T99 · Fotos en el S3 de SILO | `feature/T99-fotos-s3` | `main` | credenciales de SILO en el `.env` |
 | 3 | T100 · Aprobar H43 | `docs/T100-retencion-fotos` | `main` | nada |
 | 4 | T101 · H43 · Retención de fotos | `feature/H43-retencion-fotos` | `main` (T99 ya está ahí) | T100 y diseño aprobado |

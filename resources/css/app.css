@@ -222,6 +222,41 @@ select:focus[data-flux-control] {
     display: none !important;
 }
 
+/*
+ * Carrusel de fotos detrás del acceso en escritorio (T98). La primera foto queda fija debajo; cada una de las demás
+ * entra con un fundido de 1 s, se queda 8 s y se oculta cuando la siguiente ya la cubre. La última se desvanece y deja
+ * ver la primera. Vuelta completa de 40 s. Si el equipo pide reducir el movimiento, solo se ve la primera.
+ * En @layer components para que el retraso de cada foto ([animation-delay:…]) le gane al atajo `animation`.
+ */
+@layer components {
+    .auth-photo {
+        opacity: 0;
+        animation: auth-photo 40s linear infinite both;
+    }
+
+    .auth-photo-last {
+        animation-name: auth-photo-last;
+    }
+}
+
+@keyframes auth-photo {
+    0% { opacity: 0; }
+    2.5%, 22.5% { opacity: 1; }
+    22.6%, 100% { opacity: 0; }
+}
+
+@keyframes auth-photo-last {
+    0% { opacity: 0; }
+    2.5%, 20% { opacity: 1; }
+    22.5%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .auth-photo {
+        animation: none !important;
+    }
+}
+
 [data-flux-column]:first-child,
 [data-flux-cell]:first-child {
     @apply ps-5.25;

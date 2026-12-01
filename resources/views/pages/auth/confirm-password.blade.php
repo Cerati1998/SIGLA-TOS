@@ -30,11 +30,11 @@
                 viewable
             />
 
-            <flux:button variant="primary" type="submit" class="w-full" data-test="confirm-password-button">
+            <flux:button variant="primary" type="submit" class="w-full max-md:h-13!" data-test="confirm-password-button">
                 {{ __('Confirm') }}
             </flux:button>
 
-            <flux:button variant="outline" :href="route('intranet.dashboard')" wire:navigate class="w-full" data-test="cancel-confirm-password-button">
+            <flux:button variant="outline" :href="route('intranet.dashboard')" wire:navigate class="w-full max-md:h-13!" data-test="cancel-confirm-password-button">
                 {{ __('Cancel') }}
             </flux:button>
         </form>
