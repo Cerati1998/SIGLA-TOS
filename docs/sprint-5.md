@@ -43,8 +43,21 @@ Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas siguen desde T98. 
 - [x] **T99** · Fotos en el S3 de SILO. Todas las fotos que guarda `PhotoStorage` (certificación, checkpoint con su contenedor, anulación, descarte y reemplazo de dispositivos, y dispositivos GPS), con sus miniaturas, se guardan en un disco S3 propio, apuntado al almacenamiento de SILO, y se leen desde ahí: el visor, la descarga y el PDF de la certificación. Las fotos siguen privadas: se ven solo con sesión, a través de SIGLA, como hoy. El disco se configura solo por `.env` (endpoint de SILO, bucket, región, llaves y estilo de ruta), con el bloque que pega el usuario; nada de llaves en el código. Instala `league/flysystem-aws-s3-v3`, aprobado por el usuario el 2026-12-01. Se parte de cero: las fotos que ya están en el disco local no se mueven (decisión del usuario del 2026-12-01). Toda foto de un módulo nuevo va al mismo disco. No cambia la pantalla, así que no tiene diseño en el lienzo. Incluye anotar la decisión en «Decisiones de producto y técnicas» del backlog y probarlo con el S3 real de SILO. Quién: Claude Code. 2 h. Decisiones del usuario del 2026-12-01: el logo de la empresa y las fotos de perfil siguen en el disco `public`, porque no son fotos de la operación, y las fotos no se sirven con un enlace temporal de SILO, sino a través de SIGLA. (Hecho el 2026-12-01 con Claude Code, PR #140; la marca del PR va en el de T106, porque el #140 se fusionó antes de anotarla. Unas 0.35 h reales: del primer commit, a las 09:50, a la prueba con SILO, a las 10:10. Se probó en local contra el bucket de pruebas de SILO: guardar, ver, borrar y leer para el PDF. El primer endpoint, `https://publiperu.com`, era la web y no la API S3; el bueno es `https://s3-bucket.publiperu.com`. Guardar una foto con su miniatura tarda unos 5 s desde local, y leerla para el PDF, unos 0.2 s. La prueba en pantalla y la de la subida en producción pasan a T105, por decisión del usuario del 2026-12-01. Al construir, el disco `s3` reporta sus fallas al log.)
 
 ### Pendientes del Sprint 4 (`docs/sprint-4-report.md`, sección 10)
-- [ ] **T100** · Armar y aprobar H43 · Retención de fotos. Sale de la daily del 2026-11-27: cuánto se guardan las fotos de la app (de 1 a 2 años como máximo) y una tarea programada que borre las más antiguas. Cerrar sus suposiciones: el plazo exacto, qué fotos entran (todas las de T99 o solo algunas), desde qué fecha se cuenta (la foto o el cierre de su certificación o checkpoint), qué queda en el registro cuando se borra la foto y qué ve el usuario en su lugar (en la pantalla y en el PDF), cada cuánto corre la tarea y si el borrado lo hace SIGLA o una regla de vencimiento del propio S3 de SILO. Quién: Scrum Master con Claude Code. 0.5 h. Frena a T101.
-- [ ] **T101** · H43 · Retención de fotos. Construir lo aprobado en T100. Si cambia una pantalla, incluye su diseño en el lienzo, aprobado antes de construir. Quién: Claude Code. 1.5 h. Empieza cuando T100 esté cerrada y parte de la rama de T99.
+- [ ] **T100** · Armar y aprobar H43 · Retención de fotos. Sale de la daily del 2026-11-27: cuánto se guardan las fotos de la app y una tarea programada que borre las más antiguas.
+  - Decisión del usuario del 2026-12-01: el plazo es un dato de la empresa, «Retención de fotos (días)», y si se deja vacío vale 2 años (730 días). Así, el borrado lo hace SIGLA, no una regla de vencimiento del S3 de SILO.
+  - Quedan por cerrar las suposiciones de H43 en el backlog:
+    - qué fotos entran;
+    - desde qué fecha se cuenta;
+    - los límites del dato;
+    - qué queda en el registro;
+    - qué se ve en lugar de la foto, en la pantalla y en el PDF;
+    - cada cuánto corre la tarea.
+  - Quién: Scrum Master con Claude Code. 0.5 h. Frena a T101.
+- [ ] **T101** · H43 · Retención de fotos. Construir lo aprobado en T100:
+  - el dato «Retención de fotos (días)» en la empresa, con su migración y su campo en la pantalla de la empresa (H27);
+  - la tarea programada diaria que borra del S3 de SILO, con `PhotoStorage`, las fotos de evidencia vencidas, con sus miniaturas;
+  - lo que se ve en lugar de una foto borrada, en la pantalla y en el PDF.
+  El campo nuevo y el recuadro de la foto borrada van al lienzo y se aprueban antes de construir. Quién: Claude Code. 1.5 h. Empieza cuando T100 esté cerrada. Parte de `main`, porque T99 ya está ahí (PR #140).
 - [ ] **T102** · Armar y aprobar las historias de E10 que salieron de la daily del 2026-11-27, sin construirlas: el despacho del candado desde bodega, vinculado a un kit, y el candado como dato del despacho; reasignar un candado desde bodega si falla la inspección; el aviso en la certificación para instalar el candado y en el checkpoint para retirarlo, con su bitácora desde la instalación hasta el retiro, y la consulta con los hitos (certificación, instalación, checkpoint, reinspección, reasignación y retiro) y su detalle. Cada historia queda en el backlog con sus criterios y sus suposiciones cerradas. Quién: Scrum Master con Claude Code. 2 h.
 - [ ] **T103** · Revisiones a 390 px pendientes del Sprint 4: las pantallas de H39 (T90) y H40 (T92), y la foto del contenedor del checkpoint (H34, T70) con un contenedor real. Lo que se encuentre se anota como tarea propia (acuerdo 5). Quién: Scrum Master. 0.5 h.
 
@@ -80,7 +93,7 @@ Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión p
 | 1 | T98 · Inicio de sesión en el celular | `fix/T98-login-celular` | `main` | diseño aprobado |
 | 2 | T99 · Fotos en el S3 de SILO | `feature/T99-fotos-s3` | `main` | credenciales de SILO en el `.env` |
 | 3 | T100 · Aprobar H43 | `docs/T100-retencion-fotos` | `main` | nada |
-| 4 | T101 · H43 · Retención de fotos | `feature/H43-retencion-fotos` | rama de T99 | T100 |
+| 4 | T101 · H43 · Retención de fotos | `feature/H43-retencion-fotos` | `main` (T99 ya está ahí) | T100 y diseño aprobado |
 | — | T102 · Historias de E10 | `docs/T102-historias-e10` | `main` | nada |
 | — | T103 · Revisiones a 390 px | — | — | nada |
 | — | T104 · Levantar desde cero | `docs/sprint-5-plan` | `main` | nada |
@@ -94,7 +107,7 @@ Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión p
 ## Impedimentos y dependencias
 - **Credenciales de SILO:** T99 necesita el endpoint, el bucket, la región y las llaves del S3 de SILO. Claude Code no lee ni escribe el `.env`: da el bloque y el usuario lo pega, en local y en producción.
 - **Producción en cPanel:** el servidor tiene que poder llegar al endpoint de SILO. La subida se prueba en el despliegue, en T105 (decisión del usuario del 2026-12-01).
-- **T101 depende de T99:** la retención borra en el disco S3, así que parte de su rama.
+- **T101 depende de T99:** la retención borra en el disco S3. T99 ya está en `main` desde el PR #140, así que T101 parte de `main`.
 
 ## Incertidumbres
 - Licencia de la plantilla de ThemeForest: revisar qué permite antes de usarla como referencia en producción. Arrastrada del Sprint 1.
