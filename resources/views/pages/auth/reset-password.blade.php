@@ -52,7 +52,7 @@
             </flux:input>
 
             <div class="flex justify-center">
-                <flux:button variant="primary" type="submit" data-test="reset-password-button">Guardar contraseña</flux:button>
+                <flux:button variant="primary" type="submit" class="max-md:h-13! max-md:w-full" data-test="reset-password-button">Guardar contraseña</flux:button>
             </div>
         </form>
     </div>

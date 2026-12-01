@@ -82,7 +82,7 @@
                     <flux:button
                         variant="primary"
                         type="submit"
-                        class="w-full"
+                        class="w-full max-md:h-13!"
                     >
                         {{ __('Continue') }}
                     </flux:button>

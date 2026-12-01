@@ -23,7 +23,7 @@
             </flux:input>
 
             <div class="flex justify-center">
-                <flux:button variant="primary" type="submit" data-test="email-password-reset-link-button">Enviar enlace</flux:button>
+                <flux:button variant="primary" type="submit" class="max-md:h-13! max-md:w-full" data-test="email-password-reset-link-button">Enviar enlace</flux:button>
             </div>
         </form>
 
