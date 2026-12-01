@@ -122,7 +122,7 @@ class CheckpointTest extends TestCase
 
     public function test_the_optional_photo_of_the_container_is_kept_in_the_checkpoint_and_a_new_one_replaces_it(): void
     {
-        Storage::fake('local');
+        Storage::fake('s3');
         $certification = $this->certification();
 
         $this->open($certification, withPhoto: true);
@@ -132,18 +132,18 @@ class CheckpointTest extends TestCase
         $this->assertNotNull($firstPhoto);
         $this->assertSame($this->inspector->id, $checkpoint->container_photo_by);
         $this->assertNotNull($checkpoint->container_photo_at);
-        Storage::disk('local')->assertExists($firstPhoto);
+        Storage::disk('s3')->assertExists($firstPhoto);
 
         $this->open($certification, withPhoto: true);
 
         $this->assertNotSame($firstPhoto, $checkpoint->refresh()->container_photo_path);
-        Storage::disk('local')->assertMissing($firstPhoto);
+        Storage::disk('s3')->assertMissing($firstPhoto);
         $this->actingAs($this->inspector)->get(route('intranet.checkpoints.container-photo', $checkpoint))->assertOk();
     }
 
     public function test_a_photo_step_and_the_extra_photos_keep_their_photos_with_who_uploaded_them(): void
     {
-        Storage::fake('local');
+        Storage::fake('s3');
         $checkpoint = $this->open($this->certification());
         $photoStep = $checkpoint->steps[0];
 
@@ -164,7 +164,7 @@ class CheckpointTest extends TestCase
 
     public function test_the_trash_button_over_a_photo_is_offered_only_while_the_checkpoint_is_not_closed(): void
     {
-        Storage::fake('local');
+        Storage::fake('s3');
         $checkpoint = $this->open($this->certification());
 
         $this->stepForm($checkpoint)
@@ -181,7 +181,7 @@ class CheckpointTest extends TestCase
 
     public function test_a_verification_step_does_not_take_photos(): void
     {
-        Storage::fake('local');
+        Storage::fake('s3');
         $checkpoint = $this->open($this->certification());
 
         $this->stepForm($checkpoint)
@@ -224,7 +224,7 @@ class CheckpointTest extends TestCase
 
     public function test_finishing_needs_every_step_complete_and_every_series_correct(): void
     {
-        Storage::fake('local');
+        Storage::fake('s3');
         $checkpoint = $this->open($this->certification());
         [$first, $second, $third] = $checkpoint->steps[1]->marks->all();
 
@@ -245,7 +245,7 @@ class CheckpointTest extends TestCase
 
     public function test_a_complete_checkpoint_with_every_series_correct_is_closed_with_who_closed_it(): void
     {
-        Storage::fake('local');
+        Storage::fake('s3');
         $checkpoint = $this->open($this->certification());
 
         $component = $this->withPhoto($checkpoint)->set('observations', '  Todo en orden.  ');

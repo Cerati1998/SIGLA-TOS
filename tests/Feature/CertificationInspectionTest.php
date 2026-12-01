@@ -158,7 +158,7 @@ class CertificationInspectionTest extends TestCase
 
     public function test_the_inspector_saves_a_photo_with_its_thumbnail_and_who_uploaded_it(): void
     {
-        Storage::fake('local');
+        Storage::fake('s3');
         $this->freezeSecond();
         $certification = $this->certificationWithSteps();
         $step = $certification->steps()->where('type', CertificationSectionType::Internal)->firstOrFail();
@@ -174,14 +174,14 @@ class CertificationInspectionTest extends TestCase
 
         $this->assertSame([$step->id, $this->inspector->id], [$photo->certification_step_id, $photo->uploaded_by]);
         $this->assertTrue($photo->created_at?->equalTo(now()));
-        Storage::disk('local')->assertExists([$photo->path, $photo->thumbnail_path]);
+        Storage::disk('s3')->assertExists([$photo->path, $photo->thumbnail_path]);
         $this->assertStringStartsWith("certifications/{$certification->id}/", $photo->path);
         $this->assertSame(['total' => 2, 'done' => 1], $certification->inspectionProgress(CertificationSectionType::Internal));
     }
 
     public function test_a_photo_is_replaced_by_a_new_one_and_can_be_deleted(): void
     {
-        Storage::fake('local');
+        Storage::fake('s3');
         $certification = $this->certificationWithSteps();
         $step = $certification->steps()->where('type', CertificationSectionType::Internal)->firstOrFail();
         $component = $this->stepForm($certification)
@@ -198,18 +198,18 @@ class CertificationInspectionTest extends TestCase
 
         $photo->refresh();
         $this->assertNotSame($previousPath, $photo->path);
-        Storage::disk('local')->assertMissing($previousPath);
-        Storage::disk('local')->assertExists($photo->path);
+        Storage::disk('s3')->assertMissing($previousPath);
+        Storage::disk('s3')->assertExists($photo->path);
 
         $component->call('deletePhoto', $step->id, $photo->id)->assertDispatched('toast');
 
         $this->assertSame(0, CertificationPhoto::query()->count());
-        Storage::disk('local')->assertMissing([$photo->path, $photo->thumbnail_path]);
+        Storage::disk('s3')->assertMissing([$photo->path, $photo->thumbnail_path]);
     }
 
     public function test_only_jpeg_photos_are_saved(): void
     {
-        Storage::fake('local');
+        Storage::fake('s3');
         $certification = $this->certificationWithSteps();
         $step = $certification->steps()->firstOrFail();
 
@@ -224,7 +224,7 @@ class CertificationInspectionTest extends TestCase
 
     public function test_a_section_of_the_other_inspection_cannot_get_photos_from_this_one(): void
     {
-        Storage::fake('local');
+        Storage::fake('s3');
         $certification = $this->certificationWithSteps();
         $externalStep = $certification->steps()->where('type', CertificationSectionType::External)->firstOrFail();
 
@@ -239,9 +239,9 @@ class CertificationInspectionTest extends TestCase
 
     public function test_photos_are_served_only_with_a_session(): void
     {
-        Storage::fake('local');
-        Storage::disk('local')->put('certifications/1/foto.jpg', 'foto');
-        Storage::disk('local')->put('certifications/1/thumbnails/foto.jpg', 'miniatura');
+        Storage::fake('s3');
+        Storage::disk('s3')->put('certifications/1/foto.jpg', 'foto');
+        Storage::disk('s3')->put('certifications/1/thumbnails/foto.jpg', 'miniatura');
         $photo = CertificationPhoto::factory()->create(['path' => 'certifications/1/foto.jpg', 'thumbnail_path' => 'certifications/1/thumbnails/foto.jpg']);
 
         $this->get(route('intranet.certification-photos.show', $photo))->assertRedirect(route('login'));

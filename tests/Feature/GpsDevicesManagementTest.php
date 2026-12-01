@@ -36,7 +36,7 @@ class GpsDevicesManagementTest extends TestCase
 
         $this->seed(IdentitySeeder::class);
         $this->actingAs(User::factory()->create());
-        Storage::fake('local');
+        Storage::fake('s3');
         $this->app->setLocale('es');
 
         $brand = Provider::factory()->create(['business_name' => 'AUTOSAFE SAC']);
@@ -162,7 +162,7 @@ class GpsDevicesManagementTest extends TestCase
         $this->assertSame($this->branch->id, $gpsDevice->branch_id);
         $this->assertSame('Disponible', $gpsDevice->status->label());
         $this->assertSame('Llegó con el lote de noviembre.', $gpsDevice->notes);
-        Storage::disk('local')->assertExists([(string) $gpsDevice->photo_path, (string) $gpsDevice->thumbnail_path]);
+        Storage::disk('s3')->assertExists([(string) $gpsDevice->photo_path, (string) $gpsDevice->thumbnail_path]);
     }
 
     public function test_the_id_of_24hm_the_notes_and_the_photo_are_optional(): void
@@ -252,8 +252,8 @@ class GpsDevicesManagementTest extends TestCase
 
     public function test_every_field_of_a_device_can_be_edited_and_a_new_photo_replaces_the_old_one(): void
     {
-        Storage::disk('local')->put('gps-devices/vieja.jpg', 'foto');
-        Storage::disk('local')->put('gps-devices/thumbnails/vieja.jpg', 'miniatura');
+        Storage::disk('s3')->put('gps-devices/vieja.jpg', 'foto');
+        Storage::disk('s3')->put('gps-devices/thumbnails/vieja.jpg', 'miniatura');
         $gpsDevice = GpsDevice::factory()->for($this->hunterBlock)->for($this->branch)->trashed()->create([
             'code' => 'HBR140',
             'photo_path' => 'gps-devices/vieja.jpg',
@@ -293,14 +293,14 @@ class GpsDevicesManagementTest extends TestCase
         $this->assertSame($provider->id, $gpsDevice->rental_provider_id);
         $this->assertSame($otherBranch->id, $gpsDevice->branch_id);
         $this->assertNotSame('gps-devices/vieja.jpg', $gpsDevice->photo_path);
-        Storage::disk('local')->assertExists([(string) $gpsDevice->photo_path, (string) $gpsDevice->thumbnail_path]);
-        Storage::disk('local')->assertMissing(['gps-devices/vieja.jpg', 'gps-devices/thumbnails/vieja.jpg']);
+        Storage::disk('s3')->assertExists([(string) $gpsDevice->photo_path, (string) $gpsDevice->thumbnail_path]);
+        Storage::disk('s3')->assertMissing(['gps-devices/vieja.jpg', 'gps-devices/thumbnails/vieja.jpg']);
     }
 
     public function test_removing_the_photo_deletes_it_when_saving(): void
     {
-        Storage::disk('local')->put('gps-devices/vieja.jpg', 'foto');
-        Storage::disk('local')->put('gps-devices/thumbnails/vieja.jpg', 'miniatura');
+        Storage::disk('s3')->put('gps-devices/vieja.jpg', 'foto');
+        Storage::disk('s3')->put('gps-devices/thumbnails/vieja.jpg', 'miniatura');
         $gpsDevice = GpsDevice::factory()->for($this->hunterBlock)->for($this->branch)->create([
             'photo_path' => 'gps-devices/vieja.jpg',
             'thumbnail_path' => 'gps-devices/thumbnails/vieja.jpg',
@@ -313,7 +313,7 @@ class GpsDevicesManagementTest extends TestCase
             ->assertHasNoErrors();
 
         $this->assertDatabaseHas('gps_devices', ['id' => $gpsDevice->id, 'photo_path' => null, 'thumbnail_path' => null]);
-        Storage::disk('local')->assertMissing(['gps-devices/vieja.jpg', 'gps-devices/thumbnails/vieja.jpg']);
+        Storage::disk('s3')->assertMissing(['gps-devices/vieja.jpg', 'gps-devices/thumbnails/vieja.jpg']);
     }
 
     public function test_editing_keeps_the_model_provider_and_branch_of_the_device_even_if_they_were_deactivated(): void
@@ -363,8 +363,8 @@ class GpsDevicesManagementTest extends TestCase
 
     public function test_the_photo_is_served_with_a_session_also_for_a_deactivated_device(): void
     {
-        Storage::disk('local')->put('gps-devices/foto.jpg', 'foto');
-        Storage::disk('local')->put('gps-devices/thumbnails/foto.jpg', 'miniatura');
+        Storage::disk('s3')->put('gps-devices/foto.jpg', 'foto');
+        Storage::disk('s3')->put('gps-devices/thumbnails/foto.jpg', 'miniatura');
         $withPhoto = GpsDevice::factory()->trashed()->create([
             'code' => 'HBR140',
             'photo_path' => 'gps-devices/foto.jpg',

@@ -53,7 +53,7 @@ class SecurityDeviceReplacementTest extends TestCase
         parent::setUp();
 
         $this->app->setLocale('es');
-        Storage::fake('local');
+        Storage::fake('s3');
         $this->inspector = User::factory()->create(['name' => 'Inspector Uno']);
         $this->containerSeal = SecurityDeviceType::factory()->create(['name' => 'Precinto de naviera']);
         $this->tape = SecurityDeviceType::factory()->create(['name' => 'Cinta de inspección']);
@@ -115,7 +115,7 @@ class SecurityDeviceReplacementTest extends TestCase
         $this->assertSame(SecurityDeviceStatus::InKit, $installed->status);
         $this->assertSame(SecurityDeviceStatus::Discarded, $removed->status);
         $this->assertSame('Se rompió el precinto al reabrir la puerta.', $removed->discard_reason);
-        Storage::disk('local')->assertExists([(string) $removed->discard_photo_path, (string) $removed->discard_thumbnail_path]);
+        Storage::disk('s3')->assertExists([(string) $removed->discard_photo_path, (string) $removed->discard_thumbnail_path]);
         $this->assertSame($replacement->id, CertificationPhoto::query()->sole()->superseded_by_replacement_id);
     }
 
@@ -190,7 +190,7 @@ class SecurityDeviceReplacementTest extends TestCase
             ->assertSeeText('Toma la foto del dispositivo que sale.');
 
         $this->assertSame(0, SecurityDeviceReplacement::query()->count());
-        Storage::disk('local')->assertDirectoryEmpty('security-devices');
+        Storage::disk('s3')->assertDirectoryEmpty('security-devices');
     }
 
     public function test_the_detail_lists_the_replaced_devices_and_the_pdf_shows_only_the_new_one_in_its_section(): void

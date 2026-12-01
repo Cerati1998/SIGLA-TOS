@@ -56,7 +56,7 @@ class CheckpointDoorTapeTest extends TestCase
         parent::setUp();
 
         $this->app->setLocale('es');
-        Storage::fake('local');
+        Storage::fake('s3');
         $this->inspector = User::factory()->create(['name' => 'Inspector Checkpoint']);
 
         $evaporators = CertificationSection::factory()->create(['name' => 'Evaporadores cerrados', 'type' => CertificationSectionType::External, 'sort_order' => 1]);
