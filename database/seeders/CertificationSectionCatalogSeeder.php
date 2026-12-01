@@ -8,6 +8,7 @@ use App\Models\CertificationSection;
 use App\Services\CertificationSectionOrder;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * The catalog of sections agreed on 2026-11-23 (H33): the internal and external ones of the document «Proceso de
@@ -114,7 +115,10 @@ class CertificationSectionCatalogSeeder extends Seeder
                 $section = $this->section($name, CertificationSectionType::Checkpoint, $kind);
 
                 if ($section->wasRecentlyCreated) {
-                    $section->update(['skips_reinspection' => in_array($name, self::SKIPS_REINSPECTION, true)]);
+                    if ($this->canMarkSkipsReinspection()) {
+                        $section->update(['skips_reinspection' => in_array($name, self::SKIPS_REINSPECTION, true)]);
+                    }
+
                     $section->verifiedSections()->sync(array_map(
                         fn (array $link): int => $this->find($link[0], $link[1])->id,
                         $verified,
@@ -133,6 +137,15 @@ class CertificationSectionCatalogSeeder extends Seeder
             ['name' => $name, 'type' => $type],
             ['checkpoint_kind' => $kind, 'sort_order' => $this->order->nextPosition()],
         );
+    }
+
+    /**
+     * Whether the column of T93 already exists. The migration that loads the catalog (2026-11-24) runs before the one
+     * that adds it (2026-11-27) on a database built from scratch; that later migration marks the same sections by name.
+     */
+    private function canMarkSkipsReinspection(): bool
+    {
+        return Schema::hasColumn('certification_sections', 'skips_reinspection');
     }
 
     /**

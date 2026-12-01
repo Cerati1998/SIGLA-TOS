@@ -1,0 +1,95 @@
+# Sprint 5 · SIGLA 2.0 (TOS)
+
+**Estado:** aprobado por el Scrum Master el 2026-12-01.
+**Fechas:** martes 1 al viernes 4 de diciembre de 2026 (1 semana; la planificación fue el martes 1).
+**Capacidad:** 30 horas en total (10 del Scrum Master, 10 del asistente desarrollador y 10 del colega que construyó E6), por decisión del usuario del 2026-12-01 (acuerdo 1 propuesto en `docs/sprint-4-report.md`). Unas 2 horas se reservan para los eventos del sprint; quedan unas 28 para tareas.
+**Unidad de estimación:** horas.
+**Repositorio:** https://github.com/Cerati1998/SIGLA-TOS.git
+**Lienzo de Claude Design:** https://claude.ai/artifact/3zgDe8hgTDesp32V3Shhca
+**Sprint anterior:** `docs/sprint-4.md` y su reporte `docs/sprint-4-report.md`.
+
+## Dónde quedamos
+Al cierre del Sprint 4 están en `main` 40 historias. E6 quedó cerrada y, con ella, todas las épicas del Product Goal salvo H24 (roles y permisos). E10 (candados GPS) quedó abierta: tiene el catálogo de modelos (H39), el inventario (H40) y la conectividad (H42), pero el resto de lo conversado en la daily del 2026-11-27 todavía no tiene historias.
+
+El 2026-12-01 el usuario armó el sprint con lo que quedó pendiente en `docs/sprint-4-report.md` (sección 10) y dos pedidos nuevos:
+- **El inicio de sesión en el celular.** Hoy se ve estrecho y ajustado; debe ocupar más ancho de la pantalla.
+- **Las fotos en el S3 de SILO.** Las fotos dejan el disco local y pasan a un almacenamiento compatible con S3 que el usuario gestiona en SILO: las de la certificación, el checkpoint, la evidencia de los dispositivos (descartes y reemplazos), las de los dispositivos GPS y las de los módulos que vengan.
+
+H24 no entra en este sprint, aunque el backlog la dejaba para el Sprint 5 (decisión del usuario del 2026-12-01).
+
+## Sprint Goal
+Guardar las fotos de la app en el S3 de SILO, con su plazo de retención; dejar cómodo el inicio de sesión en el celular, y dejar armadas y aprobadas las historias de E10 que faltan para construirlas.
+
+## Historias y trabajo del sprint
+- **Inicio de sesión en el celular** (plantilla de acceso, H01) (T98).
+- **Fotos en el S3 de SILO** (T99).
+- **Retención de fotos:** una historia nueva, H43, que armar, aprobar y construir (T100 y T101).
+- **Historias de E10:** armar y aprobar las de la daily del 2026-11-27, sin construirlas (T102).
+- **Revisiones pendientes a 390 px** del Sprint 4 (T103).
+
+## Acuerdos de la retrospectiva del Sprint 4
+Propuestos en `docs/sprint-4-report.md` (sección 9.2). Confirmados por el usuario el 2026-12-01.
+1. **Capacidad con todo el equipo.** Sumar las horas del colega a la capacidad, y seguir bajando las estimaciones de Claude Code, sobre todo en las correcciones. (Confirmada la capacidad el 2026-12-01.)
+2. **Número de tarea en `main` primero.** Antes de crear la rama de una tarea nueva, se suma la tarea al sprint en `main`, para que dos personas no tomen el mismo número.
+3. **La marca en el mismo PR.** Después de abrir el PR, Claude Code suma la marca con su número en la misma rama, y el merge se hace después. Así no hace falta un PR solo para la marca.
+4. **Épicas nuevas, no el último día.** Lo que llegue el último día pasa al siguiente sprint; si el Scrum Master lo marca urgente, entra solo si cabe en una historia chica, y una épica nueva se planifica en el sprint siguiente.
+5. **Lo que sale al probar.** Una corrección que aparece en la prueba y no es un criterio de la historia se anota como tarea propia antes de construirla.
+
+## Tareas
+Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas siguen desde T98. Las horas son una propuesta de Claude Code, más bajas que en el Sprint 4 por el acuerdo 1.
+
+### Pedidos nuevos del 2026-12-01
+- [ ] **T98** · Plantilla de acceso y H01 · Inicio de sesión en el celular. A 390 px, la tarjeta del inicio de sesión ocupa casi todo el ancho de la pantalla, con el margen lateral de 16 px de la identidad visual, en vez de verse estrecha y ajustada. Aplica a todas las pantallas de la plantilla de acceso (iniciar sesión, olvidé mi contraseña, restablecer, confirmar la contraseña y la verificación en dos pasos), porque comparten el layout. En escritorio no cambia. Incluye corregir primero la versión móvil de la plantilla «Acceso» y el diseño de H01 en el lienzo, que el usuario aprueba antes de construir, y revisarlo en el navegador a 390 px y en escritorio (acuerdo 5 del Sprint 3). Quién: Claude Code. 0.75 h (0.25 h de diseño y 0.5 h de construcción).
+- [ ] **T99** · Fotos en el S3 de SILO. Todas las fotos que guarda `PhotoStorage` (certificación, checkpoint con su contenedor, anulación, descarte y reemplazo de dispositivos, y dispositivos GPS), con sus miniaturas, se guardan en un disco S3 propio, apuntado al almacenamiento de SILO, y se leen desde ahí: el visor, la descarga y el PDF de la certificación. Las fotos siguen privadas: se ven solo con sesión, a través de SIGLA, como hoy. El disco se configura solo por `.env` (endpoint de SILO, bucket, región, llaves y estilo de ruta), con el bloque que pega el usuario; nada de llaves en el código. Instala `league/flysystem-aws-s3-v3`, aprobado por el usuario el 2026-12-01. Se parte de cero: las fotos que ya están en el disco local no se mueven (decisión del usuario del 2026-12-01). Toda foto de un módulo nuevo va al mismo disco. No cambia la pantalla, así que no tiene diseño en el lienzo. Incluye anotar la decisión en «Decisiones de producto y técnicas» del backlog y probarlo con el S3 real de SILO. Quién: Claude Code. 2 h. Decisiones del usuario del 2026-12-01: el logo de la empresa y las fotos de perfil siguen en el disco `public`, porque no son fotos de la operación, y las fotos no se sirven con un enlace temporal de SILO, sino a través de SIGLA.
+
+### Pendientes del Sprint 4 (`docs/sprint-4-report.md`, sección 10)
+- [ ] **T100** · Armar y aprobar H43 · Retención de fotos. Sale de la daily del 2026-11-27: cuánto se guardan las fotos de la app (de 1 a 2 años como máximo) y una tarea programada que borre las más antiguas. Cerrar sus suposiciones: el plazo exacto, qué fotos entran (todas las de T99 o solo algunas), desde qué fecha se cuenta (la foto o el cierre de su certificación o checkpoint), qué queda en el registro cuando se borra la foto y qué ve el usuario en su lugar (en la pantalla y en el PDF), cada cuánto corre la tarea y si el borrado lo hace SIGLA o una regla de vencimiento del propio S3 de SILO. Quién: Scrum Master con Claude Code. 0.5 h. Frena a T101.
+- [ ] **T101** · H43 · Retención de fotos. Construir lo aprobado en T100. Si cambia una pantalla, incluye su diseño en el lienzo, aprobado antes de construir. Quién: Claude Code. 1.5 h. Empieza cuando T100 esté cerrada y parte de la rama de T99.
+- [ ] **T102** · Armar y aprobar las historias de E10 que salieron de la daily del 2026-11-27, sin construirlas: el despacho del candado desde bodega, vinculado a un kit, y el candado como dato del despacho; reasignar un candado desde bodega si falla la inspección; el aviso en la certificación para instalar el candado y en el checkpoint para retirarlo, con su bitácora desde la instalación hasta el retiro, y la consulta con los hitos (certificación, instalación, checkpoint, reinspección, reasignación y retiro) y su detalle. Cada historia queda en el backlog con sus criterios y sus suposiciones cerradas. Quién: Scrum Master con Claude Code. 2 h.
+- [ ] **T103** · Revisiones a 390 px pendientes del Sprint 4: las pantallas de H39 (T90) y H40 (T92), y la foto del contenedor del checkpoint (H34, T70) con un contenedor real. Lo que se encuentre se anota como tarea propia (acuerdo 5). Quién: Scrum Master. 0.5 h.
+
+### Corrección encontrada el 2026-12-01
+Encontrada al intentar el merge del PR #139 (plan del sprint): la verificación de GitHub falló al migrar desde cero. Agregada al sprint el 2026-12-01 por el acuerdo 5. Las horas son una propuesta de Claude Code.
+- [x] **T104** · H33 y T93 · El sistema vuelve a levantar desde cero. La migración que carga el catálogo de secciones (2026-11-24) corre `CertificationSectionCatalogSeeder`, que desde T93 marca `skips_reinspection`, una columna que recién crea la migración del 2026-11-27; en una base nueva, como la de la verificación de GitHub, fallaba con «Unknown column 'skips_reinspection'». El seeder marca la columna solo si ya existe: en una base nueva la marca la migración del 2026-11-27, que ya marca «Verificación de cinta de puerta» por su nombre. Producción no cambia, porque esa migración ya corrió. No cambia la pantalla. Quién: Claude Code. 0.25 h. (Hecho el 2026-12-01 con Claude Code, PR #139, en la rama del plan, porque sin ella el PR no pasa la verificación. Unas 0.2 h reales. Se probó con `migrate` desde cero en una base aparte: corren las 79 migraciones, quedan las 45 secciones y solo la cinta de puerta lleva la marca. El error venía de `main` desde T93, PR #132.)
+
+## Total estimado
+| Bloque | Tareas | Horas |
+| --- | --- | --- |
+| Pedidos nuevos del 2026-12-01 | T98, T99 | 2.75 h |
+| Pendientes del Sprint 4 | T100, T101, T102, T103 | 4.5 h |
+| Corrección encontrada el 2026-12-01 | T104 | 0.25 h |
+| **Total** | | **7.5 h** |
+
+Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, agregada el 2026-12-01), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
+
+## Orden de trabajo
+Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión pendiente (T100), un diseño sin aprobar (T98) o las credenciales de SILO en el `.env` (T99).
+
+| Orden | Tarea | Rama | Parte de | Espera |
+| --- | --- | --- | --- | --- |
+| 1 | T98 · Inicio de sesión en el celular | `fix/T98-login-celular` | `main` | diseño aprobado |
+| 2 | T99 · Fotos en el S3 de SILO | `feature/T99-fotos-s3` | `main` | credenciales de SILO en el `.env` |
+| 3 | T100 · Aprobar H43 | `docs/T100-retencion-fotos` | `main` | nada |
+| 4 | T101 · H43 · Retención de fotos | `feature/H43-retencion-fotos` | rama de T99 | T100 |
+| — | T102 · Historias de E10 | `docs/T102-historias-e10` | `main` | nada |
+| — | T103 · Revisiones a 390 px | — | — | nada |
+| — | T104 · Levantar desde cero | `docs/sprint-5-plan` | `main` | nada |
+
+- **Orden de merge:** T99 antes de T101.
+- **Si T99 cambia** por la revisión, Claude Code lleva el cambio a la rama de T101 antes de pedir su visto bueno.
+- **Viernes:** Sprint Review y Retrospectiva; reporte en `docs/sprint-5-report.md`, con las horas estimadas y las reales de cada tarea.
+
+## Impedimentos y dependencias
+- **Credenciales de SILO:** T99 necesita el endpoint, el bucket, la región y las llaves del S3 de SILO. Claude Code no lee ni escribe el `.env`: da el bloque y el usuario lo pega, en local y en producción.
+- **Producción en cPanel:** el servidor tiene que poder llegar al endpoint de SILO. Se prueba en el despliegue antes de dar T99 por terminada.
+- **T101 depende de T99:** la retención borra en el disco S3, así que parte de su rama.
+
+## Incertidumbres
+- Licencia de la plantilla de ThemeForest: revisar qué permite antes de usarla como referencia en producción. Arrastrada del Sprint 1.
+- Al terminar la prueba con el cliente: correr `migrate:fresh` en producción y solo los seeders necesarios (T57, y la decisión de partir de cero de T76 y T78). Con T99, las fotos que queden en el disco local no se migran.
+- El documento «Proceso de certificación de contenedores»: falta decidir la cantidad de fotos por ítem, las fotos extra al final de cada inspección, las cintas numeradas y los tipos de dispositivo que nombra y aún no existen (bolsa de seguridad, precinto GPS y precintos de vacío).
+
+## Temas a resolver durante el sprint
+- Aprobar este plan y confirmar los acuerdos de la retrospectiva del Sprint 4. (Resuelto el 2026-12-01: el usuario aprobó el plan, los cinco acuerdos y que H24 no entra en el Sprint 5.)
+- Registrar las horas reales de cada tarea (acuerdo 1).
+- Pendientes del reporte del Sprint 4 que no entran como tarea: si las dos correcciones que salieron al probar T93 (hora de Lima y fotos del checkpoint) se anotan como tareas aparte; el diseño del dashboard y de los reportes gerenciales; el módulo de solicitudes de SIGLA 2.0, para pasar el origen a `web` (T81); los filtros de naviera de las tablas de kits, anuncios y certificaciones, que muestran solo el código (fuera de T84), y las horas estimadas de T78 a T92, T94 y T95, que no todas tienen la aprobación del usuario anotada.
