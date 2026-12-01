@@ -67,6 +67,8 @@ Registra el único nombre en inglés de cada término del negocio sin traducció
 | Proveedor del alquiler | `rental_provider_id` | Un proveedor (`providers`); la relación es `rentalProvider()` (H40, aprobado por el usuario el 2026-11-27). |
 | Estado (del dispositivo GPS) | `status` | Enum `GpsDeviceStatus`, por ahora solo `available` (disponible). Desactivado es `deleted_at` (H40, aprobado por el usuario el 2026-11-27). |
 | Foto de referencia | `photo_path`, `thumbnail_path` | La foto del dispositivo GPS y su miniatura, en el S3 de SILO (H40, aprobado por el usuario el 2026-11-27; T99). |
+| Retención de fotos | `photo_retention_days` | Días que la empresa guarda las fotos de evidencia, de 360 a 730; vacío vale 730 (H43, aprobado por el usuario el 2026-12-01). |
+| Foto vencida | `purged` (`purged_at`) | Foto de evidencia cuyos archivos se borraron del S3 de SILO al vencer su retención; el registro queda con la fecha del borrado. El comando es `photos:purge-expired` (H43, aprobado por el usuario el 2026-12-01). |
 | Último reporte (de 24HM) | `last_reported_at`, `last_latitude`, `last_longitude`, `last_address`, `service_status`, `operational_status`, `supply_voltage` | Lo que 24HM dice del dispositivo GPS en su último reporte: fecha y hora (UTC), posición, dirección, estados y voltaje (H42, aprobado por el usuario el 2026-11-27). |
 | Última verificación | `last_checked_at` | Cuándo se consultó a 24HM por última vez con éxito (H42, aprobado por el usuario el 2026-11-27). |
 | Conectividad | `GpsConnectivity` | Enum: `connected` (Conectado, reportó hace menos de 24 horas), `no_signal` (Sin señal) y `unchecked` (Sin verificar) (H42, aprobado por el usuario el 2026-11-27). |

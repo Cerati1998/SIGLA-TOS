@@ -3,6 +3,12 @@
      checkpoint can still be changed; otherwise the tap opens the viewer. --}}
 <div class="grid grid-cols-2 gap-2.5 md:grid-cols-5">
     @foreach ($photos as $photo)
+        @if ($photo->isPurged())
+            <div wire:key="photo-{{ $photo->id }}" class="aspect-square">
+                <x-expired-photo :purged-at="$photo->purged_at" />
+            </div>
+            @continue
+        @endif
         @php
             $uploadedAt = $photo->created_at?->copy()->timezone(config('app.display_timezone'));
             $viewed = [

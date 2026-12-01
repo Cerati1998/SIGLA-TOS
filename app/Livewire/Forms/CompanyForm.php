@@ -41,6 +41,11 @@ class CompanyForm extends Form
     public bool $production = false;
 
     /**
+     * Days the photos of evidence are kept, as typed: empty means 730 days (H43).
+     */
+    public string $photoRetentionDays = '';
+
+    /**
      * Fill the form with the company. The credentials stay out: the properties of the form reach the browser.
      */
     public function setCompany(Company $company): void
@@ -56,6 +61,7 @@ class CompanyForm extends Form
         $this->solUser = (string) $company->sol_user;
         $this->clientId = (string) $company->client_id;
         $this->production = (bool) $company->production;
+        $this->photoRetentionDays = (string) $company->photo_retention_days;
     }
 
     /**
@@ -81,6 +87,21 @@ class CompanyForm extends Form
             'clientSecret' => ['nullable', 'string', 'max:255'],
             'certificate' => ['bail', 'nullable', 'file', 'max:32', new PemCertificate],
             'production' => ['boolean'],
+            'photoRetentionDays' => ['nullable', 'integer', 'min:'.Company::MIN_PHOTO_RETENTION_DAYS, 'max:'.Company::MAX_PHOTO_RETENTION_DAYS],
+        ];
+    }
+
+    /**
+     * Get the messages of the rules that need their own wording.
+     *
+     * @return array<string, string>
+     */
+    protected function messages(): array
+    {
+        return [
+            'photoRetentionDays.integer' => 'La retención de fotos debe ser un número entero de días.',
+            'photoRetentionDays.min' => 'La retención de fotos debe ser de al menos :min días.',
+            'photoRetentionDays.max' => 'La retención de fotos no puede ser mayor que :max días.',
         ];
     }
 
@@ -107,6 +128,7 @@ class CompanyForm extends Form
             'clientSecret' => 'client secret',
             'certificate' => 'certificado',
             'production' => 'modo de producción',
+            'photoRetentionDays' => 'retención de fotos',
         ];
     }
 
@@ -131,7 +153,7 @@ class CompanyForm extends Form
     /**
      * Get the columns of the company that are always written.
      *
-     * @return array<string, bool|string|null>
+     * @return array<string, bool|int|string|null>
      */
     private function companyAttributes(): array
     {
@@ -147,6 +169,7 @@ class CompanyForm extends Form
             'sol_user' => $this->solUser ?: null,
             'client_id' => $this->clientId ?: null,
             'production' => $this->production,
+            'photo_retention_days' => filled($this->photoRetentionDays) ? (int) $this->photoRetentionDays : null,
         ];
     }
 

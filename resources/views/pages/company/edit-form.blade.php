@@ -1,4 +1,4 @@
-<form wire:submit="save" class="flex max-w-190 flex-col gap-5.25">
+<form wire:submit="save" x-data="companyForm" class="flex max-w-190 flex-col gap-5.25">
     <x-panel.form-card>
         <x-slot:heading>Identificación</x-slot:heading>
 
@@ -20,6 +20,26 @@
                 <x-status-badge>Sin logo</x-status-badge>
             @endif
         </x-pages::company.file-field>
+    </x-panel.form-card>
+
+    <x-panel.form-card>
+        <x-slot:heading>Fotos de evidencia</x-slot:heading>
+
+        <flux:text class="col-span-full">Las fotos de la inspección, la anulación, el reemplazo y el descarte de dispositivos y el checkpoint se borran solas del S3 de SILO al cumplir este plazo, contado desde que se guardó cada foto. La foto de los dispositivos GPS no se borra.</flux:text>
+
+        <div x-digits-only x-on:change="keepRetentionInRange">
+            <x-wire-number
+                id="company-photo-retention-days"
+                wire:model="form.photoRetentionDays"
+                label="Retención de fotos (días)"
+                description="Entre {{ \App\Models\Company::MIN_PHOTO_RETENTION_DAYS }} y {{ \App\Models\Company::MAX_PHOTO_RETENTION_DAYS }} días, sin decimales. Vacío: {{ \App\Models\Company::DEFAULT_PHOTO_RETENTION_DAYS }} días (2 años)."
+                placeholder="{{ \App\Models\Company::DEFAULT_PHOTO_RETENTION_DAYS }}"
+                min="{{ \App\Models\Company::MIN_PHOTO_RETENTION_DAYS }}"
+                max="{{ \App\Models\Company::MAX_PHOTO_RETENTION_DAYS }}"
+                step="1"
+                autocomplete="off"
+            />
+        </div>
     </x-panel.form-card>
 
     <x-panel.form-card>
@@ -75,3 +95,30 @@
         </x-slot:actions>
     </x-panel.form-card>
 </form>
+
+@script
+<script>
+    Alpine.data('companyForm', () => ({
+        /**
+         * Keep the retention of the photos between its limits when the field is left (H43): a value below the minimum
+         * becomes the minimum and one above the maximum becomes the maximum. Empty stays empty, for 730 days. The
+         * server validates it again when it is saved.
+         */
+        keepRetentionInRange(event) {
+            const input = event.target;
+
+            if (input.type !== 'number' || input.value === '') {
+                return;
+            }
+
+            const days = Number.parseInt(input.value, 10);
+            const kept = Number.isNaN(days) ? '' : String(Math.min(Math.max(days, Number(input.min)), Number(input.max)));
+
+            if (kept !== input.value) {
+                input.value = kept;
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+        },
+    }));
+</script>
+@endscript

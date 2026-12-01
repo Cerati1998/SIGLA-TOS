@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property string $path
  * @property string $thumbnail_path
  * @property int $uploaded_by
+ * @property Carbon|null $purged_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Checkpoint $checkpoint
@@ -32,6 +33,27 @@ class CheckpointPhoto extends Model
 {
     /** @use HasFactory<CheckpointPhotoFactory> */
     use HasFactory;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'purged_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * Whether its files were already purged from the S3 of SILO because its retention ran out (H43): the record stays
+     * and the screens and the PDF show «Foto vencida» in its place.
+     */
+    public function isPurged(): bool
+    {
+        return $this->purged_at !== null;
+    }
 
     /**
      * Get the checkpoint the photo belongs to.

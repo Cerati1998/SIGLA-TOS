@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property string $thumbnail_path
  * @property int $uploaded_by
  * @property int|null $superseded_by_replacement_id
+ * @property Carbon|null $purged_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read CertificationStep $step
@@ -32,6 +33,27 @@ class CertificationPhoto extends Model
 {
     /** @use HasFactory<CertificationPhotoFactory> */
     use HasFactory;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'purged_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * Whether its files were already purged from the S3 of SILO because its retention ran out (H43): the record stays
+     * and the screens and the PDF show «Foto vencida» in its place.
+     */
+    public function isPurged(): bool
+    {
+        return $this->purged_at !== null;
+    }
 
     /**
      * Get the section of the certification the photo belongs to.

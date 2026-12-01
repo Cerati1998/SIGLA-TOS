@@ -14,6 +14,8 @@ class CheckpointPhotoController extends Controller
      */
     public function show(CheckpointPhoto $checkpointPhoto, PhotoStorage $photoStorage): StreamedResponse
     {
+        abort_if($checkpointPhoto->isPurged(), 404);
+
         return $photoStorage->response($checkpointPhoto->path);
     }
 
@@ -22,6 +24,8 @@ class CheckpointPhotoController extends Controller
      */
     public function thumbnail(CheckpointPhoto $checkpointPhoto, PhotoStorage $photoStorage): StreamedResponse
     {
+        abort_if($checkpointPhoto->isPurged(), 404);
+
         return $photoStorage->response($checkpointPhoto->thumbnail_path);
     }
 
@@ -30,7 +34,7 @@ class CheckpointPhotoController extends Controller
      */
     public function container(Checkpoint $checkpoint, PhotoStorage $photoStorage): StreamedResponse
     {
-        abort_if($checkpoint->container_photo_path === null, 404);
+        abort_if($checkpoint->container_photo_path === null || $checkpoint->isContainerPhotoPurged(), 404);
 
         return $photoStorage->response($checkpoint->container_photo_path);
     }
@@ -40,7 +44,7 @@ class CheckpointPhotoController extends Controller
      */
     public function containerThumbnail(Checkpoint $checkpoint, PhotoStorage $photoStorage): StreamedResponse
     {
-        abort_if($checkpoint->container_thumbnail_path === null, 404);
+        abort_if($checkpoint->container_thumbnail_path === null || $checkpoint->isContainerPhotoPurged(), 404);
 
         return $photoStorage->response($checkpoint->container_thumbnail_path);
     }
