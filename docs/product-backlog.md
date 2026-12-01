@@ -85,6 +85,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   2. Con datos incorrectos, ve un mensaje de error que no dice si falló el correo o la contraseña.
   3. Un usuario desactivado no puede entrar (cambiado el 2026-11-03 en H04: se desactiva con Soft Deletes, columna `deleted_at` en `users`, en vez de `is_active`; la pantalla para desactivar está en H04).
   4. La pantalla se puede usar bien desde el celular.
+- Corrección del 2026-12-01 (T98), pedida por el usuario: en el celular, los campos de acceso ocupan más ancho (criterio 4). A 390 px, la tarjeta baja su relleno lateral de 40 px a 20 px, los campos pasan de unos 278 px a unos 318 px de ancho y de 44 px a 48 px de alto, y el botón principal va a todo el ancho, de 52 px. Vale para todas las pantallas de la plantilla de acceso (también H03); en escritorio no cambia. Diseño: «Móvil · Acceso» en la página Plantillas base del lienzo, aprobado por el usuario el 2026-12-01.
 
 **H02 · Cerrar sesión**
 - Como usuario del sistema, quiero cerrar mi sesión, para que nadie más use mi cuenta en un celular o computadora compartidos.
