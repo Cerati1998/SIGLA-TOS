@@ -59,7 +59,7 @@ class CheckpointConsultationTest extends TestCase
         parent::setUp();
 
         $this->app->setLocale('es');
-        Storage::fake('local');
+        Storage::fake('s3');
         $this->inspector = User::factory()->create(['name' => 'Inspector Checkpoint']);
         $this->tape = SecurityDeviceType::factory()->create(['name' => 'Cinta de inspección']);
 

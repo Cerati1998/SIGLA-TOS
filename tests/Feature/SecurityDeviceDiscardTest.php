@@ -39,7 +39,7 @@ class SecurityDeviceDiscardTest extends TestCase
 
         $this->user = User::factory()->create(['name' => 'Bodeguero Uno']);
         $this->actingAs($this->user);
-        Storage::fake('local');
+        Storage::fake('s3');
         $this->app->setLocale('es');
 
         $this->seal = SecurityDeviceType::factory()->create(['name' => 'Sello botella']);
@@ -80,7 +80,7 @@ class SecurityDeviceDiscardTest extends TestCase
         $this->assertTrue($device->discarder?->is($this->user));
         $this->assertNotNull($device->discarded_at);
         $this->assertNotNull($device->discard_photo_path);
-        Storage::disk('local')->assertExists([(string) $device->discard_photo_path, (string) $device->discard_thumbnail_path]);
+        Storage::disk('s3')->assertExists([(string) $device->discard_photo_path, (string) $device->discard_thumbnail_path]);
         $this->assertSame('Dispositivo descartado', session('toast.title'));
 
         $this->get(route('intranet.security-device-lots.show', $this->lot))->assertSeeText('Descartados');
@@ -108,7 +108,7 @@ class SecurityDeviceDiscardTest extends TestCase
             ->assertDispatched('toast', icon: 'warning');
 
         $this->assertSame(SecurityDeviceStatus::InKit, $this->device('SB000003')->status);
-        $this->assertSame([], Storage::disk('local')->allFiles('security-devices'));
+        $this->assertSame([], Storage::disk('s3')->allFiles('security-devices'));
     }
 
     public function test_only_a_discarded_device_shows_its_discard_with_the_reason_the_photo_and_who_did_it(): void
@@ -121,8 +121,8 @@ class SecurityDeviceDiscardTest extends TestCase
             'discard_photo_path' => 'security-devices/discards/foto.jpg',
             'discard_thumbnail_path' => 'security-devices/discards/thumbnails/foto.jpg',
         ]);
-        Storage::disk('local')->put('security-devices/discards/foto.jpg', (string) UploadedFile::fake()->image('foto.jpg')->get());
-        Storage::disk('local')->put('security-devices/discards/thumbnails/foto.jpg', (string) UploadedFile::fake()->image('miniatura.jpg')->get());
+        Storage::disk('s3')->put('security-devices/discards/foto.jpg', (string) UploadedFile::fake()->image('foto.jpg')->get());
+        Storage::disk('s3')->put('security-devices/discards/thumbnails/foto.jpg', (string) UploadedFile::fake()->image('miniatura.jpg')->get());
         $discarded = $this->device('SB000001');
 
         $table = Livewire::test(SecurityDevicesTable::class, ['lotId' => $this->lot->id]);

@@ -889,7 +889,7 @@ Un lote se quita de su anuncio, con sus dispositivos, solo si ninguno de ellos c
 | `discarded_at` | timestamp (null) | Cuándo se descartó (T65). Solo se descarta un dispositivo `inactive` o `available` fuera de un kit, y no se deshace. |
 | `discarded_by` | bigint FK → `users` (null) | Quién lo descartó (T65). |
 | `discard_reason` | varchar(255) (null) | Motivo del descarte, obligatorio al descartar (T65). |
-| `discard_photo_path` | varchar(255) (null) | Ruta de la foto del descarte en el disco privado, obligatoria al descartar (T77). Los dispositivos de un kit inhabilitado al anular su asignación comparten la foto del kit (H32). |
+| `discard_photo_path` | varchar(255) (null) | Ruta de la foto del descarte en el S3 de SILO (T99), obligatoria al descartar (T77). Los dispositivos de un kit inhabilitado al anular su asignación comparten la foto del kit (H32). |
 | `discard_thumbnail_path` | varchar(255) (null) | Ruta de su miniatura (T77). |
 | `timestamps` | | |
 
@@ -1236,13 +1236,13 @@ Los dispositivos del kit que el sistema coloca en cada paso, según lo que pide 
 
 ### 5.25 `certification_photos` · `en código`
 
-Las fotos de cada paso (H18), de 1 a n, sin máximo. Se toman con la cámara del teléfono y se comprimen en el navegador (unos 1920 px y 700 KB, con la marca de agua de fecha, hora y contenedor), que también arma la miniatura de 320 px. Los dos archivos van en el disco privado (`storage/app/private/certifications/{id}`) y solo se sirven con sesión. El inspector, el inicio y el fin de cada inspección salen de sus fotos.
+Las fotos de cada paso (H18), de 1 a n, sin máximo. Se toman con la cámara del teléfono y se comprimen en el navegador (unos 1920 px y 700 KB, con la marca de agua de fecha, hora y contenedor), que también arma la miniatura de 320 px. Los dos archivos van en el S3 de SILO, privados (`certifications/{id}`; T99), y solo se sirven con sesión, a través de SIGLA. El inspector, el inicio y el fin de cada inspección salen de sus fotos.
 
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `id` | bigint PK | |
 | `certification_step_id` | bigint FK → `certification_steps.id` | Índice con `created_at`. |
-| `path` | varchar(255) | Ruta de la foto en el disco privado. |
+| `path` | varchar(255) | Ruta de la foto en el S3 de SILO (T99). |
 | `thumbnail_path` | varchar(255) | Ruta de la miniatura, en la subcarpeta `thumbnails`. |
 | `uploaded_by` | bigint FK → `users.id` | Quién la subió. Al reemplazarla, quien la reemplazó. |
 | `superseded_by_replacement_id` | bigint FK → `security_device_replacements.id`, null | El reemplazo de un dispositivo de la sección que dejó la foto sin valor (H38). Se conserva y se ve como «antes del reemplazo», pero no cuenta: la sección necesita una foto con este campo en null. |
@@ -1274,7 +1274,7 @@ El checkpoint de una certificación (H34): uno por certificación. Nace la prime
 | `id` | bigint PK | |
 | `certification_id` | bigint FK → `certifications.id` | UK: una certificación tiene un solo checkpoint. |
 | `started_by` | bigint FK → `users.id` null | Quién lo inició: quien abrió la unidad por primera vez (H36, aprobado por el usuario el 2026-11-26). Null en los checkpoints anteriores a esta columna. `created_at` es cuándo. |
-| `container_photo_path` | varchar(255) null | Foto opcional del contenedor, como evidencia; no lee el número. Una sola: una nueva reemplaza la anterior y borra sus archivos. Va en `storage/app/private/checkpoints/{id}/container`. |
+| `container_photo_path` | varchar(255) null | Foto opcional del contenedor, como evidencia; no lee el número. Una sola: una nueva reemplaza la anterior y borra sus archivos. Va en el S3 de SILO, en `checkpoints/{id}/container` (T99). |
 | `container_thumbnail_path` | varchar(255) null | Su miniatura. |
 | `container_photo_by` | bigint FK → `users.id` null | Quién tomó la foto del contenedor. |
 | `container_photo_at` | datetime null | Cuándo la tomó. |
@@ -1299,7 +1299,7 @@ Las secciones activas de tipo Checkpoint del catálogo (`certification_sections`
 
 ### 5.29 `checkpoint_photos` · `en código`
 
-Las fotos del checkpoint (H34): de los pasos de fotos, de 1 a n, y las fotos extra del último paso, sin paso. Siguen las reglas de `certification_photos`: cámara del teléfono, compresión en el navegador con fecha, hora y contenedor impresos, miniatura, disco privado (`storage/app/private/checkpoints/{id}`) y solo con sesión.
+Las fotos del checkpoint (H34): de los pasos de fotos, de 1 a n, y las fotos extra del último paso, sin paso. Siguen las reglas de `certification_photos`: cámara del teléfono, compresión en el navegador con fecha, hora y contenedor impresos, miniatura, S3 de SILO (`checkpoints/{id}`; T99) y solo con sesión.
 
 | Columna | Tipo | Notas |
 | --- | --- | --- |
@@ -1386,7 +1386,7 @@ Dispositivos GPS (H40): el inventario de candados propios y alquilados. Se gesti
 | `branch_id` | bigint FK → `branches.id` | Sucursal activa, salvo la que ya tenía. |
 | `status` | varchar(20) | Enum de PHP `GpsDeviceStatus`. Por ahora solo `available` (Disponible), por defecto; el despacho, la instalación y el retiro suman sus estados. |
 | `notes` | varchar(500) (null) | Observaciones. Vacías se guardan como null. |
-| `photo_path`, `thumbnail_path` | varchar(255) (null) | La foto de referencia y su miniatura (criterio 1b), en el disco privado (`storage/app/private/gps-devices`), comprimidas en el navegador con la marca de agua del código, la fecha y la hora. Solo se sirven con sesión, también las de un dispositivo desactivado. Una foto nueva reemplaza a la anterior y quitarla la borra, una vez guardado el dispositivo. |
+| `photo_path`, `thumbnail_path` | varchar(255) (null) | La foto de referencia y su miniatura (criterio 1b), en el S3 de SILO (`gps-devices`; T99), comprimidas en el navegador con la marca de agua del código, la fecha y la hora. Solo se sirven con sesión, también las de un dispositivo desactivado. Una foto nueva reemplaza a la anterior y quitarla la borra, una vez guardado el dispositivo. |
 | `last_reported_at` | timestamp (null) | Último reporte del activo en 24HM (`FechaHora`, que llega en UTC: comprobado con un reporte real el 2026-11-27). Con él se calcula la conectividad (H42): Conectado si tiene menos de 24 horas, Sin señal si es más antiguo y Sin verificar si es null. |
 | `last_latitude`, `last_longitude` | decimal(10,7) (null) | Posición del último reporte (`Latitud`, `Longitud`). |
 | `last_address` | varchar(255) (null) | Dirección del último reporte (`Calle`), con las comas ordenadas. |

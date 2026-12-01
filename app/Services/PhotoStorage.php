@@ -9,12 +9,13 @@ use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Keeps photos and their thumbnails on the private disk, where only the application serves them. It knows nothing of
- * what the photo belongs to, so any screen that takes photos can use it.
+ * Keeps photos and their thumbnails in the S3 storage of SILO (T99), private: only the application serves them, to a
+ * user with a session. It knows nothing of what the photo belongs to, so any screen that takes photos uses it, also the
+ * ones of the modules to come.
  */
 class PhotoStorage
 {
-    private const string DISK = 'local';
+    private const string DISK = 's3';
 
     /**
      * Store a photo and its thumbnail in a directory, under the same random name.

@@ -90,11 +90,11 @@ class CertificationConsultationTest extends TestCase
 
     public function test_the_pdf_is_downloaded_only_from_a_closed_certification_and_carries_the_dni_of_the_driver(): void
     {
-        Storage::fake('local');
+        Storage::fake('s3');
         $open = $this->certification('TGHU5550123');
         $closed = $this->certification('ABCU1234567', ['driver_id' => Driver::factory()->create(['full_name' => 'CONDUCTOR DE EJEMPLO', 'document_number' => '12345678'])->id], closed: true);
         CertificationPhoto::query()->each(function (CertificationPhoto $photo): void {
-            Storage::disk('local')->put($photo->path, (string) UploadedFile::fake()->image('foto.jpg')->get());
+            Storage::disk('s3')->put($photo->path, (string) UploadedFile::fake()->image('foto.jpg')->get());
         });
 
         $this->actingAs($this->inspector)->get(route('intranet.certifications.pdf', $open))->assertNotFound();
@@ -162,9 +162,9 @@ class CertificationConsultationTest extends TestCase
 
     public function test_the_pdf_takes_each_photo_from_the_whole_photo_shrunk_to_at_most_1024_px(): void
     {
-        Storage::fake('local');
-        Storage::disk('local')->put('certifications/1/grande.jpg', (string) UploadedFile::fake()->image('grande.jpg', 1920, 1440)->get());
-        Storage::disk('local')->put('certifications/1/chica.jpg', (string) UploadedFile::fake()->image('chica.jpg', 800, 600)->get());
+        Storage::fake('s3');
+        Storage::disk('s3')->put('certifications/1/grande.jpg', (string) UploadedFile::fake()->image('grande.jpg', 1920, 1440)->get());
+        Storage::disk('s3')->put('certifications/1/chica.jpg', (string) UploadedFile::fake()->image('chica.jpg', 800, 600)->get());
         $photoStorage = app(PhotoStorage::class);
 
         $this->assertSame([1024, 768], $this->sizeOf($photoStorage->resizedDataUri('certifications/1/grande.jpg', 1024)));
@@ -174,7 +174,7 @@ class CertificationConsultationTest extends TestCase
 
     public function test_in_the_pdf_each_section_title_shares_its_page_with_its_first_photos_and_portrait_photos_fit_a_fixed_height(): void
     {
-        Storage::fake('local');
+        Storage::fake('s3');
         $certification = $this->certification('ABCU1234567', closed: true);
         foreach ([2, 4, 1, 5, 3, 2, 6, 1, 4] as $index => $photos) {
             $step = CertificationStep::factory()->create([
@@ -187,7 +187,7 @@ class CertificationConsultationTest extends TestCase
         }
 
         CertificationPhoto::query()->each(function (CertificationPhoto $photo): void {
-            Storage::disk('local')->put($photo->path, (string) UploadedFile::fake()->image('foto.jpg', 768, 1024)->get());
+            Storage::disk('s3')->put($photo->path, (string) UploadedFile::fake()->image('foto.jpg', 768, 1024)->get());
         });
 
         $photoStorage = app(PhotoStorage::class);

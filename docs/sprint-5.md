@@ -40,7 +40,7 @@ Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas siguen desde T98. 
 
 ### Pedidos nuevos del 2026-12-01
 - [ ] **T98** · Plantilla de acceso y H01 · Inicio de sesión en el celular. A 390 px, la tarjeta del inicio de sesión ocupa casi todo el ancho de la pantalla, con el margen lateral de 16 px de la identidad visual, en vez de verse estrecha y ajustada. Aplica a todas las pantallas de la plantilla de acceso (iniciar sesión, olvidé mi contraseña, restablecer, confirmar la contraseña y la verificación en dos pasos), porque comparten el layout. En escritorio no cambia. Incluye corregir primero la versión móvil de la plantilla «Acceso» y el diseño de H01 en el lienzo, que el usuario aprueba antes de construir, y revisarlo en el navegador a 390 px y en escritorio (acuerdo 5 del Sprint 3). Quién: Claude Code. 0.75 h (0.25 h de diseño y 0.5 h de construcción).
-- [ ] **T99** · Fotos en el S3 de SILO. Todas las fotos que guarda `PhotoStorage` (certificación, checkpoint con su contenedor, anulación, descarte y reemplazo de dispositivos, y dispositivos GPS), con sus miniaturas, se guardan en un disco S3 propio, apuntado al almacenamiento de SILO, y se leen desde ahí: el visor, la descarga y el PDF de la certificación. Las fotos siguen privadas: se ven solo con sesión, a través de SIGLA, como hoy. El disco se configura solo por `.env` (endpoint de SILO, bucket, región, llaves y estilo de ruta), con el bloque que pega el usuario; nada de llaves en el código. Instala `league/flysystem-aws-s3-v3`, aprobado por el usuario el 2026-12-01. Se parte de cero: las fotos que ya están en el disco local no se mueven (decisión del usuario del 2026-12-01). Toda foto de un módulo nuevo va al mismo disco. No cambia la pantalla, así que no tiene diseño en el lienzo. Incluye anotar la decisión en «Decisiones de producto y técnicas» del backlog y probarlo con el S3 real de SILO. Quién: Claude Code. 2 h. Decisiones del usuario del 2026-12-01: el logo de la empresa y las fotos de perfil siguen en el disco `public`, porque no son fotos de la operación, y las fotos no se sirven con un enlace temporal de SILO, sino a través de SIGLA.
+- [x] **T99** · Fotos en el S3 de SILO. Todas las fotos que guarda `PhotoStorage` (certificación, checkpoint con su contenedor, anulación, descarte y reemplazo de dispositivos, y dispositivos GPS), con sus miniaturas, se guardan en un disco S3 propio, apuntado al almacenamiento de SILO, y se leen desde ahí: el visor, la descarga y el PDF de la certificación. Las fotos siguen privadas: se ven solo con sesión, a través de SIGLA, como hoy. El disco se configura solo por `.env` (endpoint de SILO, bucket, región, llaves y estilo de ruta), con el bloque que pega el usuario; nada de llaves en el código. Instala `league/flysystem-aws-s3-v3`, aprobado por el usuario el 2026-12-01. Se parte de cero: las fotos que ya están en el disco local no se mueven (decisión del usuario del 2026-12-01). Toda foto de un módulo nuevo va al mismo disco. No cambia la pantalla, así que no tiene diseño en el lienzo. Incluye anotar la decisión en «Decisiones de producto y técnicas» del backlog y probarlo con el S3 real de SILO. Quién: Claude Code. 2 h. Decisiones del usuario del 2026-12-01: el logo de la empresa y las fotos de perfil siguen en el disco `public`, porque no son fotos de la operación, y las fotos no se sirven con un enlace temporal de SILO, sino a través de SIGLA. (Hecho el 2026-12-01 con Claude Code, PR por anotar. Unas 0.35 h reales: del primer commit, a las 09:50, a la prueba con SILO, a las 10:10. Se probó en local contra el bucket de pruebas de SILO: guardar, ver, borrar y leer para el PDF. El primer endpoint, `https://publiperu.com`, era la web y no la API S3; el bueno es `https://s3-bucket.publiperu.com`. Guardar una foto con su miniatura tarda unos 5 s desde local, y leerla para el PDF, unos 0.2 s. La prueba en pantalla y la de la subida en producción pasan a T105, por decisión del usuario del 2026-12-01. Al construir, el disco `s3` reporta sus fallas al log.)
 
 ### Pendientes del Sprint 4 (`docs/sprint-4-report.md`, sección 10)
 - [ ] **T100** · Armar y aprobar H43 · Retención de fotos. Sale de la daily del 2026-11-27: cuánto se guardan las fotos de la app (de 1 a 2 años como máximo) y una tarea programada que borre las más antiguas. Cerrar sus suposiciones: el plazo exacto, qué fotos entran (todas las de T99 o solo algunas), desde qué fecha se cuenta (la foto o el cierre de su certificación o checkpoint), qué queda en el registro cuando se borra la foto y qué ve el usuario en su lugar (en la pantalla y en el PDF), cada cuánto corre la tarea y si el borrado lo hace SIGLA o una regla de vencimiento del propio S3 de SILO. Quién: Scrum Master con Claude Code. 0.5 h. Frena a T101.
@@ -52,15 +52,20 @@ Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas siguen desde T98. 
 Encontrada al intentar el merge del PR #139 (plan del sprint): la verificación de GitHub falló al migrar desde cero. Agregada al sprint el 2026-12-01 por el acuerdo 5. Las horas son una propuesta de Claude Code.
 - [x] **T104** · H33 y T93 · El sistema vuelve a levantar desde cero. La migración que carga el catálogo de secciones (2026-11-24) corre `CertificationSectionCatalogSeeder`, que desde T93 marca `skips_reinspection`, una columna que recién crea la migración del 2026-11-27; en una base nueva, como la de la verificación de GitHub, fallaba con «Unknown column 'skips_reinspection'». El seeder marca la columna solo si ya existe: en una base nueva la marca la migración del 2026-11-27, que ya marca «Verificación de cinta de puerta» por su nombre. Producción no cambia, porque esa migración ya corrió. No cambia la pantalla. Quién: Claude Code. 0.25 h. (Hecho el 2026-12-01 con Claude Code, PR #139, en la rama del plan, porque sin ella el PR no pasa la verificación. Unas 0.2 h reales. Se probó con `migrate` desde cero en una base aparte: corren las 79 migraciones, quedan las 45 secciones y solo la cinta de puerta lleva la marca. El error venía de `main` desde T93, PR #132.)
 
+### Pedido del 2026-12-01, al probar T99
+Pedido por el usuario el 2026-12-01, al ver cuánto tarda en guardarse una foto en SILO. Las horas son una propuesta de Claude Code.
+- [ ] **T105** · Fotos en el S3 de SILO · Subida más rápida. Con T99, guardar una foto tarda unos 5 s desde local: la foto y su miniatura (unos 700 KB) suben una tras otra de SIGLA a SILO, y antes, con el disco local, era casi inmediato. Primero se prueba en producción, con T99 desplegada y desde el celular: tomar, ver y borrar fotos en la inspección, el checkpoint, el descarte y los dispositivos GPS, y el PDF, midiendo cuánto tarda la subida. Con esa medida, el usuario elige la mejora y se construye: subir la foto y su miniatura a la vez, guardarlas primero en el disco local y pasarlas a SILO con una tarea en cola (el worker con Supervisor ya existe en producción) o subirlas directo del navegador a SILO con un enlace firmado. La pantalla no debería cambiar; si cambia, su diseño va al lienzo antes de construir. Quién: Claude Code. 1.5 h. Empieza con T99 en producción.
+
 ## Total estimado
 | Bloque | Tareas | Horas |
 | --- | --- | --- |
 | Pedidos nuevos del 2026-12-01 | T98, T99 | 2.75 h |
 | Pendientes del Sprint 4 | T100, T101, T102, T103 | 4.5 h |
 | Corrección encontrada el 2026-12-01 | T104 | 0.25 h |
-| **Total** | | **7.5 h** |
+| Pedido del 2026-12-01, al probar T99 | T105 | 1.5 h |
+| **Total** | | **9 h** |
 
-Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, agregada el 2026-12-01), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
+Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104 y 19 h con T105, agregadas el 2026-12-01), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
 
 ## Orden de trabajo
 Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión pendiente (T100), un diseño sin aprobar (T98) o las credenciales de SILO en el `.env` (T99).
@@ -74,6 +79,7 @@ Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión p
 | — | T102 · Historias de E10 | `docs/T102-historias-e10` | `main` | nada |
 | — | T103 · Revisiones a 390 px | — | — | nada |
 | — | T104 · Levantar desde cero | `docs/sprint-5-plan` | `main` | nada |
+| — | T105 · Subida más rápida | `feature/T105-subida-fotos` | `main` | T99 en producción |
 
 - **Orden de merge:** T99 antes de T101.
 - **Si T99 cambia** por la revisión, Claude Code lleva el cambio a la rama de T101 antes de pedir su visto bueno.
@@ -81,7 +87,7 @@ Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión p
 
 ## Impedimentos y dependencias
 - **Credenciales de SILO:** T99 necesita el endpoint, el bucket, la región y las llaves del S3 de SILO. Claude Code no lee ni escribe el `.env`: da el bloque y el usuario lo pega, en local y en producción.
-- **Producción en cPanel:** el servidor tiene que poder llegar al endpoint de SILO. Se prueba en el despliegue antes de dar T99 por terminada.
+- **Producción en cPanel:** el servidor tiene que poder llegar al endpoint de SILO. La subida se prueba en el despliegue, en T105 (decisión del usuario del 2026-12-01).
 - **T101 depende de T99:** la retención borra en el disco S3, así que parte de su rama.
 
 ## Incertidumbres

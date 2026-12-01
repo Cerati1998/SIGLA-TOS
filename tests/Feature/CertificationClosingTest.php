@@ -161,7 +161,7 @@ class CertificationClosingTest extends TestCase
 
     public function test_a_closed_certification_cannot_get_or_lose_photos(): void
     {
-        Storage::fake('local');
+        Storage::fake('s3');
         $certification = $this->certification(internalDone: 1, externalDone: 1);
         $certification->update(['closed_at' => now(), 'closed_by' => $this->inspector->id]);
         $step = $certification->steps()->where('type', 'internal')->sole();

@@ -127,7 +127,7 @@ class CertificationAnnulmentTest extends TestCase
 
     public function test_disabling_the_kit_discards_all_its_devices_with_the_photo_of_the_kit(): void
     {
-        Storage::fake('local');
+        Storage::fake('s3');
         $certification = $this->certification();
         $kit = $certification->kit;
 
@@ -135,7 +135,7 @@ class CertificationAnnulmentTest extends TestCase
 
         $photoPaths = $kit->devices()->distinct()->pluck('discard_photo_path')->all();
         $this->assertCount(1, $photoPaths);
-        Storage::disk('local')->assertExists([(string) $photoPaths[0], (string) $kit->devices()->value('discard_thumbnail_path')]);
+        Storage::disk('s3')->assertExists([(string) $photoPaths[0], (string) $kit->devices()->value('discard_thumbnail_path')]);
 
         $this->assertSame(KitStatus::Disabled, $kit->refresh()->status);
         $this->assertSame(
