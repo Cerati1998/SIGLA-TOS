@@ -32,6 +32,7 @@ use Illuminate\Support\Collection as SupportCollection;
  * @property string|null $container_thumbnail_path
  * @property int|null $container_photo_by
  * @property Carbon|null $container_photo_at
+ * @property Carbon|null $container_photo_purged_at
  * @property string|null $observations
  * @property Carbon|null $closed_at
  * @property int|null $closed_by
@@ -64,6 +65,7 @@ class Checkpoint extends Model
     {
         return [
             'container_photo_at' => 'datetime',
+            'container_photo_purged_at' => 'datetime',
             'closed_at' => 'datetime',
         ];
     }
@@ -353,5 +355,13 @@ class Checkpoint extends Model
         }
 
         return new StoredPhoto($this->container_photo_path, $this->container_thumbnail_path);
+    }
+
+    /**
+     * Whether the photo of the container was purged from the S3 of SILO because its retention ran out (H43).
+     */
+    public function isContainerPhotoPurged(): bool
+    {
+        return $this->container_photo_purged_at !== null;
     }
 }
