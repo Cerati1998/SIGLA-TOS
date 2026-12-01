@@ -161,7 +161,8 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   - Es opcional: si el usuario lo deja vacío o lo quita, vale 2 años (730 días).
   - Por eso el borrado lo hace SIGLA con una tarea programada, y no una regla de vencimiento del S3 de SILO, que no sabe de empresas.
 - Criterios de aceptación:
-  1. En la pantalla de la empresa se escribe la retención de fotos en días, como número entero. Vacío significa 730 días, y la pantalla lo dice junto al campo.
+  1. En la pantalla de la empresa se escribe la retención de fotos en días, como número entero, entre 360 y 730. Vacío significa 730 días, y la pantalla lo dice junto al campo.
+  1b. El campo no deja escribir decimales ni un valor menor que 360 o mayor que 730: lo impide Alpine en el navegador y lo vuelve a validar Livewire en el servidor, con el error junto al campo (corrección del usuario del 2026-12-01).
   2. Una tarea programada borra del S3 de SILO, con `PhotoStorage`, las fotos de evidencia de la empresa cuyo plazo ya venció, con sus miniaturas.
   3. Si se cambia el plazo, la tarea siguiente usa el nuevo, también para las fotos ya guardadas.
   4. Lo que queda en el registro y lo que se ve en lugar de la foto siguen las suposiciones 4 y 5, ya confirmadas.
@@ -175,7 +176,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
      - las del checkpoint, con la foto del contenedor.
      La foto de referencia de un dispositivo GPS (H40) no entra, porque muestra un equipo que sigue en uso. (Confirmado por el usuario el 2026-12-01.)
   2. **Desde qué fecha se cuenta:** desde que se guardó la foto, no desde el cierre de su certificación o su checkpoint. (Confirmado por el usuario el 2026-12-01.)
-  3. **Límites del dato:** entre 30 y 730 días. La daily del 2026-11-27 hablaba de 1 a 2 años como máximo. (Confirmado por el usuario el 2026-12-01: número entero de días, en un input numérico de WireUI, `x-wire-number`, sin decimales.)
+  3. **Límites del dato:** entre 360 y 730 días, es decir, de 1 a 2 años, como pedía la daily del 2026-11-27. (Confirmado por el usuario el 2026-12-01: número entero de días, en un input numérico de WireUI, `x-wire-number`, sin decimales. Corregido por el usuario ese mismo día: el mínimo es 360, no 30, y no se permite menos; Alpine lo impide en el navegador y Livewire lo valida en el servidor.)
   4. **Qué queda en el registro:** el registro de la foto se conserva, sin el archivo y con la fecha en que se borró. La certificación y el checkpoint no cambian: siguen cerrados y con su historial. (Confirmado por el usuario el 2026-12-01.)
   5. **Qué se ve en su lugar:** un recuadro «Foto vencida», tanto en la pantalla como en el PDF de la certificación. (Confirmado por el usuario el 2026-12-01:
      - En la pantalla, el recuadro es gris, del tamaño de la miniatura, con un ícono de imagen tachada, «Foto vencida» y la fecha del borrado. No se abre en grande ni se descarga.
