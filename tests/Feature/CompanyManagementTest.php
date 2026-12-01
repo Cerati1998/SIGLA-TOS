@@ -112,6 +112,57 @@ class CompanyManagementTest extends TestCase
         $this->assertNull($this->company->certificate);
     }
 
+    public function test_the_photo_retention_is_saved_in_days_and_shown_again(): void
+    {
+        $this->get(route('intranet.company.edit'))
+            ->assertSeeText('Fotos de evidencia')
+            ->assertSeeText('Retención de fotos (días)')
+            ->assertSeeText('Entre 360 y 730 días, sin decimales. Vacío: 730 días (2 años).');
+
+        Livewire::test(EditForm::class)
+            ->set('form.photoRetentionDays', '540')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame(540, $this->company->refresh()->photoRetentionDays());
+
+        Livewire::test(EditForm::class)->assertSet('form.photoRetentionDays', '540');
+    }
+
+    public function test_an_empty_photo_retention_keeps_the_photos_730_days(): void
+    {
+        $this->company->update(['photo_retention_days' => 400]);
+
+        Livewire::test(EditForm::class)
+            ->set('form.photoRetentionDays', '')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->company->refresh();
+
+        $this->assertNull($this->company->photo_retention_days);
+        $this->assertSame(730, $this->company->photoRetentionDays());
+    }
+
+    public function test_the_photo_retention_rejects_fewer_than_360_days_more_than_730_and_decimals(): void
+    {
+        $this->app->setLocale('es');
+
+        foreach ([
+            '359' => ['min', 'La retención de fotos debe ser de al menos 360 días.'],
+            '731' => ['max', 'La retención de fotos no puede ser mayor que 730 días.'],
+            '540.5' => ['integer', 'La retención de fotos debe ser un número entero de días.'],
+        ] as $days => [$rule, $message]) {
+            Livewire::test(EditForm::class)
+                ->set('form.photoRetentionDays', (string) $days)
+                ->call('save')
+                ->assertHasErrors(['form.photoRetentionDays' => $rule])
+                ->assertSeeText($message);
+        }
+
+        $this->assertNull($this->company->refresh()->photo_retention_days);
+    }
+
     public function test_the_billing_data_can_be_changed_and_is_shown_again(): void
     {
         Livewire::test(EditForm::class)
