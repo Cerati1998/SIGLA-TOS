@@ -54,11 +54,17 @@ Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas siguen desde T98. 
     - cada cuánto corre la tarea.
   - Quién: Scrum Master con Claude Code. 0.5 h. Frena a T101.
   - (Hecho el 2026-12-01, PR #144; la marca del PR va en el de T101, porque el #144 se fusionó antes de anotarla. El usuario cerró las seis suposiciones y aprobó H43 ese día. La tarea de borrado es el comando `photos:purge-expired`, que corre cada día a las 3:00 a. m. y también a mano.)
-- [ ] **T101** · H43 · Retención de fotos. Construir lo aprobado en T100:
+- [x] **T101** · H43 · Retención de fotos. Construir lo aprobado en T100:
   - el dato «Retención de fotos (días)» en la empresa, con su migración y su campo en la pantalla de la empresa (H27);
   - la tarea programada diaria que borra del S3 de SILO, con `PhotoStorage`, las fotos de evidencia vencidas, con sus miniaturas;
   - lo que se ve en lugar de una foto borrada, en la pantalla y en el PDF.
   El campo nuevo y el recuadro de la foto borrada van al lienzo y se aprueban antes de construir. Quién: Claude Code. 2.5 h (subida desde 1.5 h por el usuario el 2026-12-01, al aprobar H43: el campo, el comando, el recuadro «Foto vencida» en cinco pantallas y en el PDF, y su diseño). Empieza cuando T100 esté cerrada. Parte de `main`, porque T99 ya está ahí (PR #140).
+  (Hecho el 2026-12-01 con Claude Code, PR #145. La marca del PR va en un PR aparte, porque el #145 se fusionó antes de anotarla.
+  - Diseño: «H27 y H43 · Empresa» (escritorio y móvil) y «H43 · Estados del campo y «Foto vencida»», en la página E1 del lienzo, aprobados por el usuario el 2026-12-01.
+  - Corrección del usuario al aprobar: el mínimo es de 360 días, con Alpine en el navegador y Livewire en el servidor.
+  - Tiempo: la construcción, de la migración (15:48) al último commit (16:06, hora de Lima), tomó unas 0.3 h. El diseño en el lienzo no quedó medido.
+  - Pruebas: pasan las 658 de la suite (10 se saltan desde antes), con Pint y Larastan.
+  - Producción: el cPanel todavía no tiene el cron de `schedule:run`. Sin él, `photos:purge-expired` no corre solo (dicho por el usuario el 2026-12-01).)
 - [ ] **T102** · Armar y aprobar las historias de E10 que salieron de la daily del 2026-11-27, sin construirlas: el despacho del candado desde bodega, vinculado a un kit, y el candado como dato del despacho; reasignar un candado desde bodega si falla la inspección; el aviso en la certificación para instalar el candado y en el checkpoint para retirarlo, con su bitácora desde la instalación hasta el retiro, y la consulta con los hitos (certificación, instalación, checkpoint, reinspección, reasignación y retiro) y su detalle. Cada historia queda en el backlog con sus criterios y sus suposiciones cerradas. Quién: Scrum Master con Claude Code. 2 h.
 - [ ] **T103** · Revisiones a 390 px pendientes del Sprint 4: las pantallas de H39 (T90) y H40 (T92), y la foto del contenedor del checkpoint (H34, T70) con un contenedor real. Lo que se encuentre se anota como tarea propia (acuerdo 5). Quién: Scrum Master. 0.5 h.
 
