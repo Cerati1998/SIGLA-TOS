@@ -18,7 +18,7 @@
 
 **Pedida por el usuario el 2026-11-27, como urgente (acuerdo 3 del Sprint 3):** E10 (candados GPS), que sale de la daily del 2026-11-27 con el equipo y los interesados. Trae H39 (modelos de dispositivo GPS, con su marca y su categoría) y, desde el 2026-11-27, H40 (catálogo de dispositivos GPS, con alta manual), H41 (sincronizar con 24HM, descartada por el usuario el 2026-11-27: los dispositivos se registran a mano) y H42 (probar la conectividad de un dispositivo), todas urgentes; H41 y H42 se aprobaron en T94. Sus "por confirmar" se cerraron en T89 y el usuario la aprobó el 2026-11-27. Se construye en el Sprint 4 (T90).
 
-**Pedida en la daily del 2026-11-27 y armada el 2026-12-01 (T100):** H43 (retención de fotos, E1). El usuario aprobó el 2026-12-01 que el plazo sea un dato de la empresa, en días, y que sin ese dato valga 2 años. Sus demás suposiciones están por confirmar. Se construye en el Sprint 5 (T101).
+**Pedida en la daily del 2026-11-27 y armada el 2026-12-01 (T100):** H43 (retención de fotos, E1). El usuario aprobó el 2026-12-01 que el plazo sea un dato de la empresa, en días, y que sin ese dato valga 2 años. Sus suposiciones se cerraron en T100 y el usuario la aprobó el 2026-12-01. Se construye en el Sprint 5 (T101).
 
 Product Goal: ver `docs/product-goal.md`.
 
@@ -154,7 +154,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - La referencia es la pantalla de compañía del sistema actual. SIGLA no factura todavía: estos datos solo se guardan, sin ningún proceso que los use, por si el Product Goal llega a incluir la facturación (decisión del usuario del 2026-11-04).
 - Desde H43 (2026-12-01), la pantalla también guarda la retención de fotos.
 
-**H43 · Retención de fotos** (sale de la daily del 2026-11-27; armada el 2026-12-01 en T100, sin aprobar)
+**H43 · Retención de fotos** (sale de la daily del 2026-11-27; armada en T100 y aprobada por el usuario el 2026-12-01)
 - Como admin, quiero fijar por empresa cuántos días se guardan las fotos de evidencia y que SIGLA borre solas las más antiguas, para no llenar el S3 de SILO con fotos que ya no se necesitan.
 - Decisiones del usuario del 2026-12-01:
   - El plazo es un dato de la empresa, «Retención de fotos (días)», en la pantalla de la empresa (H27).
@@ -164,21 +164,27 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   1. En la pantalla de la empresa se escribe la retención de fotos en días, como número entero. Vacío significa 730 días, y la pantalla lo dice junto al campo.
   2. Una tarea programada borra del S3 de SILO, con `PhotoStorage`, las fotos de evidencia de la empresa cuyo plazo ya venció, con sus miniaturas.
   3. Si se cambia el plazo, la tarea siguiente usa el nuevo, también para las fotos ya guardadas.
-  4. Lo que queda en el registro y lo que se ve en lugar de la foto siguen las suposiciones 4 y 5.
+  4. Lo que queda en el registro y lo que se ve en lugar de la foto siguen las suposiciones 4 y 5, ya confirmadas.
   5. Por ahora, cualquier usuario con sesión cambia el plazo, como el resto de la pantalla de la empresa. Los roles llegan con H24.
   6. La pantalla se puede usar bien desde el celular.
-- Suposiciones por confirmar (propuestas de Claude Code):
+- Suposiciones (propuestas de Claude Code, todas confirmadas por el usuario el 2026-12-01):
   1. **Qué fotos entran:** las de evidencia, según la rule «Fotos de evidencia en el S3 de SILO»:
      - las de la inspección por sección;
      - la de la anulación de la certificación;
      - las del reemplazo y del descarte de dispositivos;
      - las del checkpoint, con la foto del contenedor.
-     La foto de referencia de un dispositivo GPS (H40) no entra, porque muestra un equipo que sigue en uso.
-  2. **Desde qué fecha se cuenta:** desde que se guardó la foto, no desde el cierre de su certificación o su checkpoint.
-  3. **Límites del dato:** entre 30 y 730 días. La daily del 2026-11-27 hablaba de 1 a 2 años como máximo.
-  4. **Qué queda en el registro:** el registro de la foto se conserva, sin el archivo y con la fecha en que se borró. La certificación y el checkpoint no cambian: siguen cerrados y con su historial.
-  5. **Qué se ve en su lugar:** un recuadro «Foto vencida», tanto en la pantalla como en el PDF de la certificación.
-  6. **Cada cuánto corre:** una vez al día, de madrugada, con el cron que ya corre las tareas programadas en producción.
+     La foto de referencia de un dispositivo GPS (H40) no entra, porque muestra un equipo que sigue en uso. (Confirmado por el usuario el 2026-12-01.)
+  2. **Desde qué fecha se cuenta:** desde que se guardó la foto, no desde el cierre de su certificación o su checkpoint. (Confirmado por el usuario el 2026-12-01.)
+  3. **Límites del dato:** entre 30 y 730 días. La daily del 2026-11-27 hablaba de 1 a 2 años como máximo. (Confirmado por el usuario el 2026-12-01: número entero de días, en un input numérico de WireUI, `x-wire-number`, sin decimales.)
+  4. **Qué queda en el registro:** el registro de la foto se conserva, sin el archivo y con la fecha en que se borró. La certificación y el checkpoint no cambian: siguen cerrados y con su historial. (Confirmado por el usuario el 2026-12-01.)
+  5. **Qué se ve en su lugar:** un recuadro «Foto vencida», tanto en la pantalla como en el PDF de la certificación. (Confirmado por el usuario el 2026-12-01:
+     - En la pantalla, el recuadro es gris, del tamaño de la miniatura, con un ícono de imagen tachada, «Foto vencida» y la fecha del borrado. No se abre en grande ni se descarga.
+     - En el PDF va el mismo recuadro, en el lugar de la foto.
+     - Aplica en la inspección, el checkpoint con la foto del contenedor, la anulación, el reemplazo y el descarte.)
+  6. **Cada cuánto corre:** una vez al día, de madrugada, con el cron que ya corre las tareas programadas en producción. (Confirmado por el usuario el 2026-12-01:
+     - Corre a las 3:00 a. m., hora de Lima.
+     - Es un comando de Artisan, `photos:purge-expired`, que la programación llama cada día y que también se puede correr a mano por SSH.
+     - Si SILO no responde, lo anota en el log y esas fotos se reintentan al día siguiente.)
 - Diseño: el campo nuevo en la pantalla de la empresa (H27) y el recuadro «Foto vencida» van al lienzo, y el usuario los aprueba antes de construir.
 - Fuera:
   - mover o borrar las fotos que quedaron en el disco local antes de T99;

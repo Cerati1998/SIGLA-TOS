@@ -43,7 +43,7 @@ Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas siguen desde T98. 
 - [x] **T99** · Fotos en el S3 de SILO. Todas las fotos que guarda `PhotoStorage` (certificación, checkpoint con su contenedor, anulación, descarte y reemplazo de dispositivos, y dispositivos GPS), con sus miniaturas, se guardan en un disco S3 propio, apuntado al almacenamiento de SILO, y se leen desde ahí: el visor, la descarga y el PDF de la certificación. Las fotos siguen privadas: se ven solo con sesión, a través de SIGLA, como hoy. El disco se configura solo por `.env` (endpoint de SILO, bucket, región, llaves y estilo de ruta), con el bloque que pega el usuario; nada de llaves en el código. Instala `league/flysystem-aws-s3-v3`, aprobado por el usuario el 2026-12-01. Se parte de cero: las fotos que ya están en el disco local no se mueven (decisión del usuario del 2026-12-01). Toda foto de un módulo nuevo va al mismo disco. No cambia la pantalla, así que no tiene diseño en el lienzo. Incluye anotar la decisión en «Decisiones de producto y técnicas» del backlog y probarlo con el S3 real de SILO. Quién: Claude Code. 2 h. Decisiones del usuario del 2026-12-01: el logo de la empresa y las fotos de perfil siguen en el disco `public`, porque no son fotos de la operación, y las fotos no se sirven con un enlace temporal de SILO, sino a través de SIGLA. (Hecho el 2026-12-01 con Claude Code, PR #140; la marca del PR va en el de T106, porque el #140 se fusionó antes de anotarla. Unas 0.35 h reales: del primer commit, a las 09:50, a la prueba con SILO, a las 10:10. Se probó en local contra el bucket de pruebas de SILO: guardar, ver, borrar y leer para el PDF. El primer endpoint, `https://publiperu.com`, era la web y no la API S3; el bueno es `https://s3-bucket.publiperu.com`. Guardar una foto con su miniatura tarda unos 5 s desde local, y leerla para el PDF, unos 0.2 s. La prueba en pantalla y la de la subida en producción pasan a T105, por decisión del usuario del 2026-12-01. Al construir, el disco `s3` reporta sus fallas al log.)
 
 ### Pendientes del Sprint 4 (`docs/sprint-4-report.md`, sección 10)
-- [ ] **T100** · Armar y aprobar H43 · Retención de fotos. Sale de la daily del 2026-11-27: cuánto se guardan las fotos de la app y una tarea programada que borre las más antiguas.
+- [x] **T100** · Armar y aprobar H43 · Retención de fotos. Sale de la daily del 2026-11-27: cuánto se guardan las fotos de la app y una tarea programada que borre las más antiguas.
   - Decisión del usuario del 2026-12-01: el plazo es un dato de la empresa, «Retención de fotos (días)», y si se deja vacío vale 2 años (730 días). Así, el borrado lo hace SIGLA, no una regla de vencimiento del S3 de SILO.
   - Quedan por cerrar las suposiciones de H43 en el backlog:
     - qué fotos entran;
@@ -53,11 +53,12 @@ Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas siguen desde T98. 
     - qué se ve en lugar de la foto, en la pantalla y en el PDF;
     - cada cuánto corre la tarea.
   - Quién: Scrum Master con Claude Code. 0.5 h. Frena a T101.
+  - (Hecho el 2026-12-01: el usuario cerró las seis suposiciones y aprobó H43 ese día. La tarea de borrado es el comando `photos:purge-expired`, que corre cada día a las 3:00 a. m. y también a mano.)
 - [ ] **T101** · H43 · Retención de fotos. Construir lo aprobado en T100:
   - el dato «Retención de fotos (días)» en la empresa, con su migración y su campo en la pantalla de la empresa (H27);
   - la tarea programada diaria que borra del S3 de SILO, con `PhotoStorage`, las fotos de evidencia vencidas, con sus miniaturas;
   - lo que se ve en lugar de una foto borrada, en la pantalla y en el PDF.
-  El campo nuevo y el recuadro de la foto borrada van al lienzo y se aprueban antes de construir. Quién: Claude Code. 1.5 h. Empieza cuando T100 esté cerrada. Parte de `main`, porque T99 ya está ahí (PR #140).
+  El campo nuevo y el recuadro de la foto borrada van al lienzo y se aprueban antes de construir. Quién: Claude Code. 2.5 h (subida desde 1.5 h por el usuario el 2026-12-01, al aprobar H43: el campo, el comando, el recuadro «Foto vencida» en cinco pantallas y en el PDF, y su diseño). Empieza cuando T100 esté cerrada. Parte de `main`, porque T99 ya está ahí (PR #140).
 - [ ] **T102** · Armar y aprobar las historias de E10 que salieron de la daily del 2026-11-27, sin construirlas: el despacho del candado desde bodega, vinculado a un kit, y el candado como dato del despacho; reasignar un candado desde bodega si falla la inspección; el aviso en la certificación para instalar el candado y en el checkpoint para retirarlo, con su bitácora desde la instalación hasta el retiro, y la consulta con los hitos (certificación, instalación, checkpoint, reinspección, reasignación y retiro) y su detalle. Cada historia queda en el backlog con sus criterios y sus suposiciones cerradas. Quién: Scrum Master con Claude Code. 2 h.
 - [ ] **T103** · Revisiones a 390 px pendientes del Sprint 4: las pantallas de H39 (T90) y H40 (T92), y la foto del contenedor del checkpoint (H34, T70) con un contenedor real. Lo que se encuentre se anota como tarea propia (acuerdo 5). Quién: Scrum Master. 0.5 h.
 
@@ -77,13 +78,13 @@ Encontrada al desplegar el PR #140 (T99) y agregada al sprint por el acuerdo 5. 
 | Bloque | Tareas | Horas |
 | --- | --- | --- |
 | Pedidos nuevos del 2026-12-01 | T98, T99 | 2.75 h |
-| Pendientes del Sprint 4 | T100, T101, T102, T103 | 4.5 h |
+| Pendientes del Sprint 4 | T100, T101, T102, T103 | 5.5 h |
 | Corrección encontrada el 2026-12-01 | T104 | 0.25 h |
 | Pedido del 2026-12-01, al probar T99 | T105 | 1.5 h |
 | Corrección encontrada el 2026-12-01, al desplegar T99 | T106 | 0.25 h |
-| **Total** | | **9.25 h** |
+| **Total** | | **10.25 h** |
 
-Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, 19 h con T105 y 18.75 h con T106, agregadas el 2026-12-01), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
+Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, 19 h con T105 y 18.75 h con T106, agregadas el 2026-12-01; 17.75 h desde que T101 subió a 2.5 h), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
 
 ## Orden de trabajo
 Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión pendiente (T100), un diseño sin aprobar (T98) o las credenciales de SILO en el `.env` (T99).
