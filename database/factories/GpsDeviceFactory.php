@@ -37,6 +37,14 @@ class GpsDeviceFactory extends Factory
     }
 
     /**
+     * Indicate that the device was dispatched with a kit.
+     */
+    public function dispatched(): static
+    {
+        return $this->state(['status' => GpsDeviceStatus::Dispatched]);
+    }
+
+    /**
      * Indicate that the device is rented from a provider.
      */
     public function rented(?Provider $provider = null): static

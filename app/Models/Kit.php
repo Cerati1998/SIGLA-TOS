@@ -34,6 +34,7 @@ use Illuminate\Support\Facades\DB;
  * @property-read Collection<int, SecurityDeviceType> $securityDeviceTypes
  * @property-read Collection<int, SecurityDevice> $devices
  * @property-read Collection<int, KitDispatch> $dispatches
+ * @property-read GpsDeviceAssignment|null $activeGpsDeviceAssignment
  */
 #[Fillable(['pouch_code', 'kit_type_id', 'shipping_line_id', 'status', 'created_by'])]
 class Kit extends Model
@@ -130,6 +131,16 @@ class Kit extends Model
     public function certification(): HasOne
     {
         return $this->hasOne(Certification::class)->whereNull('annulled_at');
+    }
+
+    /**
+     * Get the active assignment of the GPS lock the kit left with (H44). A kit dispatched before H44 has none.
+     *
+     * @return HasOne<GpsDeviceAssignment, $this>
+     */
+    public function activeGpsDeviceAssignment(): HasOne
+    {
+        return $this->hasOne(GpsDeviceAssignment::class)->whereNull('released_at');
     }
 
     /**

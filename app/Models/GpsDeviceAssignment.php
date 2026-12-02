@@ -1,0 +1,88 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\GpsDeviceDestination;
+use Database\Factories\GpsDeviceAssignmentFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+
+/**
+ * Where a GPS device went: the kit it left with and the dispatch that delivered it (H44). It is active until it is
+ * released; a device has a single active assignment, and a kit a single active device.
+ *
+ * @property int $id
+ * @property int $gps_device_id
+ * @property GpsDeviceDestination $destination
+ * @property int|null $kit_id
+ * @property int|null $kit_dispatch_id
+ * @property Carbon|null $released_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read GpsDevice $gpsDevice
+ * @property-read Kit|null $kit
+ * @property-read KitDispatch|null $kitDispatch
+ */
+#[Fillable(['gps_device_id', 'destination', 'kit_id', 'kit_dispatch_id', 'released_at'])]
+class GpsDeviceAssignment extends Model
+{
+    /** @use HasFactory<GpsDeviceAssignmentFactory> */
+    use HasFactory;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'destination' => GpsDeviceDestination::class,
+            'released_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * Get the device assigned, even if it was deactivated afterwards.
+     *
+     * @return BelongsTo<GpsDevice, $this>
+     */
+    public function gpsDevice(): BelongsTo
+    {
+        return $this->belongsTo(GpsDevice::class)->withTrashed();
+    }
+
+    /**
+     * Get the kit the device left with.
+     *
+     * @return BelongsTo<Kit, $this>
+     */
+    public function kit(): BelongsTo
+    {
+        return $this->belongsTo(Kit::class);
+    }
+
+    /**
+     * Get the dispatch that delivered the device with its kit.
+     *
+     * @return BelongsTo<KitDispatch, $this>
+     */
+    public function kitDispatch(): BelongsTo
+    {
+        return $this->belongsTo(KitDispatch::class);
+    }
+
+    /**
+     * Get the movements the assignment left.
+     *
+     * @return HasMany<GpsDeviceMovement, $this>
+     */
+    public function movements(): HasMany
+    {
+        return $this->hasMany(GpsDeviceMovement::class);
+    }
+}

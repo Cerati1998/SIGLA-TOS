@@ -13,14 +13,14 @@ use Illuminate\Http\Response;
 class KitDispatchController extends Controller
 {
     /**
-     * Show the PDF of a dispatch: its data once, the kits it delivered and the contents of each kit by its pouch (H15,
-     * criterion 14).
+     * Show the PDF of a dispatch: its data once, the kits it delivered, each one with its GPS lock (H44), and the contents of
+     * each kit by its pouch (H15, criterion 14).
      */
     public function pdf(Request $request, KitDispatch $kitDispatch, BuildKitContents $buildKitContents): Response
     {
         /** @var User $user */
         $user = $request->user();
-        $kitDispatch->load(['receiver', 'creator', 'kits']);
+        $kitDispatch->load(['receiver', 'creator', 'kits', 'gpsDeviceAssignments.gpsDevice.gpsDeviceModel']);
 
         return Pdf::loadView('pdf.kits.dispatch', [
             'dispatch' => $kitDispatch,

@@ -555,7 +555,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   14. Cada kit completo (Armado, Despachado o Usado) tiene un PDF solo con su contenido (sus dispositivos, con serie, tipo y asignación), sin los datos del despacho. Cada despacho tiene su propio PDF: cuándo se despachó, quién lo entregó y a quién, los kits entregados y el contenido de cada kit por su funda (pedido por el usuario el 2026-11-17; separados a su pedido el mismo día).
 - Diseño: aprobado por el usuario el 2026-11-13 en la página "E4 · Kits" del lienzo (T47) y cambiado a su pedido el 2026-11-17, tomando como referencia el despacho de BUMMOCK: el despacho es un solo modal, «Despacho masivo de kits», que se abre desde la lista de despachos (Bodega → Despachos). Arriba, el trabajador que recibe y quién entrega; abajo, el escaneo de la funda y la tabla de kits Armados con casillas, «Solo marcados», contadores y resumen por tipo. No hay un paso «Asignar» aparte. La lista de despachos muestra número (D-000013), fecha, semana, trabajador que recibe, kits con su resumen por tipo y quién despachó, con filtros de semana, trabajador y tipo de kit. Aprobado el 2026-11-17.
 - Supuestos aprobados con el diseño: el número del despacho es «D-» y su id con seis dígitos, sin columna propia; la semana del despacho es la semana ISO de su fecha, en hora de Lima; lo marcado vive en el modal hasta pulsar «Despachar» y se conserva al cambiar de página o de filtro. Al despachar, la pantalla del kit ya no ofrece escanear ni quitar.
-- Cambio del 2026-12-02 (H44, sin construir): cada kit del despacho lleva su candado GPS, obligatorio, que se ve en el detalle y en el PDF del despacho.
+- Cambio del 2026-12-02 (H44, sin construir): cada kit del despacho lleva su candado GPS, obligatorio, que se ve en el PDF del despacho y en la página del kit.
 - Fuera de esta historia: editar un despacho y el QR del despacho. La asignación del kit a un contenedor concreto y la búsqueda de la funda por el inspector ocurren al certificar (E5).
 
 **H16 · Consultar kits y despachos**
@@ -1020,11 +1020,11 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Como usuario de bodega, quiero elegir el candado que sale con cada kit al despacharlo, para que ninguna unidad se asigne sin candado y saber dónde está cada uno.
 - Criterios de aceptación:
   1. En «Despacho masivo de kits» (H15), cada kit marcado lleva un candado, que el usuario elige. No se despacha si a algún kit marcado le falta su candado, y el aviso dice a cuál.
-  2. Se ofrecen los dispositivos GPS Disponibles de la sucursal del usuario, de cualquier categoría. Un usuario sin sucursal no ve ninguno.
+  2. Se ofrecen los dispositivos GPS Disponibles de la sucursal del usuario, de cualquier categoría. (Corregido el 2026-12-02: se quita el caso del usuario sin sucursal, porque la sucursal es obligatoria.)
   3. El selector busca por código en el servidor y muestra el código, el modelo, la categoría y la conectividad (H42) según el último reporte guardado. La conectividad no bloquea, y desde el selector no se consulta 24HM.
   4. El mismo candado no va en dos kits del mismo despacho.
   5. Al despachar, cada candado pasa a Despachado y deja su movimiento, con el kit y el despacho. Se guarda todo o nada, y se vuelve a revisar que cada candado siga Disponible: si uno ya no lo está, no se despacha nada y se dice cuál.
-  6. El candado es un dato del despacho: sale junto a su kit en el detalle y en el PDF del despacho. No es parte del contenido del kit (H14).
+  6. El candado es un dato del despacho: sale junto a su kit en el PDF del despacho y en la página del kit, en el aviso «Despachado en…». No es parte del contenido del kit (H14). (Corregido por el usuario el 2026-12-02, al empezar T107: el despacho de kits no tiene página de detalle.)
   7. El candado se ve en la asignación del kit a la certificación (H17), junto al contenido del kit, y en el detalle de la certificación (H20), en solo lectura. En el PDF de la certificación no va.
   8. Solo se desactiva un candado Disponible, y su sucursal solo se edita en ese estado (cambia los criterios 4 y 5 de H40).
   9. La pantalla se puede usar bien desde el celular.

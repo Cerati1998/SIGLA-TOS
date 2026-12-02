@@ -29,6 +29,8 @@
         </div>
     </dl>
 
+    @include('pages.certifications.partials.gps-device', ['kit' => $kit, 'withStatus' => false])
+
     <div>
         <button type="button" x-on:click="showContents = ! showContents" x-bind:aria-expanded="showContents" class="flex min-h-12 w-full items-center justify-between border-t border-line pt-1 text-base font-medium text-brand">
             <span x-text="showContents ? 'Ocultar el contenido' : 'Ver el contenido'"></span>

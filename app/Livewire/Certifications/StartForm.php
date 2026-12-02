@@ -96,7 +96,7 @@ class StartForm extends Component
     {
         return $this->kitId === null
             ? null
-            : Kit::query()->with(['kitType', 'shippingLine', 'dispatches.receiver'])->find($this->kitId);
+            : Kit::query()->with(['kitType', 'shippingLine', 'dispatches.receiver', 'activeGpsDeviceAssignment.gpsDevice.gpsDeviceModel'])->find($this->kitId);
     }
 
     /**

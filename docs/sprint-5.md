@@ -84,7 +84,12 @@ Encontrada al desplegar el PR #140 (T99) y agregada al sprint por el acuerdo 5. 
 
 ### Historia de E10 sumada el 2026-12-02
 Sumada por el usuario el 2026-12-02, al cerrar T102, con las horas propuestas por Claude Code. H45 a H49 no entran en este sprint por ahora.
-- [ ] **T107** · H44 · Despachar el kit con su candado. Construir los criterios de H44: los estados y los movimientos de los dispositivos GPS, con su migración; el candado obligatorio por cada kit en «Despacho masivo de kits» (H15), con su selector que busca en el servidor; el candado en el detalle y el PDF del despacho, en la asignación (H17) y en el detalle de la certificación (H20), en solo lectura; y el límite para desactivar un dispositivo y cambiar su sucursal (H40). Diseño: «H44 · …», página E10 del lienzo, aprobado por el usuario el 2026-12-02. Quién: Claude Code. 3 h. Parte de `main`, con T102 fusionada (PR #148).
+- [x] **T107** · H44 · Despachar el kit con su candado. Construir los criterios de H44: los estados y los movimientos de los dispositivos GPS, con su migración; el candado obligatorio por cada kit en «Despacho masivo de kits» (H15), con su selector que busca en el servidor; el candado en el detalle y el PDF del despacho, en la asignación (H17) y en el detalle de la certificación (H20), en solo lectura; y el límite para desactivar un dispositivo y cambiar su sucursal (H40). Diseño: «H44 · …», página E10 del lienzo, aprobado por el usuario el 2026-12-02. Quién: Claude Code. 3 h. Parte de `main`, con T102 fusionada (PR #148).
+  (Hecho el 2026-12-02 con Claude Code, PR #150.
+  - Tiempo: de la rama (15:48) al último commit de la construcción (16:14, hora de Lima), unas 0.45 h; las correcciones de documentación y la prueba del usuario van aparte.
+  - Pruebas: pasan 662 de la suite (10 se saltan desde antes), con Pint y Larastan. El usuario probó y dio su visto bueno ese día.
+  - Corregido por el usuario al empezar: sin página de detalle del despacho, el candado se ve en el PDF y en la página del kit.
+  - Despliegue: sin H45, H47 y H46, un candado Despachado no vuelve a Disponible y el despacho de kits se bloquea cuando se acaban. Se recomienda no desplegarla sola.)
 
 ## Total estimado
 | Bloque | Tareas | Horas |

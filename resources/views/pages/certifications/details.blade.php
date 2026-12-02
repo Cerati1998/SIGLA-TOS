@@ -96,6 +96,11 @@
         @endif
     @endif
 
+    {{-- An annulled certification does not show it: its kit, with its lock, may be in another one (H32). --}}
+    @unless ($certification->isAnnulled())
+        @include('pages.certifications.partials.gps-device', ['kit' => $certification->kit])
+    @endunless
+
     <flux:card class="flex flex-col gap-5.25 p-5.25! max-md:p-4!">
         <h3 class="m-0 font-heading text-h3 font-normal">Solicitud {{ $certification->gate_out_request_reference }}</h3>
 

@@ -9,12 +9,15 @@ use App\Actions\Kits\CreateKit;
 use App\Actions\SecurityDevices\ApproveSecurityDeviceLotRange;
 use App\Actions\SecurityDevices\ReceiveSecurityDeviceLots;
 use App\Enums\CertificationSectionType;
+use App\Enums\GpsDeviceStatus;
 use App\Enums\SecurityDeviceKind;
 use App\Enums\SecurityDeviceStatus;
 use App\Enums\VehicleKind;
 use App\Models\Carrier;
 use App\Models\CertificationSection;
 use App\Models\ContainerType;
+use App\Models\GpsDevice;
+use App\Models\GpsDeviceModel;
 use App\Models\Kit;
 use App\Models\KitType;
 use App\Models\Provider;
@@ -27,6 +30,7 @@ use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleBody;
 use App\Models\Worker;
+use Illuminate\Database\Eloquent\Factories\Sequence;
 use Illuminate\Database\Seeder;
 use RuntimeException;
 
@@ -106,13 +110,45 @@ class LocalTestingSeeder extends Seeder
         $chiquitaKits = array_map(fn (): Kit => $this->kit($reeferKit, $chiquita), range(1, 4));
         $seatradeKits = array_map(fn (): Kit => $this->kit($reeferKit, $seatrade), range(1, 4));
 
-        $dispatchKits = app(DispatchKits::class);
-        $dispatchKits->handle($workers[0], [$reeferKits[0]->id, $reeferKits[1]->id], $this->user);
-        $dispatchKits->handle($workers[1], [$sealsKits[0]->id], $this->user);
-        $dispatchKits->handle($workers[0], array_map(fn (Kit $kit): int => $kit->id, array_slice($chiquitaKits, 0, 3)), $this->user);
-        $dispatchKits->handle($workers[1], array_map(fn (Kit $kit): int => $kit->id, array_slice($seatradeKits, 0, 3)), $this->user);
+        $this->gpsDevices();
+        $this->dispatchKits($workers[0], [$reeferKits[0], $reeferKits[1]]);
+        $this->dispatchKits($workers[1], [$sealsKits[0]]);
+        $this->dispatchKits($workers[0], array_slice($chiquitaKits, 0, 3));
+        $this->dispatchKits($workers[1], array_slice($seatradeKits, 0, 3));
 
-        $this->command->info('Datos de prueba cargados: 20 kits (9 Armados por despachar, 2 Armando y 9 ya despachados en 4 despachos, 3 de Chiquita y 3 de Seatrade listos para asignar).');
+        $this->command->info('Datos de prueba cargados: 20 kits (9 Armados por despachar, 2 Armando y 9 ya despachados en 4 despachos, 3 de Chiquita y 3 de Seatrade listos para asignar) y 20 candados GPS (9 despachados con su kit).');
+    }
+
+    /**
+     * Create twenty own GPS locks in the branch of the user (H44).
+     */
+    private function gpsDevices(): void
+    {
+        $model = GpsDeviceModel::query()->orderBy('id')->first() ?? GpsDeviceModel::factory()->create();
+
+        GpsDevice::factory()
+            ->count(20)
+            ->sequence(fn (Sequence $sequence): array => ['code' => sprintf('HBT%03d', $sequence->index + 1)])
+            ->create(['gps_device_model_id' => $model->id, 'branch_id' => $this->user->branch_id]);
+    }
+
+    /**
+     * Dispatch the kits to the worker, each one with the next available GPS lock.
+     *
+     * @param  list<Kit>  $kits
+     */
+    private function dispatchKits(Worker $worker, array $kits): void
+    {
+        $kitIds = array_map(fn (Kit $kit): int => $kit->id, $kits);
+        $gpsDeviceIds = GpsDevice::query()
+            ->where('status', GpsDeviceStatus::Available)
+            ->where('branch_id', $this->user->branch_id)
+            ->orderBy('code')
+            ->limit(count($kitIds))
+            ->pluck('id')
+            ->all();
+
+        app(DispatchKits::class)->handle($worker, $kitIds, array_combine($kitIds, $gpsDeviceIds), $this->user);
     }
 
     /**

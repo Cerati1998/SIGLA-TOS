@@ -82,7 +82,7 @@ class CreateModal extends Component
         $this->dispatch(
             'confirm-kit-dispatch',
             title: sprintf('¿Despachar %d %s a %s?', $count, $count === 1 ? 'kit' : 'kits', $receiverName),
-            text: 'Después no podrás cambiar su contenido.',
+            text: 'Cada kit sale con su candado. Después no podrás cambiar su contenido.',
         );
     }
 
@@ -102,7 +102,7 @@ class CreateModal extends Component
             'toast',
             icon: 'success',
             title: sprintf('Despacho %s registrado', $dispatch->number()),
-            text: sprintf('%d %s a %s.', $count, $count === 1 ? 'kit despachado' : 'kits despachados', $dispatch->receiver->full_name),
+            text: sprintf('%d %s con su candado a %s.', $count, $count === 1 ? 'kit despachado' : 'kits despachados', $dispatch->receiver->full_name),
         );
         $this->dispatch('refreshDatatable');
     }
