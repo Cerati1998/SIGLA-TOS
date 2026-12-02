@@ -27,7 +27,7 @@
                 @endif
             @endif
 
-            <x-wire-input id="gps-device-maintenance-returned-on" wire:model="form.returnedOn" label="Fecha de retorno" type="date" x-bind:min="$wire.form.departedOn" :max="\App\Models\GpsDeviceMaintenance::today()" required />
+            <x-wire-input id="gps-device-maintenance-returned-on" wire:model="form.returnedOn" label="Fecha de retorno" type="date" :min="$gpsDevice?->currentMaintenance?->departed_on->toDateString()" :max="\App\Models\GpsDeviceMaintenance::today()" required />
             <x-wire-textarea id="gps-device-maintenance-notes" wire:model="form.notes" label="Observación (opcional)" rows="3" maxlength="500" />
         </form>
 

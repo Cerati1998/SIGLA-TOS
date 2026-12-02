@@ -1,6 +1,6 @@
 {{-- The lock a window acts on. --}}
 <div class="flex items-center gap-3 rounded-control border border-line bg-surface p-3">
-    <i class="fa-solid fa-lock text-xl text-brand" aria-hidden="true"></i>
+    <x-feather name="lock" class="size-6 flex-none text-brand" />
     <span class="flex min-w-0 flex-1 flex-col gap-0.5">
         <strong class="text-base">{{ $gpsDevice->code }}</strong>
         <span class="text-sm text-ink-muted">{{ $gpsDevice->gpsDeviceModel->name }} · {{ $gpsDevice->gpsDeviceModel->brand->business_name }}</span>

@@ -1,7 +1,7 @@
 {{-- The departure of a lock to maintenance (H47). --}}
 <div class="grid gap-4 md:grid-cols-2">
     <x-wire-input id="{{ $idPrefix }}-departed-on" wire:model="form.departedOn" label="Fecha de salida" type="date" :max="\App\Models\GpsDeviceMaintenance::today()" required />
-    <x-wire-input id="{{ $idPrefix }}-expected-return-on" wire:model="form.expectedReturnOn" label="Retorno previsto (opcional)" type="date" x-bind:min="$wire.form.departedOn" />
+    <x-wire-input id="{{ $idPrefix }}-expected-return-on" wire:model="form.expectedReturnOn" label="Retorno previsto (opcional)" type="date" />
 </div>
 
 <x-wire-textarea id="{{ $idPrefix }}-reason" wire:model="form.reason" label="Motivo" rows="3" maxlength="500" required />
