@@ -35,6 +35,7 @@ use Illuminate\Support\Facades\DB;
  * @property-read Collection<int, SecurityDevice> $devices
  * @property-read Collection<int, KitDispatch> $dispatches
  * @property-read GpsDeviceAssignment|null $activeGpsDeviceAssignment
+ * @property-read GpsDeviceAssignment|null $lastGpsDeviceAssignment
  */
 #[Fillable(['pouch_code', 'kit_type_id', 'shipping_line_id', 'status', 'created_by'])]
 class Kit extends Model
@@ -141,6 +142,17 @@ class Kit extends Model
     public function activeGpsDeviceAssignment(): HasOne
     {
         return $this->hasOne(GpsDeviceAssignment::class)->whereNull('released_at');
+    }
+
+    /**
+     * Get the assignment of the last GPS lock the kit left with, even if it was removed afterwards: the lock its unit
+     * travelled with (H45).
+     *
+     * @return HasOne<GpsDeviceAssignment, $this>
+     */
+    public function lastGpsDeviceAssignment(): HasOne
+    {
+        return $this->hasOne(GpsDeviceAssignment::class)->latestOfMany();
     }
 
     /**

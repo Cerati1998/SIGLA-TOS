@@ -3,9 +3,14 @@
 namespace App\Enums;
 
 /**
- * The kind of change of status of a GPS device. For now only the dispatch (H44); the others come with their stories.
+ * The kind of change of status of a GPS device: the dispatch (H44), the installation, the removal in the checkpoint and
+ * what the annulment of the assignment of its kit does with it (H45). The others come with their stories.
  */
 enum GpsDeviceMovementType: string
 {
     case Dispatch = 'dispatch';
+    case Installation = 'installation';
+    case CheckpointRemoval = 'checkpoint_removal';
+    case AnnulmentReuse = 'annulment_reuse';
+    case AnnulmentRemoval = 'annulment_removal';
 }

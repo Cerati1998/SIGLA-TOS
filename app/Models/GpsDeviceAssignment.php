@@ -5,10 +5,13 @@ namespace App\Models;
 use App\Enums\GpsDeviceDestination;
 use Database\Factories\GpsDeviceAssignmentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -20,14 +23,16 @@ use Illuminate\Support\Carbon;
  * @property GpsDeviceDestination $destination
  * @property int|null $kit_id
  * @property int|null $kit_dispatch_id
+ * @property int|null $monitoring_asset_id
  * @property Carbon|null $released_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read GpsDevice $gpsDevice
  * @property-read Kit|null $kit
  * @property-read KitDispatch|null $kitDispatch
+ * @property-read GpsDeviceMovement|null $lastMovement
  */
-#[Fillable(['gps_device_id', 'destination', 'kit_id', 'kit_dispatch_id', 'released_at'])]
+#[Fillable(['gps_device_id', 'destination', 'kit_id', 'kit_dispatch_id', 'monitoring_asset_id', 'released_at'])]
 class GpsDeviceAssignment extends Model
 {
     /** @use HasFactory<GpsDeviceAssignmentFactory> */
@@ -42,6 +47,7 @@ class GpsDeviceAssignment extends Model
     {
         return [
             'destination' => GpsDeviceDestination::class,
+            'monitoring_asset_id' => 'integer',
             'released_at' => 'datetime',
         ];
     }
@@ -84,5 +90,26 @@ class GpsDeviceAssignment extends Model
     public function movements(): HasMany
     {
         return $this->hasMany(GpsDeviceMovement::class);
+    }
+
+    /**
+     * Get the last movement the assignment left: where the lock is, or was, in this trip.
+     *
+     * @return HasOne<GpsDeviceMovement, $this>
+     */
+    public function lastMovement(): HasOne
+    {
+        return $this->hasOne(GpsDeviceMovement::class)->latestOfMany();
+    }
+
+    /**
+     * Limit to the active assignment of the given kit.
+     *
+     * @param  Builder<$this>  $query
+     */
+    #[Scope]
+    protected function activeOfKit(Builder $query, int $kitId): void
+    {
+        $query->where('kit_id', $kitId)->whereNull('released_at');
     }
 }

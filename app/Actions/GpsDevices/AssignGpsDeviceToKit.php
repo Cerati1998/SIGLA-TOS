@@ -13,9 +13,12 @@ use App\Models\User;
 
 class AssignGpsDeviceToKit
 {
+    public function __construct(private RecordGpsDeviceMovement $recordGpsDeviceMovement) {}
+
     /**
      * Assign the GPS lock to the kit it leaves with (H44, criterion 5): it becomes Despachado and leaves its movement.
-     * It runs inside the transaction of the dispatch, with the device locked and checked.
+     * The assignment keeps the id the lock has now in the monitoring platform, so a later change does not mix up the
+     * reports of its trips (H45). It runs inside the transaction of the dispatch, with the device locked and checked.
      */
     public function handle(GpsDevice $gpsDevice, Kit $kit, KitDispatch $kitDispatch, User $user): GpsDeviceAssignment
     {
@@ -24,17 +27,10 @@ class AssignGpsDeviceToKit
             'destination' => GpsDeviceDestination::Kit,
             'kit_id' => $kit->id,
             'kit_dispatch_id' => $kitDispatch->id,
+            'monitoring_asset_id' => $gpsDevice->monitoring_asset_id,
         ]);
 
-        $assignment->movements()->create([
-            'gps_device_id' => $gpsDevice->id,
-            'type' => GpsDeviceMovementType::Dispatch,
-            'from_status' => $gpsDevice->status,
-            'to_status' => GpsDeviceStatus::Dispatched,
-            'user_id' => $user->id,
-        ]);
-
-        $gpsDevice->update(['status' => GpsDeviceStatus::Dispatched]);
+        $this->recordGpsDeviceMovement->handle($assignment, GpsDeviceMovementType::Dispatch, GpsDeviceStatus::Dispatched, $user);
 
         return $assignment;
     }

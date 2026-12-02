@@ -3,14 +3,16 @@
 namespace App\Enums;
 
 /**
- * Where a GPS device is in its flow (H40): available in the warehouse or dispatched with a kit (H44). The installation,
- * the removal and the maintenance add their states with their stories. A deactivated device is the one with
- * `deleted_at`.
+ * Where a GPS device is in its flow (H40): available in the warehouse, dispatched with a kit (H44), installed in the
+ * unit or removed from it, on its way back (H45). The maintenance adds its state with its story. A deactivated device is
+ * the one with `deleted_at`.
  */
 enum GpsDeviceStatus: string
 {
     case Available = 'available';
     case Dispatched = 'dispatched';
+    case Installed = 'installed';
+    case Removed = 'removed';
 
     /**
      * Get the name shown on screen.
@@ -20,6 +22,8 @@ enum GpsDeviceStatus: string
         return match ($this) {
             self::Available => 'Disponible',
             self::Dispatched => 'Despachado',
+            self::Installed => 'Instalado',
+            self::Removed => 'Retirado',
         };
     }
 
@@ -31,6 +35,8 @@ enum GpsDeviceStatus: string
         return match ($this) {
             self::Available => 'success',
             self::Dispatched => 'info',
+            self::Installed => 'strong-success',
+            self::Removed => 'highlight',
         };
     }
 
