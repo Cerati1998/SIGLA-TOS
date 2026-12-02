@@ -20,7 +20,7 @@
 
 **Pedida en la daily del 2026-11-27 y armada el 2026-12-01 (T100):** H43 (retención de fotos, E1). El usuario aprobó el 2026-12-01 que el plazo sea un dato de la empresa, en días, y que sin ese dato valga 2 años. Sus suposiciones se cerraron en T100 y el usuario la aprobó el 2026-12-01. Se construye en el Sprint 5 (T101).
 
-**Armadas el 2026-12-01 y el 2026-12-02 (T102):** H44 a H49 (E10), lo que faltaba de la daily del 2026-11-27: el candado sale con el kit, se instala, se retira, vuelve a bodega, va a mantenimiento y se reasigna, con su bitácora. El usuario confirmó sus suposiciones y aprobó las historias y sus diseños el 2026-12-02. H44 se construye en el Sprint 5 (T107), por decisión del usuario del 2026-12-02; H45 a H49 no tienen sprint asignado. Cambian H15, H17, H19, H20, H32, H34, H35 y H40.
+**Armadas el 2026-12-01 y el 2026-12-02 (T102):** H44 a H49 (E10), lo que faltaba de la daily del 2026-11-27: el candado sale con el kit, se instala, se retira, vuelve a bodega, va a mantenimiento y se reasigna, con su bitácora. El usuario confirmó sus suposiciones y aprobó las historias y sus diseños el 2026-12-02. H44, H45, H47 y H46 se construyen en el Sprint 5 (T107 a T110), por decisión del usuario del 2026-12-02; H48 y H49 no tienen sprint asignado. Cambian H15, H17, H19, H20, H32, H34, H35 y H40.
 
 Product Goal: ver `docs/product-goal.md`.
 
