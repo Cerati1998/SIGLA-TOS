@@ -25,6 +25,7 @@ Guardar las fotos de la app en el S3 de SILO, con su plazo de retención; dejar 
 - **Fotos en el S3 de SILO** (T99).
 - **Retención de fotos:** una historia nueva, H43, que armar, aprobar y construir (T100 y T101).
 - **Historias de E10:** armar y aprobar las de la daily del 2026-11-27, sin construirlas (T102).
+- **Despachar el kit con su candado** (H44), sumada el 2026-12-02 (T107).
 - **Revisiones pendientes a 390 px** del Sprint 4 (T103).
 
 ## Acuerdos de la retrospectiva del Sprint 4
@@ -81,6 +82,10 @@ Pedido por el usuario el 2026-12-01, al ver cuánto tarda en guardarse una foto 
 Encontrada al desplegar el PR #140 (T99) y agregada al sprint por el acuerdo 5. Las horas son una propuesta de Claude Code.
 - [x] **T106** · Despliegue · El SDK de AWS solo con S3. El deploy de T99 falló en «Upload files»: rsync se quedó sin memoria en el servidor («out of memory in flist_expand»), porque `aws/aws-sdk-php` trae los modelos de todos los servicios de AWS (3669 archivos, 71 MB). Producción siguió con la release anterior, sin T99. `composer.json` corre el script oficial de AWS `removeUnusedServices` antes de armar el autoload y deja solo S3, más los servicios que el script nunca borra (Kms, SSO, SSOOIDC, Sts y Signin): 451 archivos, 5.2 MB. No cambia la pantalla. Quién: Claude Code. 0.25 h. (Hecho el 2026-12-01 con Claude Code, PR #141; la marca del PR va en el de T105, porque el #141 se fusionó antes de anotarla. Se probó reinstalando el SDK desde cero, como el deploy, y contra el S3 de SILO: guardar, leer y borrar.)
 
+### Historia de E10 sumada el 2026-12-02
+Sumada por el usuario el 2026-12-02, al cerrar T102, con las horas propuestas por Claude Code. H45 a H49 no entran en este sprint por ahora.
+- [ ] **T107** · H44 · Despachar el kit con su candado. Construir los criterios de H44: los estados y los movimientos de los dispositivos GPS, con su migración; el candado obligatorio por cada kit en «Despacho masivo de kits» (H15), con su selector que busca en el servidor; el candado en el detalle y el PDF del despacho, en la asignación (H17) y en el detalle de la certificación (H20), en solo lectura; y el límite para desactivar un dispositivo y cambiar su sucursal (H40). Diseño: «H44 · …», página E10 del lienzo, aprobado por el usuario el 2026-12-02. Quién: Claude Code. 3 h. Parte de `main`, con T102 fusionada (PR #148).
+
 ## Total estimado
 | Bloque | Tareas | Horas |
 | --- | --- | --- |
@@ -89,9 +94,10 @@ Encontrada al desplegar el PR #140 (T99) y agregada al sprint por el acuerdo 5. 
 | Corrección encontrada el 2026-12-01 | T104 | 0.25 h |
 | Pedido del 2026-12-01, al probar T99 | T105 | 1.5 h |
 | Corrección encontrada el 2026-12-01, al desplegar T99 | T106 | 0.25 h |
-| **Total** | | **12.25 h** |
+| Historia de E10 sumada el 2026-12-02 | T107 | 3 h |
+| **Total** | | **15.25 h** |
 
-Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, 19 h con T105 y 18.75 h con T106, agregadas el 2026-12-01; 17.75 h desde que T101 subió a 2.5 h y 15.75 h desde que T98 subió a 2.75 h), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
+Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, 19 h con T105 y 18.75 h con T106, agregadas el 2026-12-01; 17.75 h desde que T101 subió a 2.5 h y 15.75 h desde que T98 subió a 2.75 h; 12.75 h con T107, agregada el 2026-12-02), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
 
 ## Orden de trabajo
 Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión pendiente (T100), un diseño sin aprobar (T98) o las credenciales de SILO en el `.env` (T99).
@@ -107,6 +113,7 @@ Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión p
 | — | T104 · Levantar desde cero | `docs/sprint-5-plan` | `main` | nada |
 | — | T105 · Subida más rápida | `feature/T105-subida-fotos` | `main` | T99 en producción |
 | — | T106 · SDK de AWS solo con S3 | `fix/T106-deploy-sdk-aws` | `main` | nada |
+| — | T107 · H44 · Candado en el despacho | `feature/H44-despacho-candado` | `main` | nada |
 
 - **Orden de merge:** T99 antes de T101.
 - **Si T99 cambia** por la revisión, Claude Code lleva el cambio a la rama de T101 antes de pedir su visto bueno.
