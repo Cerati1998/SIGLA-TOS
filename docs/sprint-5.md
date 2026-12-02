@@ -82,7 +82,7 @@ Encontrada al desplegar el PR #140 (T99) y agregada al sprint por el acuerdo 5. 
 
 ### Pedido del 2026-12-02
 Pedido por el usuario el 2026-12-02, al ver que en producción ya no estaba la sección «Candado satelital y sello», tal vez después de levantar la base desde cero. Las horas son una propuesta de Claude Code, aprobada por el usuario.
-- [ ] **T107** · H33 · La sección «Candado satelital y sello» en el catálogo. Es una sección de checkpoint de fotos, sin dispositivos, que se creó a mano el 2026-11-26 y no estaba en `CertificationSectionCatalogSeeder`, así que se pierde cada vez que la base se levanta desde cero. Va en el catálogo después de «Verificación de sello cable» y antes de «Cintas de puerta y checkpoint». Una migración nueva la crea en producción, en ese mismo lugar, solo si no existe; donde ya está, no hace nada. No cambia la pantalla. Quién: Claude Code. 0.5 h.
+- [x] **T107** · H33 · La sección «Candado satelital y sello» en el catálogo. Es una sección de checkpoint de fotos, sin dispositivos, que se creó a mano el 2026-11-26 y no estaba en `CertificationSectionCatalogSeeder`, así que se pierde cada vez que la base se levanta desde cero. Va en el catálogo después de «Verificación de sello cable» y antes de «Cintas de puerta y checkpoint». Una migración nueva la crea en producción, en ese mismo lugar, solo si no existe; donde ya está, no hace nada. No cambia la pantalla. Quién: Claude Code. 0.5 h. (Hecho el 2026-12-02 con Claude Code, PR #152. Unas 0.25 h reales. Se probó en una base aparte: desde cero, la sección sale en el lugar 11 de 13 del checkpoint; con el catálogo cargado y sin la sección, como producción, la migración la crea en ese mismo lugar. En la base local, que ya la tenía, la migración no cambió nada. Pasan las 650 pruebas de la suite (10 se saltan desde antes), con Pint y Larastan. La sección vuelve sin dispositivos: si llevaba alguno, se asigna otra vez desde la pantalla.)
 
 ## Total estimado
 | Bloque | Tareas | Horas |
@@ -111,7 +111,7 @@ Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión p
 | — | T104 · Levantar desde cero | `docs/sprint-5-plan` | `main` | nada |
 | — | T105 · Subida más rápida | `feature/T105-subida-fotos` | `main` | T99 en producción |
 | — | T106 · SDK de AWS solo con S3 | `fix/T106-deploy-sdk-aws` | `main` | nada |
-| — | T107 · Sección «Candado satelital y sello» | `fix/T107-seccion-candado-satelital` | `main` | nada |
+| — | T107 · Sección «Candado satelital y sello» | `fix/T107-seccion-candado-satelital` | `main` | hecha (PR #152) |
 
 - **Orden de merge:** T99 antes de T101.
 - **Si T99 cambia** por la revisión, Claude Code lleva el cambio a la rama de T101 antes de pedir su visto bueno.
