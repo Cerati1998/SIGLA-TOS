@@ -23,6 +23,7 @@
     $needsObservation = $incorrect->contains(fn ($mark) => in_array($mark->checkpoint_step_id, $skippedStepIds, true));
     $complete = $allSteps->every(fn ($step) => $step->isComplete());
     $canFinish = ! $closed && $complete && $reinspectionMarks->isEmpty();
+    $gpsDeviceToRemove = $closed || $reinspectionMarks->isNotEmpty() ? null : $this->gpsDeviceToRemove;
     $canStartReinspection = ! $closed && $complete && $reinspectionMarks->isNotEmpty();
 @endphp
 
@@ -109,6 +110,11 @@
                     @include('pages.checkpoints.partials.final-step')
                 </section>
             @else
+                @if ($reinspectionMarks->isEmpty())
+                    <div wire:key="round-gps-device" x-show="current === {{ $finalIndex }}" x-cloak>
+                        <livewire:checkpoints.gps-device-removal :checkpoint="$checkpoint" :read-only="$closed" :key="'gps-device-removal-round-'.($closed ? 'closed' : 'open')" />
+                    </div>
+                @endif
                 <p class="m-0 text-sm text-ink-muted">Si una serie nueva también está mal, márcala Incorrecta e inicia otra reinspección con su motivo.</p>
                 <flux:error name="checkpoint" />
             @endif

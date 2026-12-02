@@ -11,6 +11,10 @@
     </div>
 </div>
 
+@if ($reinspectionMarks->isEmpty())
+    <livewire:checkpoints.gps-device-removal :checkpoint="$checkpoint" :read-only="$closed" :key="'gps-device-removal-'.($closed ? 'closed' : 'open')" />
+@endif
+
 <div class="flex flex-col gap-3.5 rounded-card bg-white p-4 shadow-card">
     @if ($needsObservation)
         <div class="flex flex-col gap-1.5">
@@ -58,6 +62,13 @@
         <span @class(['font-semibold', 'text-badge-danger-ink' => $incorrect->isNotEmpty()])>{{ $incorrect->count() }}</span>
     </div>
 
+    @if ($gpsDeviceToRemove !== null)
+        <div class="flex items-center justify-between gap-2.5 border-t border-line py-2.5 text-[15px]">
+            <span>Candado {{ $gpsDeviceToRemove->code }}</span>
+            <span class="font-semibold text-badge-warning-ink">Sin confirmar el retiro</span>
+        </div>
+    @endif
+
     @if ($incorrect->isNotEmpty())
         <ul class="m-0 flex list-none flex-col gap-1.5 rounded-lg bg-badge-danger px-3 py-2.5 text-sm" aria-label="Series incorrectas">
             @foreach ($incorrect as $mark)
@@ -84,6 +95,10 @@
         <p class="m-0 pt-2.5 text-sm text-badge-warning-ink">La serie incorrecta está en un paso que no pide reinspección: el checkpoint se cierra con la observación y queda «Cerrado con observación».</p>
     @else
         <p class="m-0 pt-2.5 text-sm text-badge-success-ink">Todo está completo y todas las series son correctas: el checkpoint se puede cerrar.</p>
+    @endif
+
+    @if ($gpsDeviceToRemove !== null && $canFinish)
+        <p class="m-0 pt-1.5 text-sm text-ink-muted">Al cerrar, <strong>{{ $gpsDeviceToRemove->code }}</strong> quedará Retirado, como asumido.</p>
     @endif
 
     <flux:error name="checkpoint" />

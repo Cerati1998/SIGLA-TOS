@@ -2,6 +2,7 @@
 
 namespace App\Actions\Certifications;
 
+use App\Actions\GpsDevices\InstallGpsDevice;
 use App\Enums\KitStatus;
 use App\Enums\SecurityDeviceStatus;
 use App\Models\Certification;
@@ -13,10 +14,12 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Close a certification whose two inspections are complete (H19). Its kit and the devices of the kit become Usado,
- * all or none. A reopened certification is closed again the same way; its kit is already Usado.
+ * all or none, and its GPS lock becomes Instalado if nobody confirmed it before (H45). A reopened certification is closed again the same way; its kit is already Usado.
  */
 class CloseCertification
 {
+    public function __construct(private InstallGpsDevice $installGpsDevice) {}
+
     /**
      * Close the certification, checking it again under a lock in case another user closed it or deleted a photo.
      *
@@ -45,6 +48,8 @@ class CloseCertification
             SecurityDevice::query()
                 ->whereIn('id', DB::table('kit_security_device')->where('kit_id', $locked->kit_id)->select('security_device_id'))
                 ->update(['status' => SecurityDeviceStatus::Used]);
+
+            $this->installGpsDevice->assume($locked, $user);
         });
     }
 }

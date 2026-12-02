@@ -2,6 +2,7 @@
 
 namespace App\Actions\Checkpoints;
 
+use App\Actions\GpsDevices\RemoveGpsDevice;
 use App\Models\Checkpoint;
 use App\Models\CheckpointStep;
 use App\Models\User;
@@ -12,7 +13,8 @@ use Illuminate\Validation\ValidationException;
  * Close a checkpoint (H34, criteria 8 and 9): every photo step has a photo, every series is marked and all of them are
  * correct. It keeps the observations and who closed it and when. With an incorrect series it is not closed: it starts a
  * reinspection instead (H35), and while it waits for one it is not closed either. An incorrect series in a step that
- * does not ask for a reinspection does not stop it, but then the observations are required (T93).
+ * does not ask for a reinspection does not stop it, but then the observations are required (T93). The
+ * GPS lock of the unit becomes Retirado if nobody confirmed it before (H45).
  */
 class CloseCheckpoint
 {
@@ -20,6 +22,8 @@ class CloseCheckpoint
      * The message when an incorrect series that does not ask for a reinspection has no observation (T93).
      */
     public const string OBSERVATION_REQUIRED = 'Escribe la observación: hay una serie incorrecta que no pide reinspección.';
+
+    public function __construct(private RemoveGpsDevice $removeGpsDevice) {}
 
     public function handle(Checkpoint $checkpoint, ?string $observations, User $closer): Checkpoint
     {
@@ -51,6 +55,8 @@ class CloseCheckpoint
                 'closed_at' => now(),
                 'closed_by' => $closer->id,
             ])->save();
+
+            $this->removeGpsDevice->assume($checkpoint, $closer);
 
             return $checkpoint;
         });

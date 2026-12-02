@@ -29,6 +29,12 @@ class CertificationAnnulmentForm extends Form
     #[Locked]
     public string $pouchCode = '';
 
+    /**
+     * The code of the GPS lock of the kit, to say what happens with it (H45). Null for a kit without one.
+     */
+    #[Locked]
+    public ?string $gpsDeviceCode = null;
+
     public string $reason = '';
 
     public string $kitDecision = '';
@@ -51,6 +57,7 @@ class CertificationAnnulmentForm extends Form
         $this->certificationId = $certification->id;
         $this->container = $certification->container;
         $this->pouchCode = $certification->kit->pouch_code;
+        $this->gpsDeviceCode = $certification->kit->activeGpsDeviceAssignment?->gpsDevice->code;
     }
 
     /**
