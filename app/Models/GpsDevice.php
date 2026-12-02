@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
@@ -42,6 +43,8 @@ use Illuminate\Support\Carbon;
  * @property-read GpsDeviceModel $gpsDeviceModel
  * @property-read Provider|null $rentalProvider
  * @property-read Branch $branch
+ * @property-read GpsDeviceMaintenance|null $currentMaintenance
+ * @property-read GpsDeviceAssignment|null $activeAssignment
  */
 #[Fillable(['code', 'monitoring_asset_id', 'gps_device_model_id', 'ownership', 'rental_provider_id', 'branch_id', 'status', 'notes', 'photo_path', 'thumbnail_path', 'last_reported_at', 'last_latitude', 'last_longitude', 'last_address', 'service_status', 'operational_status', 'supply_voltage', 'last_checked_at'])]
 class GpsDevice extends Model
@@ -96,6 +99,26 @@ class GpsDevice extends Model
     public function branch(): BelongsTo
     {
         return $this->belongsTo(Branch::class)->withTrashed();
+    }
+
+    /**
+     * Get the maintenance the device is in, or null (H47).
+     *
+     * @return HasOne<GpsDeviceMaintenance, $this>
+     */
+    public function currentMaintenance(): HasOne
+    {
+        return $this->hasOne(GpsDeviceMaintenance::class)->whereNull('returned_on');
+    }
+
+    /**
+     * Get the active assignment of the device, or null while it is not with a kit (H44).
+     *
+     * @return HasOne<GpsDeviceAssignment, $this>
+     */
+    public function activeAssignment(): HasOne
+    {
+        return $this->hasOne(GpsDeviceAssignment::class)->whereNull('released_at');
     }
 
     /**
