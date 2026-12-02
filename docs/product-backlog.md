@@ -1046,6 +1046,11 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   9. Al anular la asignación (H32) con «Reutilizar el kit», el candado sigue con el kit y queda Despachado. Con «Inhabilitar el kit», se suelta del kit y pasa a Retirado, con el motivo de la anulación: no se descarta, porque se reutiliza.
   10. Todo se guarda junto o nada.
   11. Las pantallas se usan bien desde el celular.
+  12. Después del retiro, el detalle de la certificación sigue mostrando el candado que llevó la unidad, con «Retirado» y cuándo, aunque ya haya salido con otro kit (decisión del usuario del 2026-12-02).
+  13. Al pasar a Retirado se cierra la asignación del candado con su kit. Un candado que llegue Despachado al cierre del checkpoint también pasa a Retirado (confirmado por el usuario el 2026-12-02).
+  14. Cada asignación guarda el ID de 24HM que el candado tenía al despacharse, para pedir después los reportes de su viaje (decisión del usuario del 2026-12-02).
+- Decisión del usuario del 2026-12-02: la sección de checkpoint «Candado satelital y sello» y el aviso de retirar el candado conviven, separadas. La sección documenta con foto cómo llegó.
+- Diseño: se suma la tarjeta 10, «Después del retiro», a «H45 · Estados», aprobada por el usuario el 2026-12-02.
 - Fuera: la foto del candado instalado o retirado, los comandos de apertura y cierre, y la sección «Candado satelital y sello» de H33.
 - Depende de: H44.
 
@@ -1110,6 +1115,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Técnicos reefer y estructura, customer, inspector estructura gate in.
 - Extranet: operadores y sus usuarios.
 - Tipos de contenedor distintos de 40'.
+- Reporte GPS de la certificación (idea del usuario del 2026-12-02, propuesta en H45): mostrar en la certificación el recorrido que reporta Hunter (24HM) en el período del viaje del candado. Falta revisar si 24HM tiene una operación para pedir el historial por fechas y cuánto tiempo lo guarda. A tener en cuenta: el viaje da el candado, su ID de 24HM (guardado en la asignación desde H45) y las horas; con una reasignación (H48) hay dos tramos; y una instalación o un retiro asumidos usan la hora del cierre.
 - PDF propio del checkpoint: el checkpoint cerrado va al final del PDF de la certificación (H20, criterio 8; cambiado por el usuario el 2026-11-27, T97).
 - Retiro de candado, que hoy está en la app del checkpoint (decisión del usuario del 2026-11-23). (Desde el 2026-12-02 sí entra: el retiro en el checkpoint es H45.)
 
