@@ -99,6 +99,15 @@ class GpsDevice extends Model
     }
 
     /**
+     * Get whether the device is available in the warehouse: only then it can be dispatched, deactivated or moved to
+     * another branch (H44).
+     */
+    public function isAvailable(): bool
+    {
+        return $this->status === GpsDeviceStatus::Available;
+    }
+
+    /**
      * Get whether the device reports to 24HM, judged by its last report saved (H42).
      */
     public function connectivity(): GpsConnectivity
