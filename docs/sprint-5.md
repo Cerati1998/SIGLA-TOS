@@ -99,7 +99,11 @@ Sumadas por el usuario el 2026-12-02, con las horas propuestas por Claude Code, 
   - Tiempo: de la rama (16:40) al último commit de la construcción (16:49, hora de Lima), unas 0.15 h. El diseño de la tarjeta 10, la prueba y los datos de ejemplo van aparte.
   - Pruebas: antes de traer T111 pasaban 678 de la suite (10 se saltan desde antes), con Pint y Larastan; con T111 dentro pasan las 217 relacionadas. El usuario dio su visto bueno ese día.
   - Sumado por el usuario: el ID de 24HM en cada asignación y el candado que sigue en el detalle después del retiro.)
-- [ ] **T109** · H47 · Mantenimiento de un candado. Construir los criterios de H47: el estado En mantenimiento, la salida con su fecha, motivo, retorno previsto y proveedor, el retorno con su fecha real y la marca «Atrasado». 1 h. Empieza con T108 en `main`.
+- [x] **T109** · H47 · Mantenimiento de un candado. Construir los criterios de H47: el estado En mantenimiento, la salida con su fecha, motivo, retorno previsto y proveedor, el retorno con su fecha real y la marca «Atrasado». 1 h. Empieza con T108 en `main`.
+  (Hecho el 2026-12-02 con Claude Code, PR #154.
+  - Tiempo: de la rama (18:27) al último commit (18:47, hora de Lima), unas 0.35 h, con la revisión en el navegador y los documentos.
+  - Pruebas: pasan 702 de la suite completa (10 se saltan desde antes), con Pint y Larastan. El usuario dio su visto bueno ese día.
+  - Precisiones en H47 del backlog: «Atrasado» y la fecha prevista en la columna Estado hasta H49, «+ Agregar» en el proveedor y el menú desplegable de acciones (H49, criterio 2b).)
 - [ ] **T110** · H46 · Confirmar el retorno de un candado. Construir los criterios de H46: la vista Retirados, la confirmación del retorno a Disponible o En mantenimiento y el retiro manual. 1 h. Empieza con T109 en `main`.
 
 ### Pedido del 2026-12-02, sección del catálogo
@@ -137,7 +141,7 @@ Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión p
 | — | T106 · SDK de AWS solo con S3 | `fix/T106-deploy-sdk-aws` | `main` | nada |
 | — | T107 · H44 · Candado en el despacho | `feature/H44-despacho-candado` | `main` | hecha (PR #150) |
 | — | T108 · H45 · Instalar y retirar | `feature/H45-instalar-retirar-candado` | `main` | hecha (PR #153) |
-| — | T109 · H47 · Mantenimiento | `feature/H47-mantenimiento-candado` | `main` | T108 |
+| — | T109 · H47 · Mantenimiento | `feature/H47-mantenimiento-candado` | `main` | hecha (PR #154) |
 | — | T110 · H46 · Retorno | `feature/H46-retorno-candado` | `main` | T109 |
 | — | T111 · Sección «Candado satelital y sello» | `fix/T107-seccion-candado-satelital` | `main` | hecha (PR #152) |
 
