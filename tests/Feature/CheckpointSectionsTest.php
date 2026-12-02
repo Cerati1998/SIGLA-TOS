@@ -13,6 +13,7 @@ use App\Models\Kit;
 use App\Models\SecurityDeviceType;
 use App\Models\User;
 use Database\Seeders\CertificationSectionCatalogSeeder;
+use Illuminate\Database\Migrations\Migration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -225,8 +226,12 @@ class CheckpointSectionsTest extends TestCase
 
         $this->assertSame(17, CertificationSection::query()->where('type', CertificationSectionType::Internal)->count());
         $this->assertSame(16, CertificationSection::query()->where('type', CertificationSectionType::External)->count());
-        $this->assertSame(12, CertificationSection::query()->where('type', CertificationSectionType::Checkpoint)->count());
+        $this->assertSame(13, CertificationSection::query()->where('type', CertificationSectionType::Checkpoint)->count());
         $this->assertSame(7, $existing->refresh()->sort_order);
+        $this->assertSame(
+            ['Verificación de sello cable', 'Candado satelital y sello', 'Cintas de puerta y checkpoint'],
+            CertificationSection::query()->where('type', CertificationSectionType::Checkpoint)->orderBy('sort_order')->pluck('name')->slice(9, 3)->values()->all(),
+        );
 
         $verification = CertificationSection::query()->where('name', 'Verificación de cintas de evaporadores')->sole();
 
@@ -235,6 +240,33 @@ class CheckpointSectionsTest extends TestCase
         $this->assertSame(CheckpointSectionKind::Photos, CertificationSection::query()->where('name', 'Sello cable')->sole()->checkpoint_kind);
         $this->assertDatabaseCount('certification_section_verifications', 4);
         $this->assertSame(['Verificación de cinta de puerta'], CertificationSection::query()->where('skips_reinspection', true)->pluck('name')->all());
+    }
+
+    public function test_the_migration_of_t111_adds_the_satellite_lock_section_after_its_previous_one_only_once(): void
+    {
+        $previous = CertificationSection::factory()->checkpoint()->create(['name' => 'Verificación de sello cable', 'sort_order' => 1]);
+        $next = CertificationSection::factory()->checkpoint()->create(['name' => 'Cintas de puerta y checkpoint', 'sort_order' => 2]);
+
+        $this->satelliteLockMigration()->up();
+        $this->satelliteLockMigration()->up();
+
+        $section = CertificationSection::query()->where('name', 'Candado satelital y sello')->sole();
+
+        $this->assertSame(CertificationSectionType::Checkpoint, $section->type);
+        $this->assertSame(CheckpointSectionKind::Photos, $section->checkpoint_kind);
+        $this->assertSame([1, 2, 3], [$previous->refresh()->sort_order, $section->sort_order, $next->refresh()->sort_order]);
+    }
+
+    public function test_the_migration_of_t111_does_nothing_without_the_catalog(): void
+    {
+        $this->satelliteLockMigration()->up();
+
+        $this->assertDatabaseCount('certification_sections', 0);
+    }
+
+    private function satelliteLockMigration(): Migration
+    {
+        return require database_path('migrations/2026_12_02_212729_add_satellite_lock_section_to_certification_section_catalog.php');
     }
 
     /**

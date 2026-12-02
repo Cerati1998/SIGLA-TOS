@@ -98,6 +98,10 @@ Sumadas por el usuario el 2026-12-02, con las horas propuestas por Claude Code, 
 - [ ] **T109** · H47 · Mantenimiento de un candado. Construir los criterios de H47: el estado En mantenimiento, la salida con su fecha, motivo, retorno previsto y proveedor, el retorno con su fecha real y la marca «Atrasado». 1 h. Empieza con T108 en `main`.
 - [ ] **T110** · H46 · Confirmar el retorno de un candado. Construir los criterios de H46: la vista Retirados, la confirmación del retorno a Disponible o En mantenimiento y el retiro manual. 1 h. Empieza con T109 en `main`.
 
+### Pedido del 2026-12-02, sección del catálogo
+Pedido por el usuario el 2026-12-02, al ver que en producción ya no estaba la sección «Candado satelital y sello», tal vez después de levantar la base desde cero. Las horas son una propuesta de Claude Code, aprobada por el usuario.
+- [x] **T111** · H33 · La sección «Candado satelital y sello» en el catálogo. Es una sección de checkpoint de fotos, sin dispositivos, que se creó a mano el 2026-11-26 y no estaba en `CertificationSectionCatalogSeeder`, así que se pierde cada vez que la base se levanta desde cero. Va en el catálogo después de «Verificación de sello cable» y antes de «Cintas de puerta y checkpoint». Una migración nueva la crea en producción, en ese mismo lugar, solo si no existe; donde ya está, no hace nada. No cambia la pantalla. Quién: Claude Code. 0.5 h. (Hecho el 2026-12-02 con Claude Code, PR #152. Se anotó primero como T107, pero ese número ya lo tenía H44 en `main` (PR #149), así que pasó a T111 al resolver el conflicto; la rama y sus primeros commits conservan «T107». Unas 0.25 h reales. Se probó en una base aparte: desde cero, la sección sale en el lugar 11 de 13 del checkpoint; con el catálogo cargado y sin la sección, como producción, la migración la crea en ese mismo lugar. En la base local, que ya la tenía, la migración no cambió nada. Pasan las 650 pruebas de la suite (10 se saltan desde antes), con Pint y Larastan. La sección vuelve sin dispositivos: si llevaba alguno, se asigna otra vez desde la pantalla.)
+
 ## Total estimado
 | Bloque | Tareas | Horas |
 | --- | --- | --- |
@@ -108,9 +112,10 @@ Sumadas por el usuario el 2026-12-02, con las horas propuestas por Claude Code, 
 | Corrección encontrada el 2026-12-01, al desplegar T99 | T106 | 0.25 h |
 | Historia de E10 sumada el 2026-12-02 | T107 | 3 h |
 | Historias de E10 sumadas el 2026-12-02, al cerrar T107 | T108, T109, T110 | 3.5 h |
-| **Total** | | **18.75 h** |
+| Pedido del 2026-12-02 | T111 | 0.5 h |
+| **Total** | | **19.25 h** |
 
-Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, 19 h con T105 y 18.75 h con T106, agregadas el 2026-12-01; 17.75 h desde que T101 subió a 2.5 h y 15.75 h desde que T98 subió a 2.75 h; 12.75 h con T107 y 9.25 h con T108 a T110, agregadas el 2026-12-02), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
+Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, 19 h con T105 y 18.75 h con T106, agregadas el 2026-12-01; 17.75 h desde que T101 subió a 2.5 h y 15.75 h desde que T98 subió a 2.75 h; 12.75 h con T107, 9.25 h con T108 a T110 y 8.75 h con T111, agregadas el 2026-12-02), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
 
 ## Orden de trabajo
 Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión pendiente (T100), un diseño sin aprobar (T98) o las credenciales de SILO en el `.env` (T99).
@@ -130,6 +135,7 @@ Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión p
 | — | T108 · H45 · Instalar y retirar | `feature/H45-instalar-retirar-candado` | `main` | nada |
 | — | T109 · H47 · Mantenimiento | `feature/H47-mantenimiento-candado` | `main` | T108 |
 | — | T110 · H46 · Retorno | `feature/H46-retorno-candado` | `main` | T109 |
+| — | T111 · Sección «Candado satelital y sello» | `fix/T107-seccion-candado-satelital` | `main` | hecha (PR #152) |
 
 - **Orden de merge:** T99 antes de T101.
 - **Si T99 cambia** por la revisión, Claude Code lleva el cambio a la rama de T101 antes de pedir su visto bueno.

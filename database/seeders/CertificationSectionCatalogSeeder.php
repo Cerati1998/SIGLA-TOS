@@ -67,7 +67,8 @@ class CertificationSectionCatalogSeeder extends Seeder
 
     /**
      * The checkpoint sections, in the order of the video, each with the internal or external sections it verifies.
-     * Without sections to verify, it asks for photos.
+     * Without sections to verify, it asks for photos. «Candado satelital y sello» was created by hand on 2026-11-26 and
+     * joined the catalog on 2026-12-02 (T111), so that building the database from scratch no longer loses it.
      *
      * @var array<string, list<array{string, CertificationSectionType}>>
      */
@@ -82,6 +83,7 @@ class CertificationSectionCatalogSeeder extends Seeder
         'Sellos de naviera' => [],
         'Sello cable' => [],
         'Verificación de sello cable' => [['Puerta cerrada y panorámica', CertificationSectionType::Internal]],
+        'Candado satelital y sello' => [],
         'Cintas de puerta y checkpoint' => [],
         'Panorámica de puertas' => [],
     ];
