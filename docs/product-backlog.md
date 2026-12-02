@@ -20,7 +20,7 @@
 
 **Pedida en la daily del 2026-11-27 y armada el 2026-12-01 (T100):** H43 (retención de fotos, E1). El usuario aprobó el 2026-12-01 que el plazo sea un dato de la empresa, en días, y que sin ese dato valga 2 años. Sus suposiciones se cerraron en T100 y el usuario la aprobó el 2026-12-01. Se construye en el Sprint 5 (T101).
 
-**Armadas el 2026-12-01 y el 2026-12-02 (T102):** H44 a H49 (E10), lo que faltaba de la daily del 2026-11-27: el candado sale con el kit, se instala, se retira, vuelve a bodega, va a mantenimiento y se reasigna, con su bitácora. El usuario confirmó sus suposiciones el 2026-12-02; falta su aprobación del texto final. No tienen sprint asignado. Cambian H15, H17, H19, H20, H32, H34, H35 y H40.
+**Armadas el 2026-12-01 y el 2026-12-02 (T102):** H44 a H49 (E10), lo que faltaba de la daily del 2026-11-27: el candado sale con el kit, se instala, se retira, vuelve a bodega, va a mantenimiento y se reasigna, con su bitácora. El usuario confirmó sus suposiciones y aprobó las historias y sus diseños el 2026-12-02. No tienen sprint asignado. Cambian H15, H17, H19, H20, H32, H34, H35 y H40.
 
 Product Goal: ver `docs/product-goal.md`.
 
@@ -1014,9 +1014,9 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Los kits despachados antes de H44 siguen sin candado hasta el final: ni la certificación ni el checkpoint se lo piden, y no se les asigna uno con H48.
 - Por ahora, cualquier usuario con sesión usa todo el módulo. Los roles llegan con H24.
 - Orden de construcción propuesto: H44, H45, H47, H46, H48 y H49. H46 va después de H47 porque un retorno puede ir a mantenimiento, y H49 muestra los movimientos que las otras dejan.
-- Diseño: todas van a la página «E10 · Candados GPS» del lienzo, y el usuario las aprueba antes de construir. Las pantallas de otras historias que cambian se dibujan ahí con su cambio.
+- Diseño: página «E10 · Candados GPS» del lienzo, aprobado por el usuario el 2026-12-02: las tarjetas «H44 · …» a «H49 · …», con sus estados y su móvil. Las pantallas de otras historias que cambian están dibujadas ahí con su cambio. Retirados y Movimientos usan en el teléfono la tabla con desplazamiento, sin diseño aparte.
 
-**H44 · Despachar el kit con su candado** (sale de la daily del 2026-11-27; armada en T102; suposiciones confirmadas por el usuario el 2026-12-02; cambia H15, H17, H20 y H40)
+**H44 · Despachar el kit con su candado** (sale de la daily del 2026-11-27; armada en T102; aprobada por el usuario el 2026-12-02, con sus suposiciones; cambia H15, H17, H20 y H40)
 - Como usuario de bodega, quiero elegir el candado que sale con cada kit al despacharlo, para que ninguna unidad se asigne sin candado y saber dónde está cada uno.
 - Criterios de aceptación:
   1. En «Despacho masivo de kits» (H15), cada kit marcado lleva un candado, que el usuario elige. No se despacha si a algún kit marcado le falta su candado, y el aviso dice a cuál.
@@ -1032,7 +1032,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Fuera: despachar candados a otros destinos y agregar candado a los kits ya despachados.
 - Depende de: H15 y H40.
 
-**H45 · Instalar y retirar el candado** (sale de la daily del 2026-11-27; armada en T102; suposiciones confirmadas por el usuario el 2026-12-02; cambia H19, H20, H32, H34 y H35)
+**H45 · Instalar y retirar el candado** (sale de la daily del 2026-11-27; armada en T102; aprobada por el usuario el 2026-12-02, con sus suposiciones; cambia H19, H20, H32, H34 y H35)
 - Como inspector, quiero que SIGLA sepa cuándo el candado quedó instalado y cuándo se retiró, sin pasos ni fotos de más, para que bodega sepa dónde está.
 - Criterios de aceptación:
   1. La instalación se da por hecha en la operación: no hay paso, ni foto, ni nada obligatorio en las inspecciones (decisión del usuario del 2026-12-01).
@@ -1049,7 +1049,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Fuera: la foto del candado instalado o retirado, los comandos de apertura y cierre, y la sección «Candado satelital y sello» de H33.
 - Depende de: H44.
 
-**H46 · Confirmar el retorno de un candado** (armada en T102; suposiciones confirmadas por el usuario el 2026-12-02)
+**H46 · Confirmar el retorno de un candado** (armada en T102; aprobada por el usuario el 2026-12-02, con sus suposiciones)
 - Como usuario de bodega, quiero ver los candados retirados y confirmar cuáles ya están en bodega, para que vuelvan a estar disponibles solo cuando los tengo.
 - Criterios de aceptación:
   1. La vista «Retirados» lista los candados en estado Retirado, los más antiguos primero, con su código, modelo, sucursal, kit, contenedor, quién y cuándo lo retiró, hace cuánto y el origen del retiro: checkpoint confirmado, checkpoint asumido, manual, reasignación o anulación.
@@ -1061,7 +1061,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Fuera: retirar a mano el candado de un kit sin certificación cerrada (ahí se reasigna, H48).
 - Depende de: H45 y H47.
 
-**H47 · Mantenimiento de un candado** (pedida por el usuario el 2026-12-01; armada en T102; suposiciones confirmadas por el usuario el 2026-12-02)
+**H47 · Mantenimiento de un candado** (pedida por el usuario el 2026-12-01; armada en T102; aprobada por el usuario el 2026-12-02, con sus suposiciones)
 - Como usuario de bodega, quiero registrar la salida de un candado a mantenimiento y su retorno, para que no se despache mientras tanto y saber cuándo vuelve.
 - Criterios de aceptación:
   1. La salida se registra desde un candado Disponible, o al confirmar un retorno (H46). Nunca directo desde Despachado o Instalado.
@@ -1074,7 +1074,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Fuera: el costo y los documentos del mantenimiento, y los avisos por correo de los atrasados.
 - Depende de: H40 y H44 (los estados y los movimientos).
 
-**H48 · Reasignar un candado** (sale de la daily del 2026-11-27; armada en T102; suposiciones confirmadas por el usuario el 2026-12-02)
+**H48 · Reasignar un candado** (sale de la daily del 2026-11-27; armada en T102; aprobada por el usuario el 2026-12-02, con sus suposiciones)
 - Como usuario de bodega, quiero cambiar el candado de un kit ya despachado cuando el suyo falla, para que la unidad siga con uno que funciona.
 - Criterios de aceptación:
   1. Desde la lista de candados, un candado Despachado o Instalado tiene la acción «Reasignar»: se ven su kit y su contenedor, si ya tiene, y se elige el que lo reemplaza.
@@ -1089,11 +1089,12 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Fuera: la foto de la falla y asignar un candado a un kit que no tiene.
 - Depende de: H44 a H46.
 
-**H49 · Consultar los candados, sus movimientos y sus hitos** (sale de la daily del 2026-11-27; armada en T102; suposiciones confirmadas por el usuario el 2026-12-02; cambia H40)
+**H49 · Consultar los candados, sus movimientos y sus hitos** (sale de la daily del 2026-11-27; armada en T102; aprobada por el usuario el 2026-12-02, con sus suposiciones; cambia H40)
 - Como usuario de la intranet, quiero ver la disponibilidad, los movimientos y el recorrido de cada candado, para saber dónde está y qué le pasó.
 - Criterios de aceptación:
   1. Bodega → Dispositivos GPS tiene tres vistas: **Inventario**, **Retirados** (H46) y **Movimientos**.
   2. El inventario es la lista de H40 con contadores por estado (Disponible, Despachado, Instalado, Retirado, En mantenimiento y Desactivado), que filtran al tocarlos, y con el kit y el contenedor actuales de cada candado. Los de mantenimiento muestran su fecha prevista y «Atrasado» (H47).
+  2b. Las acciones de cada fila del inventario van en un menú desplegable, con el icono y el nombre de cada una, según el estado del candado, en vez de botones sueltos (corrección del usuario del 2026-12-02, al aprobar el diseño).
   3. Movimientos lista los de todos los candados, los últimos primero, con filtros por candado, tipo, usuario y fecha, y búsqueda por candado, funda o contenedor.
   4. Cada candado tiene su ficha de solo consulta: sus datos, su estado y una línea de tiempo agrupada por viaje, es decir, por cada asignación a un kit.
   5. Un viaje muestra sus hitos: despacho, certificación, instalación, checkpoint, reinspección, reasignación, retiro y retorno, cada uno con quién y cuándo, si fue confirmado, asumido o manual y su motivo, y con enlace a su certificación y a su checkpoint. Los mantenimientos van entre viajes.
