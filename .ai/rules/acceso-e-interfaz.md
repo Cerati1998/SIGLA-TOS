@@ -101,3 +101,6 @@ Solo se crea un archivo en `resources/js` para lógica de Alpine que se reutiliz
 
 ## Diseño en el lienzo
 Toda vista nueva tiene su diseño en el lienzo, aprobado por el usuario antes de construirla, aunque parta de una plantilla base. Una corrección a una vista que ya existe actualiza en el lienzo el diseño que esa vista ya tiene; si no tiene, la tarea de la corrección lo crea, con la vista actual y su cambio, y se aprueba antes de construir. Razón: que cada pantalla se vea y se apruebe antes de escribir código.
+
+## Cuatro o más acciones de fila
+Excepción a «Acciones de fila»: si una tabla tiene filas con cuatro o más acciones, van en un menú desplegable con el icono y el nombre de cada una. Razón: que la columna no ocupe de más y cada acción se lea.
