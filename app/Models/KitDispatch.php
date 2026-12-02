@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -22,6 +23,7 @@ use Illuminate\Support\Carbon;
  * @property-read Worker $receiver
  * @property-read User $creator
  * @property-read Collection<int, Kit> $kits
+ * @property-read Collection<int, GpsDeviceAssignment> $gpsDeviceAssignments
  */
 #[Fillable(['receiver_id', 'created_by'])]
 class KitDispatch extends Model
@@ -57,6 +59,16 @@ class KitDispatch extends Model
     public function kits(): BelongsToMany
     {
         return $this->belongsToMany(Kit::class, 'kit_dispatch_items')->withTimestamps()->orderBy('kits.pouch_code');
+    }
+
+    /**
+     * Get the GPS locks the kits left with in this dispatch, even if they were released afterwards (H44).
+     *
+     * @return HasMany<GpsDeviceAssignment, $this>
+     */
+    public function gpsDeviceAssignments(): HasMany
+    {
+        return $this->hasMany(GpsDeviceAssignment::class);
     }
 
     /**

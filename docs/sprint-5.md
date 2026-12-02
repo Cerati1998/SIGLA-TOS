@@ -25,6 +25,8 @@ Guardar las fotos de la app en el S3 de SILO, con su plazo de retención; dejar 
 - **Fotos en el S3 de SILO** (T99).
 - **Retención de fotos:** una historia nueva, H43, que armar, aprobar y construir (T100 y T101).
 - **Historias de E10:** armar y aprobar las de la daily del 2026-11-27, sin construirlas (T102).
+- **Despachar el kit con su candado** (H44), sumada el 2026-12-02 (T107).
+- **Instalar y retirar el candado** (H45), **su mantenimiento** (H47) y **su retorno** (H46), sumadas el 2026-12-02 (T108, T109 y T110).
 - **Revisiones pendientes a 390 px** del Sprint 4 (T103).
 
 ## Acuerdos de la retrospectiva del Sprint 4
@@ -65,7 +67,8 @@ Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas siguen desde T98. 
   - Tiempo: la construcción, de la migración (15:48) al último commit (16:06, hora de Lima), tomó unas 0.3 h. El diseño en el lienzo no quedó medido.
   - Pruebas: pasan las 658 de la suite (10 se saltan desde antes), con Pint y Larastan.
   - Producción: el cPanel todavía no tiene el cron de `schedule:run`. Sin él, `photos:purge-expired` no corre solo (dicho por el usuario el 2026-12-01).)
-- [ ] **T102** · Armar y aprobar las historias de E10 que salieron de la daily del 2026-11-27, sin construirlas: el despacho del candado desde bodega, vinculado a un kit, y el candado como dato del despacho; reasignar un candado desde bodega si falla la inspección; el aviso en la certificación para instalar el candado y en el checkpoint para retirarlo, con su bitácora desde la instalación hasta el retiro, y la consulta con los hitos (certificación, instalación, checkpoint, reinspección, reasignación y retiro) y su detalle. Cada historia queda en el backlog con sus criterios y sus suposiciones cerradas. Quién: Scrum Master con Claude Code. 2 h.
+- [x] **T102** · Armar y aprobar las historias de E10 que salieron de la daily del 2026-11-27, sin construirlas: el despacho del candado desde bodega, vinculado a un kit, y el candado como dato del despacho; reasignar un candado desde bodega si falla la inspección; el aviso en la certificación para instalar el candado y en el checkpoint para retirarlo, con su bitácora desde la instalación hasta el retiro, y la consulta con los hitos (certificación, instalación, checkpoint, reinspección, reasignación y retiro) y su detalle. Cada historia queda en el backlog con sus criterios y sus suposiciones cerradas. Quién: Scrum Master con Claude Code. 2 h.
+  (Hecho el 2026-12-02 con Claude Code, PR #148. Quedaron seis historias, H44 a H49, con sus suposiciones cerradas y aprobadas por el usuario ese día. A las de la daily se suman el retorno a bodega y el mantenimiento, pedidos por el usuario el 2026-12-01, y sus diseños en la página E10 del lienzo, pedidos el 2026-12-02. El tiempo real no quedó medido.)
 - [ ] **T103** · Revisiones a 390 px pendientes del Sprint 4: las pantallas de H39 (T90) y H40 (T92), y la foto del contenedor del checkpoint (H34, T70) con un contenedor real. Lo que se encuentre se anota como tarea propia (acuerdo 5). Quién: Scrum Master. 0.5 h.
 
 ### Corrección encontrada el 2026-12-01
@@ -80,9 +83,24 @@ Pedido por el usuario el 2026-12-01, al ver cuánto tarda en guardarse una foto 
 Encontrada al desplegar el PR #140 (T99) y agregada al sprint por el acuerdo 5. Las horas son una propuesta de Claude Code.
 - [x] **T106** · Despliegue · El SDK de AWS solo con S3. El deploy de T99 falló en «Upload files»: rsync se quedó sin memoria en el servidor («out of memory in flist_expand»), porque `aws/aws-sdk-php` trae los modelos de todos los servicios de AWS (3669 archivos, 71 MB). Producción siguió con la release anterior, sin T99. `composer.json` corre el script oficial de AWS `removeUnusedServices` antes de armar el autoload y deja solo S3, más los servicios que el script nunca borra (Kms, SSO, SSOOIDC, Sts y Signin): 451 archivos, 5.2 MB. No cambia la pantalla. Quién: Claude Code. 0.25 h. (Hecho el 2026-12-01 con Claude Code, PR #141; la marca del PR va en el de T105, porque el #141 se fusionó antes de anotarla. Se probó reinstalando el SDK desde cero, como el deploy, y contra el S3 de SILO: guardar, leer y borrar.)
 
-### Pedido del 2026-12-02
+### Historia de E10 sumada el 2026-12-02
+Sumada por el usuario el 2026-12-02, al cerrar T102, con las horas propuestas por Claude Code. H45 a H49 no entraban por ahora; H45, H47 y H46 se sumaron después ese mismo día.
+- [x] **T107** · H44 · Despachar el kit con su candado. Construir los criterios de H44: los estados y los movimientos de los dispositivos GPS, con su migración; el candado obligatorio por cada kit en «Despacho masivo de kits» (H15), con su selector que busca en el servidor; el candado en el detalle y el PDF del despacho, en la asignación (H17) y en el detalle de la certificación (H20), en solo lectura; y el límite para desactivar un dispositivo y cambiar su sucursal (H40). Diseño: «H44 · …», página E10 del lienzo, aprobado por el usuario el 2026-12-02. Quién: Claude Code. 3 h. Parte de `main`, con T102 fusionada (PR #148).
+  (Hecho el 2026-12-02 con Claude Code, PR #150.
+  - Tiempo: de la rama (15:48) al último commit de la construcción (16:14, hora de Lima), unas 0.45 h; las correcciones de documentación y la prueba del usuario van aparte.
+  - Pruebas: pasan 662 de la suite (10 se saltan desde antes), con Pint y Larastan. El usuario probó y dio su visto bueno ese día.
+  - Corregido por el usuario al empezar: sin página de detalle del despacho, el candado se ve en el PDF y en la página del kit.
+  - Despliegue: sin H45, H47 y H46, un candado Despachado no vuelve a Disponible y el despacho de kits se bloquea cuando se acaban. Se recomienda no desplegarla sola.)
+
+### Historias de E10 sumadas el 2026-12-02, al cerrar T107
+Sumadas por el usuario el 2026-12-02, con las horas propuestas por Claude Code, para que el candado complete su ciclo y `main` se pueda desplegar. H48 y H49 no entran en este sprint por ahora. Diseños: página E10 del lienzo, aprobados por el usuario el 2026-12-02. Quién: Claude Code.
+- [ ] **T108** · H45 · Instalar y retirar el candado. Construir los criterios de H45: los estados Instalado y Retirado con sus movimientos; el botón opcional «Candado instalado» en el detalle de la certificación y la instalación asumida al cerrarla; el aviso y el botón opcional «Candado retirado» en el checkpoint, también en la segunda vuelta, y el retiro asumido al cerrarlo; y lo que pasa con el candado al anular la asignación. 1.5 h.
+- [ ] **T109** · H47 · Mantenimiento de un candado. Construir los criterios de H47: el estado En mantenimiento, la salida con su fecha, motivo, retorno previsto y proveedor, el retorno con su fecha real y la marca «Atrasado». 1 h. Empieza con T108 en `main`.
+- [ ] **T110** · H46 · Confirmar el retorno de un candado. Construir los criterios de H46: la vista Retirados, la confirmación del retorno a Disponible o En mantenimiento y el retiro manual. 1 h. Empieza con T109 en `main`.
+
+### Pedido del 2026-12-02, sección del catálogo
 Pedido por el usuario el 2026-12-02, al ver que en producción ya no estaba la sección «Candado satelital y sello», tal vez después de levantar la base desde cero. Las horas son una propuesta de Claude Code, aprobada por el usuario.
-- [x] **T107** · H33 · La sección «Candado satelital y sello» en el catálogo. Es una sección de checkpoint de fotos, sin dispositivos, que se creó a mano el 2026-11-26 y no estaba en `CertificationSectionCatalogSeeder`, así que se pierde cada vez que la base se levanta desde cero. Va en el catálogo después de «Verificación de sello cable» y antes de «Cintas de puerta y checkpoint». Una migración nueva la crea en producción, en ese mismo lugar, solo si no existe; donde ya está, no hace nada. No cambia la pantalla. Quién: Claude Code. 0.5 h. (Hecho el 2026-12-02 con Claude Code, PR #152. Unas 0.25 h reales. Se probó en una base aparte: desde cero, la sección sale en el lugar 11 de 13 del checkpoint; con el catálogo cargado y sin la sección, como producción, la migración la crea en ese mismo lugar. En la base local, que ya la tenía, la migración no cambió nada. Pasan las 650 pruebas de la suite (10 se saltan desde antes), con Pint y Larastan. La sección vuelve sin dispositivos: si llevaba alguno, se asigna otra vez desde la pantalla.)
+- [x] **T111** · H33 · La sección «Candado satelital y sello» en el catálogo. Es una sección de checkpoint de fotos, sin dispositivos, que se creó a mano el 2026-11-26 y no estaba en `CertificationSectionCatalogSeeder`, así que se pierde cada vez que la base se levanta desde cero. Va en el catálogo después de «Verificación de sello cable» y antes de «Cintas de puerta y checkpoint». Una migración nueva la crea en producción, en ese mismo lugar, solo si no existe; donde ya está, no hace nada. No cambia la pantalla. Quién: Claude Code. 0.5 h. (Hecho el 2026-12-02 con Claude Code, PR #152. Se anotó primero como T107, pero ese número ya lo tenía H44 en `main` (PR #149), así que pasó a T111 al resolver el conflicto; la rama y sus primeros commits conservan «T107». Unas 0.25 h reales. Se probó en una base aparte: desde cero, la sección sale en el lugar 11 de 13 del checkpoint; con el catálogo cargado y sin la sección, como producción, la migración la crea en ese mismo lugar. En la base local, que ya la tenía, la migración no cambió nada. Pasan las 650 pruebas de la suite (10 se saltan desde antes), con Pint y Larastan. La sección vuelve sin dispositivos: si llevaba alguno, se asigna otra vez desde la pantalla.)
 
 ## Total estimado
 | Bloque | Tareas | Horas |
@@ -92,10 +110,12 @@ Pedido por el usuario el 2026-12-02, al ver que en producción ya no estaba la s
 | Corrección encontrada el 2026-12-01 | T104 | 0.25 h |
 | Pedido del 2026-12-01, al probar T99 | T105 | 1.5 h |
 | Corrección encontrada el 2026-12-01, al desplegar T99 | T106 | 0.25 h |
-| Pedido del 2026-12-02 | T107 | 0.5 h |
-| **Total** | | **12.75 h** |
+| Historia de E10 sumada el 2026-12-02 | T107 | 3 h |
+| Historias de E10 sumadas el 2026-12-02, al cerrar T107 | T108, T109, T110 | 3.5 h |
+| Pedido del 2026-12-02 | T111 | 0.5 h |
+| **Total** | | **19.25 h** |
 
-Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, 19 h con T105 y 18.75 h con T106, agregadas el 2026-12-01; 17.75 h desde que T101 subió a 2.5 h, 15.75 h desde que T98 subió a 2.75 h y 15.25 h con T107, agregada el 2026-12-02), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
+Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, 19 h con T105 y 18.75 h con T106, agregadas el 2026-12-01; 17.75 h desde que T101 subió a 2.5 h y 15.75 h desde que T98 subió a 2.75 h; 12.75 h con T107, 9.25 h con T108 a T110 y 8.75 h con T111, agregadas el 2026-12-02), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
 
 ## Orden de trabajo
 Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión pendiente (T100), un diseño sin aprobar (T98) o las credenciales de SILO en el `.env` (T99).
@@ -111,7 +131,11 @@ Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión p
 | — | T104 · Levantar desde cero | `docs/sprint-5-plan` | `main` | nada |
 | — | T105 · Subida más rápida | `feature/T105-subida-fotos` | `main` | T99 en producción |
 | — | T106 · SDK de AWS solo con S3 | `fix/T106-deploy-sdk-aws` | `main` | nada |
-| — | T107 · Sección «Candado satelital y sello» | `fix/T107-seccion-candado-satelital` | `main` | hecha (PR #152) |
+| — | T107 · H44 · Candado en el despacho | `feature/H44-despacho-candado` | `main` | hecha (PR #150) |
+| — | T108 · H45 · Instalar y retirar | `feature/H45-instalar-retirar-candado` | `main` | nada |
+| — | T109 · H47 · Mantenimiento | `feature/H47-mantenimiento-candado` | `main` | T108 |
+| — | T110 · H46 · Retorno | `feature/H46-retorno-candado` | `main` | T109 |
+| — | T111 · Sección «Candado satelital y sello» | `fix/T107-seccion-candado-satelital` | `main` | hecha (PR #152) |
 
 - **Orden de merge:** T99 antes de T101.
 - **Si T99 cambia** por la revisión, Claude Code lleva el cambio a la rama de T101 antes de pedir su visto bueno.

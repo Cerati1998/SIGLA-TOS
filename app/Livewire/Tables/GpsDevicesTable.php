@@ -3,6 +3,7 @@
 namespace App\Livewire\Tables;
 
 use App\Enums\GpsDeviceOwnership;
+use App\Enums\GpsDeviceStatus;
 use App\Models\Branch;
 use App\Models\GpsDevice;
 use App\Models\GpsDeviceModel;
@@ -108,7 +109,7 @@ class GpsDevicesTable extends BaseTable
                 ->setInputAttributes(self::CONTROL_ATTRIBUTES)
                 ->filter(fn (Builder $builder, string $value) => $builder->where('gps_devices.branch_id', (int) $value)),
             SelectFilter::make('Estado', 'status')
-                ->options(['' => 'Todos', 'available' => 'Disponible', 'inactive' => 'Desactivado'])
+                ->options(['' => 'Todos'] + GpsDeviceStatus::options() + ['inactive' => 'Desactivado'])
                 ->setInputAttributes(self::CONTROL_ATTRIBUTES)
                 ->filter(fn (Builder $builder, string $value) => $value === 'inactive'
                     ? $builder->whereNotNull('gps_devices.deleted_at')
@@ -117,7 +118,8 @@ class GpsDevicesTable extends BaseTable
     }
 
     /**
-     * Deactivate the given device: it is discharged.
+     * Deactivate the given device: it is discharged. Only an available one, checked in the same query, in case it was
+     * dispatched meanwhile (H44, criterion 8).
      */
     public function deactivate(int $id): void
     {
@@ -129,7 +131,11 @@ class GpsDevicesTable extends BaseTable
             return;
         }
 
-        $gpsDevice->delete();
+        if (GpsDevice::query()->whereKey($id)->where('status', GpsDeviceStatus::Available)->delete() === 0) {
+            $this->dispatch('toast', icon: 'warning', title: 'No se puede desactivar', text: "{$gpsDevice->code} está {$gpsDevice->status->label()}: se desactiva cuando vuelva a estar Disponible.");
+
+            return;
+        }
 
         $this->dispatch('toast', icon: 'success', title: 'Dispositivo GPS desactivado', text: 'El dispositivo GPS se desactivó correctamente.');
     }

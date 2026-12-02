@@ -8,6 +8,7 @@ use App\Models\Branch;
 use App\Models\GpsDevice;
 use App\Models\GpsDeviceModel;
 use App\Models\Provider;
+use Closure;
 use Illuminate\Contracts\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
@@ -33,6 +34,13 @@ class GpsDeviceForm extends Form
 
     #[Locked]
     public ?int $savedBranchId = null;
+
+    /**
+     * The name of the status of a device that is not available, whose branch cannot change (H44, criterion 8). Null when
+     * it can.
+     */
+    #[Locked]
+    public ?string $branchLockedBy = null;
 
     /**
      * The addresses of the photo the device already has, to show it when editing.
@@ -78,6 +86,7 @@ class GpsDeviceForm extends Form
         $this->savedModelId = $gpsDevice->gps_device_model_id;
         $this->savedRentalProviderId = $gpsDevice->rental_provider_id;
         $this->savedBranchId = $gpsDevice->branch_id;
+        $this->branchLockedBy = $gpsDevice->isAvailable() ? null : $gpsDevice->status->label();
         $this->code = $gpsDevice->code;
         $this->monitoringAssetId = (string) $gpsDevice->monitoring_asset_id;
         $this->gpsDeviceModelId = $gpsDevice->gps_device_model_id;
@@ -122,7 +131,7 @@ class GpsDeviceForm extends Form
             ],
             'branchId' => ['required', 'integer', Rule::exists(Branch::class, 'id')->where(fn (Builder $query) => $query
                 ->whereNull('deleted_at')
-                ->orWhere('id', $this->savedBranchId))],
+                ->orWhere('id', $this->savedBranchId)), $this->branchOnlyChangesWhenAvailable(...)],
             'notes' => ['nullable', 'string', 'max:500'],
             'photo' => ['nullable', 'image', 'mimes:jpg,jpeg', 'max:3072'],
             'thumbnail' => ['nullable', 'required_with:photo', 'image', 'mimes:jpg,jpeg', 'max:1024'],
@@ -211,6 +220,19 @@ class GpsDeviceForm extends Form
             'branch_id' => (int) $this->branchId,
             'notes' => $this->notes === '' ? null : $this->notes,
         ], $this->photo, $this->thumbnail, $this->removePhoto);
+    }
+
+    /**
+     * Check that the branch of a device that is not available stays the same, with its status as it is now: it may have
+     * been dispatched after the window was opened (H44, criterion 8).
+     */
+    private function branchOnlyChangesWhenAvailable(string $attribute, mixed $value, Closure $fail): void
+    {
+        $gpsDevice = $this->gpsDeviceId === null ? null : GpsDevice::withTrashed()->findOrFail($this->gpsDeviceId);
+
+        if ($gpsDevice !== null && ! $gpsDevice->isAvailable() && (int) $value !== $gpsDevice->branch_id) {
+            $fail("{$gpsDevice->code} está {$gpsDevice->status->label()}: no se cambia de sucursal hasta que vuelva a estar Disponible.");
+        }
     }
 
     /**

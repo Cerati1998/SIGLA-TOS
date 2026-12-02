@@ -242,7 +242,7 @@ class CheckpointSectionsTest extends TestCase
         $this->assertSame(['Verificación de cinta de puerta'], CertificationSection::query()->where('skips_reinspection', true)->pluck('name')->all());
     }
 
-    public function test_the_migration_of_t107_adds_the_satellite_lock_section_after_its_previous_one_only_once(): void
+    public function test_the_migration_of_t111_adds_the_satellite_lock_section_after_its_previous_one_only_once(): void
     {
         $previous = CertificationSection::factory()->checkpoint()->create(['name' => 'Verificación de sello cable', 'sort_order' => 1]);
         $next = CertificationSection::factory()->checkpoint()->create(['name' => 'Cintas de puerta y checkpoint', 'sort_order' => 2]);
@@ -257,7 +257,7 @@ class CheckpointSectionsTest extends TestCase
         $this->assertSame([1, 2, 3], [$previous->refresh()->sort_order, $section->sort_order, $next->refresh()->sort_order]);
     }
 
-    public function test_the_migration_of_t107_does_nothing_without_the_catalog(): void
+    public function test_the_migration_of_t111_does_nothing_without_the_catalog(): void
     {
         $this->satelliteLockMigration()->up();
 

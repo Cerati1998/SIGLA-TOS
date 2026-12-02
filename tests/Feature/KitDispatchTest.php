@@ -10,6 +10,7 @@ use App\Livewire\KitDispatches\CreateModal;
 use App\Livewire\Kits\DeviceScanner;
 use App\Livewire\Tables\KitDispatchesTable;
 use App\Livewire\Tables\KitsTable;
+use App\Models\GpsDevice;
 use App\Models\Kit;
 use App\Models\KitDispatch;
 use App\Models\KitType;
@@ -70,6 +71,7 @@ class KitDispatchTest extends TestCase
         $window->set('form.kitIds', [$scanned->id, (string) $checked->id])
             ->assertSee('2 marcados')
             ->assertSee('2 Kit de seguridad reefer')
+            ->set('form.gpsDevices', $this->gpsDevicesFor([$scanned, $checked]))
             ->call('save')
             ->assertHasNoErrors()
             ->assertSet('form.openModal', false)
@@ -78,7 +80,7 @@ class KitDispatchTest extends TestCase
 
         $dispatch = KitDispatch::query()->sole();
 
-        $window->assertDispatched('toast', icon: 'success', title: "Despacho {$dispatch->number()} registrado", text: '2 kits despachados a Trabajador De Ejemplo Dos.');
+        $window->assertDispatched('toast', icon: 'success', title: "Despacho {$dispatch->number()} registrado", text: '2 kits despachados con su candado a Trabajador De Ejemplo Dos.');
 
         $this->assertSame([$this->receiver->id, $this->user->id], [$dispatch->receiver_id, $dispatch->created_by]);
         $this->assertNotNull($dispatch->created_at);
@@ -143,12 +145,15 @@ class KitDispatchTest extends TestCase
 
     public function test_the_dispatch_is_confirmed_with_how_many_kits_go_and_who_receives_them(): void
     {
+        $kits = [$this->builtKit('KIT-000046'), $this->builtKit('KIT-000047')];
+
         Livewire::test(CreateModal::class)
             ->set('form.receiverId', $this->receiver->id)
-            ->set('form.kitIds', [$this->builtKit('KIT-000046')->id, $this->builtKit('KIT-000047')->id])
+            ->set('form.kitIds', [$kits[0]->id, $kits[1]->id])
+            ->set('form.gpsDevices', $this->gpsDevicesFor($kits))
             ->call('confirmDispatch')
             ->assertHasNoErrors()
-            ->assertDispatched('confirm-kit-dispatch', title: '¿Despachar 2 kits a Trabajador De Ejemplo Dos?', text: 'Después no podrás cambiar su contenido.');
+            ->assertDispatched('confirm-kit-dispatch', title: '¿Despachar 2 kits a Trabajador De Ejemplo Dos?', text: 'Cada kit sale con su candado. Después no podrás cambiar su contenido.');
     }
 
     public function test_a_kit_dispatched_by_someone_else_after_it_was_marked_stops_the_whole_dispatch(): void
@@ -158,7 +163,8 @@ class KitDispatchTest extends TestCase
 
         $window = Livewire::test(CreateModal::class)
             ->set('form.receiverId', $this->receiver->id)
-            ->set('form.kitIds', [$kit->id, $other->id]);
+            ->set('form.kitIds', [$kit->id, $other->id])
+            ->set('form.gpsDevices', $this->gpsDevicesFor([$kit, $other]));
 
         $earlier = KitDispatch::factory()->create();
         $earlier->kits()->attach($kit->id);
@@ -363,6 +369,20 @@ class KitDispatchTest extends TestCase
 
         $this->postJson(route('intranet.workers.options'), ['search' => '00000002'])
             ->assertJsonPath('0.id', $this->receiver->id);
+    }
+
+    /**
+     * Choose an available GPS lock of the branch of the user for each kit, as the window sends them (H44).
+     *
+     * @param  list<Kit>  $kits
+     * @return list<array{kitId: int, gpsDeviceId: int}>
+     */
+    private function gpsDevicesFor(array $kits): array
+    {
+        return array_map(fn (Kit $kit): array => [
+            'kitId' => $kit->id,
+            'gpsDeviceId' => GpsDevice::factory()->create(['branch_id' => $this->user->branch_id])->id,
+        ], $kits);
     }
 
     /**

@@ -10,14 +10,14 @@ use Illuminate\Support\Facades\DB;
 return new class extends Migration
 {
     /**
-     * The checkpoint section that joined the catalog on 2026-12-02 (T107), and the one it goes right after.
+     * The checkpoint section that joined the catalog on 2026-12-02 (T111), and the one it goes right after.
      */
     private const string SECTION = 'Candado satelital y sello';
 
     private const string PREVIOUS = 'Verificación de sello cable';
 
     /**
-     * Run the migrations. Add the section to a database whose catalog was loaded before T107, right after the section
+     * Run the migrations. Add the section to a database whose catalog was loaded before T111, right after the section
      * it follows in the catalog. Nothing changes where it already exists, even deactivated, nor where there is no
      * catalog, like a new database for the automated tests; a database built from scratch gets it from the catalog.
      */

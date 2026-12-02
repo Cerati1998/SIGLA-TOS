@@ -79,6 +79,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <x-status-badge variant="muted">{{ $availableCount }} {{ $availableCount === 1 ? 'armado disponible' : 'armados disponibles' }}</x-status-badge>
                     <x-status-badge variant="info"><span x-text="markedLabel">{{ $markedCount }} {{ $markedCount === 1 ? 'marcado' : 'marcados' }}</span></x-status-badge>
+                    <span x-show="missingLabel" x-cloak><x-status-badge variant="warning"><span x-text="missingLabel"></span></x-status-badge></span>
                     <span x-show="markedSummary" x-text="markedSummary" class="text-sm text-ink-muted">{{ $markedSummary }}</span>
                 </div>
 
@@ -90,28 +91,30 @@
                     </ul>
                 @enderror
 
-                <div class="overflow-hidden rounded-card border border-line">
+                {{-- Without overflow: the options of the locks open over the table. --}}
+                <div class="rounded-card border border-line">
                     @if ($kits->isEmpty())
-                        <p role="status" class="m-0 flex gap-2.5 bg-badge-info p-3.5 text-sm leading-normal text-badge-info-ink">
+                        <p role="status" class="m-0 flex gap-2.5 rounded-card bg-badge-info p-3.5 text-sm leading-normal text-badge-info-ink">
                             <x-feather name="info" class="mt-0.5 size-4.5 flex-none" />
                             <span>{{ $isFiltered ? 'No hay kits Armados sin despachar con estos filtros.' : 'No hay kits Armados sin despachar. Los kits se arman en Bodega → Kits.' }}</span>
                         </p>
                     @else
-                        <ul class="m-0 list-none p-0 md:hidden">
+                        <ul class="m-0 list-none p-0 lg:hidden">
                             @foreach ($kits as $kit)
-                                <li wire:key="kit-card-{{ $kit->id }}" class="border-b border-line last:border-b-0">
-                                    <label for="kit-dispatch-card-{{ $kit->id }}" class="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2.5 has-checked:bg-badge-info">
+                                <li wire:key="kit-card-{{ $kit->id }}" class="border-b border-line last:border-b-0 has-checked:bg-badge-info">
+                                    <label for="kit-dispatch-card-{{ $kit->id }}" class="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2.5">
                                         <input id="kit-dispatch-card-{{ $kit->id }}" type="checkbox" wire:model="form.kitIds" value="{{ $kit->id }}" data-kit-type="{{ $kit->kitType->name }}" x-on:change="rememberKitType" class="size-5.5 flex-none accent-brand">
                                         <span class="flex min-w-0 flex-1 flex-col gap-0.5">
                                             <strong class="text-base font-semibold">{{ $kit->pouch_code }}</strong>
                                             <small class="text-[0.8125rem] text-ink-muted">{{ $kit->kitType->name }} · {{ $kit->shippingLine->code }} · {{ $kit->week() }} · {{ $kit->getAttribute('devices_count') }}</small>
                                         </span>
                                     </label>
+                                    @include('pages.kit-dispatches.partials.gps-device-select', ['idPrefix' => 'kit-dispatch-card-gps-device', 'label' => 'Candado GPS', 'class' => 'ps-12.5 pe-4 pb-3'])
                                 </li>
                             @endforeach
                         </ul>
 
-                        <div class="overflow-x-auto max-md:hidden">
+                        <div class="max-lg:hidden">
                             <table class="w-full border-collapse text-sm">
                                 <thead>
                                     <tr class="bg-table-head text-left text-xs font-medium tracking-wider text-ink-muted uppercase">
@@ -131,6 +134,7 @@
                                         <th class="border-b border-line px-4 py-2.5 font-medium">Naviera</th>
                                         <th class="border-b border-line px-4 py-2.5 font-medium">Semana</th>
                                         <th class="border-b border-line px-4 py-2.5 text-right font-medium">Dispositivos</th>
+                                        <th class="border-b border-line px-4 py-2.5 font-medium">Candado GPS</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -144,6 +148,9 @@
                                             <td class="px-4 py-2.5">{{ $kit->shippingLine->code }}</td>
                                             <td class="px-4 py-2.5 whitespace-nowrap">{{ $kit->week() }}</td>
                                             <td class="px-4 py-2.5 text-right">{{ $kit->getAttribute('devices_count') }}</td>
+                                            <td class="w-72 px-4 py-2.5">
+                                                @include('pages.kit-dispatches.partials.gps-device-select', ['idPrefix' => 'kit-dispatch-row-gps-device', 'withDash' => true])
+                                            </td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -164,7 +171,7 @@
 
         <x-slot:footer>
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <span class="text-sm text-ink-muted">Solo kits Armados y sin despachar. Al despachar, su contenido ya no cambia.</span>
+                <span class="text-sm text-ink-muted">Cada kit sale con su candado. Al despachar, su contenido ya no cambia.</span>
                 <div class="flex w-full flex-col-reverse gap-3 md:w-auto md:flex-row">
                     <flux:button type="button" x-on:click="close" class="max-md:h-11">Cancelar</flux:button>
                     <flux:button variant="primary" type="button" x-on:click="confirmDispatch" wire:loading.attr="disabled" wire:target="confirmDispatch,save" class="max-md:h-11">
@@ -184,6 +191,7 @@
          * travel with the next request (a scan, a filter, a page or the dispatch), and the server checks them again
          * before dispatching. Each scanned pouch is sent to the server by itself, because only the server knows whether
          * that kit can be dispatched; the list of the last scans shows what was marked and what was not, with the reason.
+         * The GPS lock of each kit is chosen here too, and travels once, to dispatch (H44).
          * Only a scan that could not reach the server (no connection or a server error) offers "Reintentar".
          */
         const MAX_SCANS = 6;
@@ -198,6 +206,16 @@
              * The kit type of each marked kit, by its id, to summarize what is marked.
              */
             kitTypes: {},
+
+            /**
+             * The id of the GPS lock chosen for each kit, by the id of the kit.
+             */
+            gpsDeviceIds: {},
+
+            /**
+             * Whether the dispatch was tried, to point out the kits without their lock.
+             */
+            triedToDispatch: false,
 
             get markedIds() {
                 return [...new Set($wire.form.kitIds.map(Number))];
@@ -228,6 +246,15 @@
                     .join(' · ');
             },
 
+            /**
+             * How many marked kits still need their GPS lock, or an empty text when none does.
+             */
+            get missingLabel() {
+                const count = this.markedIds.filter((kitId) => !this.gpsDeviceIds[kitId]).length;
+
+                return count === 0 ? '' : `${count === 1 ? 'Falta' : 'Faltan'} ${plural(count, 'candado', 'candados')}`;
+            },
+
             get hasNoScans() {
                 return this.scans.length === 0;
             },
@@ -235,6 +262,8 @@
             startDispatch() {
                 this.scans = [];
                 this.kitTypes = {};
+                this.gpsDeviceIds = {};
+                this.triedToDispatch = false;
                 this.$nextTick(() => document.getElementById('kit-dispatch-pouch')?.focus());
             },
 
@@ -271,6 +300,8 @@
             },
 
             confirmDispatch() {
+                this.triedToDispatch = true;
+                $wire.form.gpsDevices = this.markedIds.map((kitId) => ({ kitId, gpsDeviceId: this.gpsDeviceIds[kitId] ?? null }));
                 $wire.confirmDispatch();
             },
 
@@ -333,6 +364,43 @@
                 }
 
                 this.$nextTick(() => input?.focus());
+            },
+        }));
+
+        /**
+         * The GPS lock of a kit of the window: what was chosen lives in the window, so it stays when the table changes
+         * its page or its filters.
+         */
+        Alpine.data('kitGpsDevice', (kitId) => ({
+            get gpsDeviceId() {
+                return this.gpsDeviceIds[kitId] ?? null;
+            },
+
+            set gpsDeviceId(gpsDeviceId) {
+                this.gpsDeviceIds[kitId] = gpsDeviceId;
+            },
+
+            get isMarked() {
+                return this.markedIds.includes(kitId);
+            },
+
+            get isUnmarked() {
+                return !this.isMarked;
+            },
+
+            get isMissing() {
+                return this.triedToDispatch && !this.gpsDeviceIds[kitId];
+            },
+
+            /**
+             * The search leaves out the locks chosen for other marked kits. It is told without reacting, because the
+             * select asks again each time it opens.
+             */
+            offerFreeGpsDevices() {
+                const select = this.$root.querySelector('[x-data="wireui_select"]');
+                const taken = this.markedIds.filter((id) => id !== kitId && this.gpsDeviceIds[id]).map((id) => this.gpsDeviceIds[id]);
+
+                Alpine.raw(Alpine.$data(select).asyncData).params = { taken };
             },
         }));
     </script>

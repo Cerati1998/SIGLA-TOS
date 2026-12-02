@@ -11,7 +11,7 @@
         <x-wire-button primary x-on:click="$wire.reactivate(id)" wire:loading.attr="disabled" wire:target="deactivate,reactivate" title="Reactivar" aria-label="Reactivar" xs>
             <i class="fa-solid fa-rotate-left text-sm" aria-hidden="true"></i>
         </x-wire-button>
-    @else
+    @elseif ($gpsDevice->isAvailable())
         <x-wire-button negative x-on:click="confirmAction('¿Desactivar ' + code + '?', 'Queda de baja: ya no se podrá despachar ni instalar. Su historial se conserva.', () => $wire.deactivate(id))" wire:loading.attr="disabled" wire:target="deactivate,reactivate" title="Desactivar" aria-label="Desactivar" xs>
             <i class="fa-solid fa-ban text-sm" aria-hidden="true"></i>
         </x-wire-button>

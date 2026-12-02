@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AvailableGpsDeviceOptionsController;
 use App\Http\Controllers\BulkDispatchController;
 use App\Http\Controllers\CertificationController;
 use App\Http\Controllers\CertificationPhotoController;
@@ -45,6 +46,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::post('gps-device-models/options', GpsDeviceModelOptionsController::class)->name('gps-device-models.options');
 
     Route::view('gps-devices', 'pages.gps-devices.index')->name('gps-devices.index');
+
+    Route::post('gps-devices/available-options', AvailableGpsDeviceOptionsController::class)->name('gps-devices.available-options');
 
     Route::get('gps-devices/{gpsDevice}/photo', [GpsDevicePhotoController::class, 'show'])->withTrashed()->name('gps-devices.photo');
 
