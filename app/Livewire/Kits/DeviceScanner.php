@@ -79,11 +79,12 @@ class DeviceScanner extends Component
     public function render(): View
     {
         $kitSlots = $this->kit->slots();
-        $this->kit->loadMissing(['dispatches.receiver', 'dispatches.creator']);
+        $this->kit->loadMissing(['dispatches.receiver', 'dispatches.creator', 'activeGpsDeviceAssignment.gpsDevice.gpsDeviceModel']);
 
         return view('pages.kits.device-scanner', [
             'canChange' => $this->kit->status->contentsCanChange(),
             'kitDispatch' => $this->kit->dispatch(),
+            'gpsDevice' => $this->kit->activeGpsDeviceAssignment?->gpsDevice,
             'kitSlots' => $kitSlots,
             'pouchTypeId' => $this->kit->pouchType()?->id,
             'devicesBySlot' => $this->devicesBySlot(),
