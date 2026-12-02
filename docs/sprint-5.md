@@ -80,6 +80,10 @@ Pedido por el usuario el 2026-12-01, al ver cuánto tarda en guardarse una foto 
 Encontrada al desplegar el PR #140 (T99) y agregada al sprint por el acuerdo 5. Las horas son una propuesta de Claude Code.
 - [x] **T106** · Despliegue · El SDK de AWS solo con S3. El deploy de T99 falló en «Upload files»: rsync se quedó sin memoria en el servidor («out of memory in flist_expand»), porque `aws/aws-sdk-php` trae los modelos de todos los servicios de AWS (3669 archivos, 71 MB). Producción siguió con la release anterior, sin T99. `composer.json` corre el script oficial de AWS `removeUnusedServices` antes de armar el autoload y deja solo S3, más los servicios que el script nunca borra (Kms, SSO, SSOOIDC, Sts y Signin): 451 archivos, 5.2 MB. No cambia la pantalla. Quién: Claude Code. 0.25 h. (Hecho el 2026-12-01 con Claude Code, PR #141; la marca del PR va en el de T105, porque el #141 se fusionó antes de anotarla. Se probó reinstalando el SDK desde cero, como el deploy, y contra el S3 de SILO: guardar, leer y borrar.)
 
+### Pedido del 2026-12-02
+Pedido por el usuario el 2026-12-02, al ver que en producción ya no estaba la sección «Candado satelital y sello», tal vez después de levantar la base desde cero. Las horas son una propuesta de Claude Code, aprobada por el usuario.
+- [ ] **T107** · H33 · La sección «Candado satelital y sello» en el catálogo. Es una sección de checkpoint de fotos, sin dispositivos, que se creó a mano el 2026-11-26 y no estaba en `CertificationSectionCatalogSeeder`, así que se pierde cada vez que la base se levanta desde cero. Va en el catálogo después de «Verificación de sello cable» y antes de «Cintas de puerta y checkpoint». Una migración nueva la crea en producción, en ese mismo lugar, solo si no existe; donde ya está, no hace nada. No cambia la pantalla. Quién: Claude Code. 0.5 h.
+
 ## Total estimado
 | Bloque | Tareas | Horas |
 | --- | --- | --- |
@@ -88,9 +92,10 @@ Encontrada al desplegar el PR #140 (T99) y agregada al sprint por el acuerdo 5. 
 | Corrección encontrada el 2026-12-01 | T104 | 0.25 h |
 | Pedido del 2026-12-01, al probar T99 | T105 | 1.5 h |
 | Corrección encontrada el 2026-12-01, al desplegar T99 | T106 | 0.25 h |
-| **Total** | | **12.25 h** |
+| Pedido del 2026-12-02 | T107 | 0.5 h |
+| **Total** | | **12.75 h** |
 
-Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, 19 h con T105 y 18.75 h con T106, agregadas el 2026-12-01; 17.75 h desde que T101 subió a 2.5 h y 15.75 h desde que T98 subió a 2.75 h), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
+Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, 19 h con T105 y 18.75 h con T106, agregadas el 2026-12-01; 17.75 h desde que T101 subió a 2.5 h, 15.75 h desde que T98 subió a 2.75 h y 15.25 h con T107, agregada el 2026-12-02), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
 
 ## Orden de trabajo
 Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión pendiente (T100), un diseño sin aprobar (T98) o las credenciales de SILO en el `.env` (T99).
@@ -106,6 +111,7 @@ Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión p
 | — | T104 · Levantar desde cero | `docs/sprint-5-plan` | `main` | nada |
 | — | T105 · Subida más rápida | `feature/T105-subida-fotos` | `main` | T99 en producción |
 | — | T106 · SDK de AWS solo con S3 | `fix/T106-deploy-sdk-aws` | `main` | nada |
+| — | T107 · Sección «Candado satelital y sello» | `fix/T107-seccion-candado-satelital` | `main` | nada |
 
 - **Orden de merge:** T99 antes de T101.
 - **Si T99 cambia** por la revisión, Claude Code lleva el cambio a la rama de T101 antes de pedir su visto bueno.
