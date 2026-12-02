@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\GpsDeviceMovementOrigin;
 use App\Enums\GpsDeviceMovementType;
 use App\Enums\GpsDeviceStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -19,13 +20,17 @@ use Illuminate\Support\Carbon;
  * @property GpsDeviceMovementType $type
  * @property GpsDeviceStatus $from_status
  * @property GpsDeviceStatus $to_status
+ * @property GpsDeviceMovementOrigin|null $origin
+ * @property int|null $certification_id
+ * @property int|null $checkpoint_id
+ * @property string|null $reason
  * @property int $user_id
  * @property Carbon|null $created_at
  * @property-read GpsDevice $gpsDevice
  * @property-read GpsDeviceAssignment|null $assignment
  * @property-read User $user
  */
-#[Fillable(['gps_device_id', 'gps_device_assignment_id', 'type', 'from_status', 'to_status', 'user_id'])]
+#[Fillable(['gps_device_id', 'gps_device_assignment_id', 'type', 'from_status', 'to_status', 'origin', 'certification_id', 'checkpoint_id', 'reason', 'user_id'])]
 class GpsDeviceMovement extends Model
 {
     public const UPDATED_AT = null;
@@ -41,6 +46,7 @@ class GpsDeviceMovement extends Model
             'type' => GpsDeviceMovementType::class,
             'from_status' => GpsDeviceStatus::class,
             'to_status' => GpsDeviceStatus::class,
+            'origin' => GpsDeviceMovementOrigin::class,
         ];
     }
 
@@ -62,6 +68,26 @@ class GpsDeviceMovement extends Model
     public function assignment(): BelongsTo
     {
         return $this->belongsTo(GpsDeviceAssignment::class, 'gps_device_assignment_id');
+    }
+
+    /**
+     * Describe the installation or the removal on screen, in Lima time, as in "Instalado el 20/11/2026 09:50 por Nombre"
+     * or "Retirado al cerrar el checkpoint, el 21/11/2026 15:40 · asumido" (H45). Null for the other movements.
+     */
+    public function description(): ?string
+    {
+        $at = ($this->created_at ?? now())->copy()->timezone(config('app.display_timezone'))->format('d/m/Y H:i');
+        $closed = match ($this->type) {
+            GpsDeviceMovementType::Installation => 'la certificación',
+            GpsDeviceMovementType::CheckpointRemoval => 'el checkpoint',
+            default => null,
+        };
+
+        return match (true) {
+            $closed === null => null,
+            $this->origin === GpsDeviceMovementOrigin::Assumed => "{$this->to_status->label()} al cerrar {$closed}, el {$at} · asumido",
+            default => "{$this->to_status->label()} el {$at} por {$this->user->name}",
+        };
     }
 
     /**

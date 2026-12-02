@@ -84,7 +84,7 @@ Base de partida: el ER del usuario (`SIGLA2.0.mwb`, 29 tablas), las migraciones 
 | `gps_devices` | E10 · H40 | `en código` | (nueva; inventario de candados GPS) |
 | `certification_sections.skips_reinspection`, `checkpoint_steps.skips_reinspection` | E6 · T93 | `en código` | (nuevas columnas) |
 | `gps_devices.last_reported_at` y el resto del último reporte | E10 · H42 | `en código` | (nuevas columnas) |
-| `gps_device_assignments`, `gps_device_movements` | E10 · H44 | `en código` | (nuevas) |
+| `gps_device_assignments`, `gps_device_movements` | E10 · H44, H45 | `en código` | (nuevas) |
 | `password_reset_tokens`, `sessions` | E1 · H01/H03 | `framework` | — |
 | `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs` | — | `framework` | — |
 
@@ -728,6 +728,7 @@ erDiagram
     string destination
     bigint kit_id FK "null"
     bigint kit_dispatch_id FK "null"
+    bigint monitoring_asset_id "null"
     datetime released_at "null = activa"
   }
   gps_device_movements {
@@ -737,6 +738,10 @@ erDiagram
     string type
     string from_status
     string to_status
+    string origin "null"
+    bigint certification_id FK "null"
+    bigint checkpoint_id FK "null"
+    string reason "null"
     bigint user_id FK
     datetime created_at
   }
@@ -1427,7 +1432,7 @@ Dispositivos GPS (H40): el inventario de candados propios y alquilados. Se gesti
 | `ownership` | varchar(10) | Enum de PHP `GpsDeviceOwnership`: `own` o `rented`. |
 | `rental_provider_id` | bigint FK → `providers.id` (null) | El proveedor que lo alquila; obligatorio con `rented` y null con `own`. Solo activos, salvo el que ya tenía. |
 | `branch_id` | bigint FK → `branches.id` | Sucursal activa, salvo la que ya tenía. |
-| `status` | varchar(20) | Enum de PHP `GpsDeviceStatus`. `available` (Disponible), por defecto, y `dispatched` (Despachado, H44); la instalación, el retiro y el mantenimiento suman los suyos. Solo uno Disponible se desactiva o cambia de sucursal. |
+| `status` | varchar(20) | Enum de PHP `GpsDeviceStatus`. `available` (Disponible), por defecto, `dispatched` (Despachado, H44), `installed` (Instalado) y `removed` (Retirado, H45); el mantenimiento suma el suyo. Solo uno Disponible se desactiva o cambia de sucursal. |
 | `notes` | varchar(500) (null) | Observaciones. Vacías se guardan como null. |
 | `photo_path`, `thumbnail_path` | varchar(255) (null) | La foto de referencia y su miniatura (criterio 1b), en el S3 de SILO (`gps-devices`; T99), comprimidas en el navegador con la marca de agua del código, la fecha y la hora. Solo se sirven con sesión, también las de un dispositivo desactivado. Una foto nueva reemplaza a la anterior y quitarla la borra, una vez guardado el dispositivo. |
 | `last_reported_at` | timestamp (null) | Último reporte del activo en 24HM (`FechaHora`, que llega en UTC: comprobado con un reporte real el 2026-11-27). Con él se calcula la conectividad (H42): Conectado si tiene menos de 24 horas, Sin señal si es más antiguo y Sin verificar si es null. |
@@ -1449,7 +1454,8 @@ Con qué salió cada dispositivo GPS (H44).
 | `destination` | varchar(20) | Enum de PHP `GpsDeviceDestination`. Por ahora solo `kit`; otro destino suma su columna con su historia. |
 | `kit_id` | bigint FK → `kits.id` (null) | El kit con que salió. |
 | `kit_dispatch_id` | bigint FK → `kit_dispatches.id` (null) | El despacho que lo entregó. Con él, el PDF del despacho conserva el candado aunque después se libere. |
-| `released_at` | timestamp (null) | Cuándo se soltó del kit. Null: asignación activa. |
+| `monitoring_asset_id` | bigint unsigned (null) | El ID de 24HM que el candado tenía al despacharse (H45): si después se edita en el dispositivo, los reportes del viaje siguen apuntando al activo correcto. |
+| `released_at` | timestamp (null) | Cuándo se soltó del kit, al pasar a Retirado (H45). Null: asignación activa. |
 | `timestamps` | | |
 
 ### 5.36 `gps_device_movements` · `en código`
@@ -1461,8 +1467,11 @@ Cada cambio de estado de un dispositivo GPS (H44). No se editan ni se borran. Lo
 | `id` | bigint PK | |
 | `gps_device_id` | bigint FK → `gps_devices.id` | |
 | `gps_device_assignment_id` | bigint FK → `gps_device_assignments.id` (null) | La asignación a la que pertenece, si es de una. |
-| `type` | varchar(30) | Enum de PHP `GpsDeviceMovementType`. Por ahora solo `dispatch`. |
+| `type` | varchar(30) | Enum de PHP `GpsDeviceMovementType`. `dispatch` (H44), `installation`, `checkpoint_removal`, `annulment_reuse` y `annulment_removal` (H45). |
 | `from_status`, `to_status` | varchar(20) | Enum de PHP `GpsDeviceStatus`. |
+| `origin` | varchar(20) (null) | Enum de PHP `GpsDeviceMovementOrigin`: `confirmed` (lo confirmó alguien) o `assumed` (asumido al cerrar). Solo en la instalación y en el retiro del checkpoint (H45). |
+| `certification_id`, `checkpoint_id` | bigint FK (null) | Dónde ocurrió, si corresponde (H45). |
+| `reason` | varchar(500) (null) | El motivo; hoy, el de la anulación (H45). |
 | `user_id` | bigint FK → `users.id` | Quién lo hizo. |
 | `created_at` | timestamp (null), índice | Cuándo. Sin `updated_at`. |
 

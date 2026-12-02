@@ -2,10 +2,14 @@
 
 namespace App\Actions\Certifications;
 
+use App\Actions\GpsDevices\RecordGpsDeviceMovement;
 use App\Enums\CertificationKitDecision;
+use App\Enums\GpsDeviceMovementType;
+use App\Enums\GpsDeviceStatus;
 use App\Enums\KitStatus;
 use App\Enums\SecurityDeviceStatus;
 use App\Models\Certification;
+use App\Models\GpsDeviceAssignment;
 use App\Models\Kit;
 use App\Models\SecurityDevice;
 use App\Models\User;
@@ -23,7 +27,7 @@ use Throwable;
  */
 class AnnulCertification
 {
-    public function __construct(private PhotoStorage $photoStorage) {}
+    public function __construct(private PhotoStorage $photoStorage, private RecordGpsDeviceMovement $recordGpsDeviceMovement) {}
 
     /**
      * Annul the certification and keep who annulled it, when, why and what was done with the kit. When the kit is
@@ -74,6 +78,8 @@ class AnnulCertification
                 'kit_decision' => $decision,
             ]);
 
+            $this->moveGpsDevice($locked, $reason, $decision, $user);
+
             $kitDevices = DB::table('kit_security_device')->where('kit_id', $locked->kit_id)->select('security_device_id');
 
             if ($decision === CertificationKitDecision::Reuse) {
@@ -95,5 +101,29 @@ class AnnulCertification
                 'discard_thumbnail_path' => $storedPhoto?->thumbnailPath,
             ]);
         });
+    }
+
+    /**
+     * Act on the GPS lock of the kit (H45, criterion 9): with the kit reused it goes back to Despachado with it; with the
+     * kit disabled it is released and becomes Retirado, with the reason of the annulment. It is not discarded, because it
+     * is used again.
+     */
+    private function moveGpsDevice(Certification $certification, string $reason, CertificationKitDecision $decision, User $user): void
+    {
+        $assignment = GpsDeviceAssignment::query()->activeOfKit($certification->kit_id)->lockForUpdate()->with('gpsDevice')->first();
+        $isReused = $decision === CertificationKitDecision::Reuse;
+
+        if ($assignment === null || ($isReused && $assignment->gpsDevice->status === GpsDeviceStatus::Dispatched)) {
+            return;
+        }
+
+        $this->recordGpsDeviceMovement->handle(
+            $assignment,
+            $isReused ? GpsDeviceMovementType::AnnulmentReuse : GpsDeviceMovementType::AnnulmentRemoval,
+            $isReused ? GpsDeviceStatus::Dispatched : GpsDeviceStatus::Removed,
+            $user,
+            certification: $certification,
+            reason: $reason,
+        );
     }
 }

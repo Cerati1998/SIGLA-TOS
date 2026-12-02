@@ -22,6 +22,17 @@ enum CertificationKitDecision: string
     }
 
     /**
+     * Get what happens with the GPS lock of the kit, shown under its option (H45).
+     */
+    public function gpsDeviceDescription(string $code): string
+    {
+        return match ($this) {
+            self::Reuse => "El kit conserva su candado {$code}.",
+            self::Disable => "El candado {$code} pasa a Retirado y bodega confirma su retorno.",
+        };
+    }
+
+    /**
      * Get what happens with the kit, shown under its option.
      */
     public function description(): string

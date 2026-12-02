@@ -13,6 +13,7 @@ use App\Models\Checkpoint;
 use App\Models\CheckpointMark;
 use App\Models\CheckpointPhoto;
 use App\Models\CheckpointStep;
+use App\Models\GpsDevice;
 use App\Models\Reinspection;
 use App\Models\ReinspectionDevice;
 use App\Models\User;
@@ -22,6 +23,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Livewire\WithFileUploads;
@@ -38,6 +40,7 @@ use Livewire\WithFileUploads;
  * @property-read array<int, string> $deviceSections
  * @property-read Reinspection|null $round
  * @property-read array<int, string> $replacedSerials
+ * @property-read GpsDevice|null $gpsDeviceToRemove
  * @property-read list<array{section: string, type: string, series: list<string>}> $incorrectSections
  */
 class StepForm extends Component
@@ -254,6 +257,24 @@ class StepForm extends Component
         ]);
 
         $this->checkpoint->update(['observations' => CloseCheckpoint::clean($this->observations)]);
+    }
+
+    /**
+     * Get the GPS lock the unit still has, to tell that it is taken as removed when the checkpoint is closed (H45).
+     */
+    #[Computed]
+    public function gpsDeviceToRemove(): ?GpsDevice
+    {
+        return $this->checkpoint->certification->kit->activeGpsDeviceAssignment()->with('gpsDevice')->first()?->gpsDevice;
+    }
+
+    /**
+     * Show the summary again once its notice removed the lock.
+     */
+    #[On('gps-device-removed')]
+    public function refreshGpsDevice(): void
+    {
+        unset($this->gpsDeviceToRemove);
     }
 
     /**

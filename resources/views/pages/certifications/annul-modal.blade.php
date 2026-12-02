@@ -13,6 +13,9 @@
                         <span class="flex flex-col gap-0.5">
                             <strong class="text-sm font-medium">{{ $decision->label() }}</strong>
                             <small class="text-sm text-ink-muted">{{ $decision->description() }}</small>
+                            @if ($form->gpsDeviceCode !== null)
+                                <small class="text-sm text-ink-muted">{{ $decision->gpsDeviceDescription($form->gpsDeviceCode) }}</small>
+                            @endif
                         </span>
                     </label>
                 @endforeach

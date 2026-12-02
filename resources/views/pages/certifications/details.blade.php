@@ -36,6 +36,12 @@
 <div x-data="certificationDetails" class="flex flex-col gap-5.25">
     <div class="flex flex-wrap items-center justify-end gap-3 max-md:flex-col max-md:items-stretch">
         <flux:button :href="route('intranet.certifications.list')" wire:navigate class="max-md:order-3 max-md:h-13">Volver a Asignaciones</flux:button>
+        @if ($gpsDeviceToInstall !== null)
+            <flux:button x-on:click="askGpsDeviceInstalled" data-code="{{ $gpsDeviceToInstall->code }}" wire:loading.attr="disabled" wire:target="confirmGpsDeviceInstalled" class="border-brand! text-brand! max-md:order-2 max-md:h-13">
+                <i class="fa-solid fa-lock text-sm" aria-hidden="true"></i>
+                Candado instalado
+            </flux:button>
+        @endif
         @if ($certification->checkpoint !== null)
             <flux:button :href="route('intranet.checkpoints.details', $certification->checkpoint)" wire:navigate class="border-brand! text-brand! max-md:order-2 max-md:h-13">Ver checkpoint</flux:button>
         @endif
@@ -285,6 +291,10 @@
 
         toggle(stepId) {
             this.open[stepId] = ! this.isOpen(stepId);
+        },
+
+        askGpsDeviceInstalled(event) {
+            confirmAction(`¿${event.currentTarget.dataset.code} ya está instalado?`, 'Quedará como instalado por ti, con la fecha y la hora.', () => this.$wire.confirmGpsDeviceInstalled());
         },
 
         show(url, by, at) {
