@@ -109,9 +109,7 @@
                                             <small class="text-[0.8125rem] text-ink-muted">{{ $kit->kitType->name }} · {{ $kit->shippingLine->code }} · {{ $kit->week() }} · {{ $kit->getAttribute('devices_count') }}</small>
                                         </span>
                                     </label>
-                                    <div class="ps-12.5 pe-4 pb-3 empty:hidden">
-                                        @include('pages.kit-dispatches.partials.gps-device-select', ['idPrefix' => 'kit-dispatch-card-gps-device', 'label' => 'Candado GPS'])
-                                    </div>
+                                    @include('pages.kit-dispatches.partials.gps-device-select', ['idPrefix' => 'kit-dispatch-card-gps-device', 'label' => 'Candado GPS', 'class' => 'ps-12.5 pe-4 pb-3'])
                                 </li>
                             @endforeach
                         </ul>
@@ -151,7 +149,7 @@
                                             <td class="px-4 py-2.5 whitespace-nowrap">{{ $kit->week() }}</td>
                                             <td class="px-4 py-2.5 text-right">{{ $kit->getAttribute('devices_count') }}</td>
                                             <td class="w-72 px-4 py-2.5">
-                                                @include('pages.kit-dispatches.partials.gps-device-select', ['idPrefix' => 'kit-dispatch-row-gps-device'])
+                                                @include('pages.kit-dispatches.partials.gps-device-select', ['idPrefix' => 'kit-dispatch-row-gps-device', 'withDash' => true])
                                             </td>
                                         </tr>
                                     @endforeach
@@ -384,6 +382,10 @@
 
             get isMarked() {
                 return this.markedIds.includes(kitId);
+            },
+
+            get isUnmarked() {
+                return !this.isMarked;
             },
 
             get isMissing() {
