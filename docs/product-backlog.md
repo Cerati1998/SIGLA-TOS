@@ -20,6 +20,8 @@
 
 **Pedida en la daily del 2026-11-27 y armada el 2026-12-01 (T100):** H43 (retención de fotos, E1). El usuario aprobó el 2026-12-01 que el plazo sea un dato de la empresa, en días, y que sin ese dato valga 2 años. Sus suposiciones se cerraron en T100 y el usuario la aprobó el 2026-12-01. Se construye en el Sprint 5 (T101).
 
+**Armadas el 2026-12-01 y el 2026-12-02 (T102):** H44 a H49 (E10), lo que faltaba de la daily del 2026-11-27: el candado sale con el kit, se instala, se retira, vuelve a bodega, va a mantenimiento y se reasigna, con su bitácora. El usuario confirmó sus suposiciones el 2026-12-02; falta su aprobación del texto final. No tienen sprint asignado. Cambian H15, H17, H19, H20, H32, H34, H35 y H40.
+
 Product Goal: ver `docs/product-goal.md`.
 
 ## Orden de las épicas (aprobado)
@@ -553,6 +555,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   14. Cada kit completo (Armado, Despachado o Usado) tiene un PDF solo con su contenido (sus dispositivos, con serie, tipo y asignación), sin los datos del despacho. Cada despacho tiene su propio PDF: cuándo se despachó, quién lo entregó y a quién, los kits entregados y el contenido de cada kit por su funda (pedido por el usuario el 2026-11-17; separados a su pedido el mismo día).
 - Diseño: aprobado por el usuario el 2026-11-13 en la página "E4 · Kits" del lienzo (T47) y cambiado a su pedido el 2026-11-17, tomando como referencia el despacho de BUMMOCK: el despacho es un solo modal, «Despacho masivo de kits», que se abre desde la lista de despachos (Bodega → Despachos). Arriba, el trabajador que recibe y quién entrega; abajo, el escaneo de la funda y la tabla de kits Armados con casillas, «Solo marcados», contadores y resumen por tipo. No hay un paso «Asignar» aparte. La lista de despachos muestra número (D-000013), fecha, semana, trabajador que recibe, kits con su resumen por tipo y quién despachó, con filtros de semana, trabajador y tipo de kit. Aprobado el 2026-11-17.
 - Supuestos aprobados con el diseño: el número del despacho es «D-» y su id con seis dígitos, sin columna propia; la semana del despacho es la semana ISO de su fecha, en hora de Lima; lo marcado vive en el modal hasta pulsar «Despachar» y se conserva al cambiar de página o de filtro. Al despachar, la pantalla del kit ya no ofrece escanear ni quitar.
+- Cambio del 2026-12-02 (H44, sin construir): cada kit del despacho lleva su candado GPS, obligatorio, que se ve en el detalle y en el PDF del despacho.
 - Fuera de esta historia: editar un despacho y el QR del despacho. La asignación del kit a un contenedor concreto y la búsqueda de la funda por el inspector ocurren al certificar (E5).
 
 **H16 · Consultar kits y despachos**
@@ -689,6 +692,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Corrección del 2026-11-24 (T76): la funda del kit es su depósito y no se usa en la inspección: queda fuera del reparto entre las secciones y de lo que falta o sobra (criterio 16). En el contenido del kit se muestra aparte (decisión del usuario del 2026-11-24).
 - Corrección del 2026-11-25 (T81), pedida por el usuario: la certificación guarda el origen de su solicitud de retiro (`source`), como estaba decidido en el puente con SIGLA 1.0: `api` para SIGLA 1.0 y `web` para el módulo de solicitudes de SIGLA 2.0, cuando exista. Una solicitud se reconoce por su origen y su número, así que un mismo número en los dos sistemas no choca (criterio 6). Por ahora la asignación solo busca en SIGLA 1.0 y no cambia en pantalla: sin switch en la asignación ni en la configuración de la empresa (decisión del usuario del 2026-11-25). Cómo se elige el origen lo decide la historia del módulo de solicitudes de SIGLA 2.0.
 - Corrección del 2026-11-25 (T83), pedida por el usuario: al asignar, el kit ya no se rechaza porque le sobren dispositivos (criterio 16). Cada sección recibe los suyos en orden de correlativo, del menor al mayor, y los que no entran en ninguna sección quedan en el kit sin sección, porque se entiende que los lleva el conductor; al cerrar la certificación pasan a Usado con el resto del kit. Se sigue rechazando el kit al que le faltan dispositivos, con lo que falta (decisión del usuario del 2026-11-25).
+- Cambio del 2026-12-02 (H44, sin construir): junto al contenido del kit se ve el candado GPS con que se despachó (criterio 7).
 - Diseño aprobado en el lienzo el 2026-11-17 (página E5): en el teléfono, un paso por pantalla (solicitud, kit y zona) con una barra fija de Atrás y Siguiente; en escritorio, los tres pasos juntos. La cámara usa el paquete `barcode-detector`, aprobado por el usuario el 2026-11-17.
 
 **H18 · Hacer la inspección interna y la externa con fotos** (aprobada el 2026-11-20 en T54; cambiada ese día en T58 por decisión del usuario: dos inspecciones independientes)
@@ -731,6 +735,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Riesgo: si una sección no se puede fotografiar por una avería, el inspector queda trabado.
 - Decisiones del usuario del 2026-11-19 (T54): cualquier inspector puede seguir y cerrar una certificación, aunque no la haya iniciado, y queda registrado quién la cerró, con la fecha y la hora (reemplaza «solo cierra quien la inició»). No hay excepción para una sección sin foto: sin al menos una foto en cada sección no se cierra, y la certificación queda a medias hasta resolverlo (el riesgo se acepta). Se confirma el resto de lo conversado: resumen de secciones con y sin foto, confirmación antes de cerrar, una cerrada no se edita, y al cerrar el kit y sus dispositivos pasan a Usado. La reapertura para la reinspección queda fuera: se define con E6 en el Sprint 4.
 - Cambio del 2026-11-24 (H38): al reaperturar, además de corregir o sumar fotos (criterio 7), se pueden reemplazar dispositivos del kit por dispositivos extra. Mientras una sección con reemplazo no tenga su foto nueva, la certificación no se cierra.
+- Cambio del 2026-12-02 (H45, sin construir): al cerrar, el candado que siga Despachado pasa a Instalado, como asumido. Reaperturar no lo cambia.
 
 **H20 · Listado de asignaciones y consulta de certificaciones** (aprobada el 2026-11-20 en T54; cambiada ese día en T58 por decisión del usuario: la consulta es el mismo listado de Asignaciones)
 - Como usuario de la intranet, quiero un listado de las unidades asignadas, para seguir su avance, cerrarlas o reaperturarlas, consultarlas y descargar el PDF de las cerradas.
@@ -753,6 +758,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Mejora del 2026-11-27 (T73), aprobada por el usuario: en el PDF (criterio 6), los dibujos del contenedor pasan a ser los tres PNG de `public/images/container-eir/`, y cada dispositivo lleva su N.º de la lista en un círculo azul sobre el lugar de su sección; los de una misma sección van uno al lado del otro. Cada sección del catálogo tiene un lugar fijo en el código (`ContainerDrawing`); las secciones que no son un lugar del contenedor (EIR, DNI del conductor, Precinto de vacío provisional, Número de contenedor interno y Panorámica del contenedor) y las que agregue el administrador salen solo en la lista. Izquierda y derecha se ven parado frente a las puertas, mirando hacia adentro. Diseño: «T73 · Lugar de cada sección en los dibujos» y «H20 · PDF · Página 1», página E5 del lienzo, aprobados por el usuario el 2026-11-27.
 - Cambio del 2026-11-27 (T97), pedido por el usuario: el checkpoint cerrado va al final del PDF (criterio 8), y el checkpoint no tiene un PDF propio (H36, criterio 5). Diseño: «H20 · PDF · Checkpoint», página E5 del lienzo, aprobado por el usuario el 2026-11-27.
 - Corrección del 2026-11-27, pedida por el usuario al probar T73 en el despliegue: el número salía por debajo del centro del círculo azul y se veía a medias. Cada marca es ahora solo el número en negro, sin fondo, con su centro sobre el lugar de la sección. Diseño: «H20 · PDF · Página 1», página E5 del lienzo, actualizado el 2026-11-27.
+- Cambio del 2026-12-02 (H44 y H45, sin construir): el detalle muestra el candado del kit y, en su cabecera, el botón «Candado instalado». El PDF no cambia.
 
 **H32 · Anular la asignación de un kit** (pedida por el cliente y aprobada por el usuario el 2026-11-20)
 - Como inspector o supervisor, quiero anular la asignación de un kit a su certificación cuando se cancela el servicio de despacho, para inhabilitar el kit o reutilizarlo según responda la naviera.
@@ -770,6 +776,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Depende de: H18 a H20 (listado de Asignaciones y detalle) y T65 (estado Descartado). Se construye en una rama que parte de la de H20.
 - Diseño: desde las plantillas, sin lienzo propio (decisión del usuario del 2026-11-20): un botón por fila y un modal con el motivo y la decisión, como «Reaperturar» de H19.
 - Corrección del 2026-11-24 (T77): con «Inhabilitar el kit» (criterio 4) se pide además una **foto obligatoria** del kit, una sola, que queda como foto del descarte de cada uno de sus dispositivos y se ve en su «Ver descarte» (H08). Con «Reutilizar» no se pide (decisión del usuario del 2026-11-24). El modal de anular quedó dibujado en el diseño de T77.
+- Cambio del 2026-12-02 (H45, sin construir): con «Reutilizar», el candado sigue con el kit y queda Despachado; con «Inhabilitar», pasa a Retirado.
 
 **H38 · Reemplazar dispositivos del kit con dispositivos extra** (pedida por el usuario el 2026-11-24 en la reunión de correcciones y aprobada ese mismo día; cambia H18, H19, H20 y H30, y la usa H35)
 - Como inspector certificado, quiero ver los dispositivos extra que bodega despachó a granel para mi asignación y reemplazar con ellos un dispositivo del kit ya colocado, para que el PDF y el detalle muestren lo que de verdad quedó en el contenedor y quede registro de cada cambio.
@@ -807,10 +814,10 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   - Los dispositivos nuevos llegan por un despacho a granel con motivo Operación (H30), que ya enlaza los dispositivos al kit del contenedor. No hace falta un motivo nuevo ni un segundo kit.
   - No hay secciones opcionales: todas las secciones, también las de checkpoint, son obligatorias y piden al menos una foto (aclarado por el usuario en T67; antes se había anotado que cada sección de checkpoint se marcaba como obligatoria u opcional). Las observaciones y las fotos extra del final no son secciones del catálogo y siguen siendo opcionales.
   - El checkpoint no tiene un PDF propio: una vez cerrado, va al final del PDF de la certificación (H20, criterio 8; cambiado por el usuario el 2026-11-27, T97; antes, por decisión del 2026-11-23, solo se consultaba en su detalle).
-  - El retiro de candado, que la app actual tiene en su menú, queda fuera.
+  - El retiro de candado, que la app actual tiene en su menú, queda fuera. (Desde el 2026-12-02 sí entra, como H45.)
   - H24 (roles y permisos) no entra en el Sprint 4: queda para el Sprint 5, con E6 ya probado.
 - Lo conversado antes, que estas historias reemplazan: buscar la certificación cerrada sin checkpoint cerrado, validar las series de las cintas y sellos de las partes externas (marcando cada una como correcta o no), subir foto por ítem y fotos de la unidad (tracto, semirremolque, puertas), iniciar la reinspección con su motivo, bloquear el cierre mientras la unidad esté en reinspección. Flujo de reinspección conversado: (1) checkpoint la inicia, (2) bodega carga la nueva asignación [E4], (3) el inspector certificado reinspecciona [E5], (4) checkpoint valida y cierra. Las secciones se reemplazan completas.
-- Fuera de SIGLA: aviso por otros medios de que algo viene roto; retiro del candado GPS.
+- Fuera de SIGLA: aviso por otros medios de que algo viene roto. (El retiro del candado GPS entra con H45 desde el 2026-12-02.)
 - Depende de: E1, E3, E5 (y usa H30 de E4).
 
 **H33 · Secciones de checkpoint** (aprobada el 2026-11-23 en T67; cambia H11 y H12)
@@ -856,6 +863,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 
 - Diseño: página «E6 · Checkpoint» del lienzo, aprobado en T68 (ronda 1 el 2026-11-23 y el menú el 2026-11-24): elegir la unidad, el paso de verificación con los botones «Correcta» e «Incorrecta», y el último paso con observaciones, fotos extra, resumen y «Finalizar». El paso de fotos es el de H18. Con todas las series correctas, el botón dice «Finalizar y cerrar». El botón opcional «Tomar foto del contenedor», con su miniatura y «Quitar», se aprobó el 2026-11-24.
 - Corrección del 2026-11-27, pedida por el usuario al probar T93: el paso de fotos se comporta como el de H18 (criterio 5). Al subir una foto, la pantalla se queda en el paso, para tomar más, y el inspector avanza con «Siguiente paso»; antes saltaba al siguiente paso pendiente. Al tocar una foto salen el ojo verde, que abre el visor, y la papelera roja, que la borra con confirmación (como T85 y T86), en las fotos de los pasos y en las fotos extra, mientras el checkpoint no esté cerrado ni en reinspección; el visor ofrece «Borrar» también en escritorio. Las miniaturas van 2 por fila en el teléfono. Sin diseño nuevo: es el de H18 aprobado en el lienzo.
+- Cambio del 2026-12-02 (H45, sin construir): el último paso avisa que hay que retirar el candado, con el botón «Candado retirado», opcional; al cerrar el checkpoint, el que siga Instalado pasa a Retirado, como asumido.
 
 **H35 · Reinspección desde el checkpoint** (aprobada el 2026-11-23 en T67)
 - Como inspector checkpoint, quiero iniciar la reinspección cuando una cinta o un sello no está bien, para que el inspector certificado cambie solo lo que falló y yo vuelva a verificarlo antes de cerrar.
@@ -872,6 +880,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   10. Todo se guarda junto o nada.
   11. Por ahora, cualquier usuario con sesión inicia y cierra reinspecciones; los roles llegan con H24.
   12. La pantalla se usa bien desde el celular.
+- Cambio del 2026-12-02 (H45, sin construir): en reinspección el candado sigue Instalado, y el aviso de retiro sale al finalizar la segunda vuelta.
 - Reemplaza la historia de E4 que faltaba («reasignar dispositivos a una unidad en reinspección»): los dispositivos llegan por H30.
 - Cambio del 2026-11-24 (H38): el reemplazo del criterio 5 usa el de H38 y queda en el mismo registro de «Dispositivos reemplazados», con el motivo de la reinspección.
 - Decisión del usuario del 2026-11-26, antes de construir: el reemplazo del criterio 5 pide también la **foto obligatoria del descarte** del dispositivo que sale, como en H38 (opción A). El diseño de la sección reabierta se actualizó en el lienzo con esa foto y el botón «Reemplazar», y se aprobó el 2026-11-26.
@@ -910,7 +919,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   - `ConsultarActivo` devuelve los activos de la cuenta, en JSON dentro de un texto: `IdActivo`, `Alias`, `Etiqueta`, `EstadoServicio`, `EstadoOperativo`, `VID`, `IdProducto` (por ejemplo `BR`), `IdTipoDispositivo` (por ejemplo `240` o `247`) y su último reporte (fecha, posición y dirección). Los errores llegan como `{"Error": ...}`, a veces con el JSON mal formado.
   - No tiene una operación para dar de alta un dispositivo: el proveedor los activa en su plataforma y SIGLA los lee.
 - Las suposiciones de H39 se cerraron en T89: el usuario las aprobó todas el 2026-11-27.
-- Depende de: E8 (H10, proveedores, que dan la marca). La usarán las historias de inventario, instalación y retiro, que todavía no existen.
+- Depende de: E8 (H10, proveedores, que dan la marca). La usan H40 y H42, y la usarán H44 a H49 (despacho, instalación, retiro, retorno, mantenimiento, reasignación y consulta), armadas en T102.
 
 **H39 · Gestionar modelos de dispositivo GPS**
 - Como usuario de la intranet, quiero crear, editar, desactivar y reactivar los modelos de dispositivo GPS, cada uno con su marca y su categoría, para saber qué equipos GPS existen y reconocerlos después en la plataforma del proveedor de monitoreo.
@@ -962,6 +971,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Sin seeder: los activos que reporta 24HM se registran a mano (H41 se descartó el 2026-11-27).
 - Diseño: «H40 · Dispositivos GPS», «H40 · Nuevo dispositivo GPS», «H40 · Estados de dispositivos GPS» y «H40 · Móvil · Nuevo dispositivo GPS», página «E10 · Candados GPS» del lienzo, aprobados por el usuario el 2026-11-27. El diseño suma: el código en mayúsculas (hbr140 y HBR140 son el mismo), el modelo con el selector que busca en el servidor y «+ Agregar», el estado «Disponible» o «Desactivado», el menú en Bodega entre «Kits» y «Despachos», y la foto de referencia (criterio 1b), con «Elegir de la galería» además de «Tomar foto».
 - Fuera: la sincronización con 24HM (H41, descartada), el contrato del alquiler (fechas y costo), el despacho con candado, la instalación y el retiro, la reasignación desde bodega, la bitácora y la consulta de hitos.
+- Cambio del 2026-12-02 (H44 a H49, sin construir): se suman los estados Despachado, Instalado, Retirado y En mantenimiento; solo se desactiva un candado Disponible, y su sucursal solo se edita en ese estado.
 
 **H41 · Sincronizar los dispositivos GPS con 24HM** (pedida por el usuario el 2026-11-27; aprobada en T94; **descartada por el usuario el 2026-11-27**)
 - Se descarta: todos los dispositivos GPS se registran a mano (H40). No se traen desde 24HM. Su diseño queda en el lienzo marcado como descartado.
@@ -981,6 +991,117 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Más de un proveedor de monitoreo (decisión del usuario del 2026-11-27, al construir): el código consulta una «plataforma de monitoreo» genérica (`MonitoringPlatform`) y 24HM es la primera. Los textos siguen diciendo 24HM, porque hoy es la única. Cuando llegue otro proveedor, su historia agrega la plataforma de cada modelo GPS (H39) y su propio cliente.
 - Fuera: los comandos al candado (abrir o cerrar), los históricos y la sincronización (H41, descartada).
 
+**Ciclo de un candado (H44 a H49)**, armado con el usuario el 2026-12-01 y el 2026-12-02 en T102
+- Los estados de un dispositivo GPS son Disponible, Despachado, Instalado, Retirado y En mantenimiento. Desactivado sigue siendo la baja de H40.
+- Cada cambio de estado deja un **movimiento**: el candado, el tipo, el estado anterior y el nuevo, quién, cuándo y, cuando corresponde, el kit, la certificación, el checkpoint, el motivo y si fue confirmado, asumido o manual. Los movimientos no se editan ni se borran. Los candados ya registrados empiezan sin movimientos.
+
+| Movimiento | Desde dónde | De → a | Historia |
+| --- | --- | --- | --- |
+| Despacho | Despacho de kits (H15) | Disponible → Despachado | H44 |
+| Instalación | Detalle de la certificación (H20) o cierre (H19) | Despachado → Instalado | H45 |
+| Retiro en el checkpoint | Checkpoint (H34) | Instalado → Retirado | H45 |
+| Retiro manual | Módulo de candados | Instalado → Retirado | H46 |
+| Retorno | Vista de retirados | Retirado → Disponible o En mantenimiento | H46 |
+| Salida a mantenimiento | Módulo de candados | Disponible → En mantenimiento | H47 |
+| Retorno de mantenimiento | Módulo de candados | En mantenimiento → Disponible | H47 |
+| Reasignación, el que sale | Módulo de candados | Despachado o Instalado → Retirado | H48 |
+| Reasignación, el que entra | Módulo de candados | Disponible → Despachado o Instalado | H48 |
+| Anulación con «Reutilizar» (H32) | Asignaciones | Despachado o Instalado → Despachado | H45 |
+| Anulación con «Inhabilitar» (H32) | Asignaciones | Despachado o Instalado → Retirado | H45 |
+
+- Un candado tiene una sola asignación activa, y un kit, un solo candado activo.
+- La asignación guarda su destino. Hoy el único es un kit de certificación; otros destinos llegarán con su propia historia (decisión del usuario del 2026-12-01).
+- Los kits despachados antes de H44 siguen sin candado hasta el final: ni la certificación ni el checkpoint se lo piden, y no se les asigna uno con H48.
+- Por ahora, cualquier usuario con sesión usa todo el módulo. Los roles llegan con H24.
+- Orden de construcción propuesto: H44, H45, H47, H46, H48 y H49. H46 va después de H47 porque un retorno puede ir a mantenimiento, y H49 muestra los movimientos que las otras dejan.
+- Diseño: todas van a la página «E10 · Candados GPS» del lienzo, y el usuario las aprueba antes de construir. Las pantallas de otras historias que cambian se dibujan ahí con su cambio.
+
+**H44 · Despachar el kit con su candado** (sale de la daily del 2026-11-27; armada en T102; suposiciones confirmadas por el usuario el 2026-12-02; cambia H15, H17, H20 y H40)
+- Como usuario de bodega, quiero elegir el candado que sale con cada kit al despacharlo, para que ninguna unidad se asigne sin candado y saber dónde está cada uno.
+- Criterios de aceptación:
+  1. En «Despacho masivo de kits» (H15), cada kit marcado lleva un candado, que el usuario elige. No se despacha si a algún kit marcado le falta su candado, y el aviso dice a cuál.
+  2. Se ofrecen los dispositivos GPS Disponibles de la sucursal del usuario, de cualquier categoría. Un usuario sin sucursal no ve ninguno.
+  3. El selector busca por código en el servidor y muestra el código, el modelo, la categoría y la conectividad (H42) según el último reporte guardado. La conectividad no bloquea, y desde el selector no se consulta 24HM.
+  4. El mismo candado no va en dos kits del mismo despacho.
+  5. Al despachar, cada candado pasa a Despachado y deja su movimiento, con el kit y el despacho. Se guarda todo o nada, y se vuelve a revisar que cada candado siga Disponible: si uno ya no lo está, no se despacha nada y se dice cuál.
+  6. El candado es un dato del despacho: sale junto a su kit en el detalle y en el PDF del despacho. No es parte del contenido del kit (H14).
+  7. El candado se ve en la asignación del kit a la certificación (H17), junto al contenido del kit, y en el detalle de la certificación (H20), en solo lectura. En el PDF de la certificación no va.
+  8. Solo se desactiva un candado Disponible, y su sucursal solo se edita en ese estado (cambia los criterios 4 y 5 de H40).
+  9. La pantalla se puede usar bien desde el celular.
+- Decisiones del usuario del 2026-12-01: el kit no se despacha sin candado, y el candado se elige solo ahí; desde el módulo de candados solo se reasigna (H48). Reemplaza el despacho propio de candados, conversado antes ese día.
+- Fuera: despachar candados a otros destinos y agregar candado a los kits ya despachados.
+- Depende de: H15 y H40.
+
+**H45 · Instalar y retirar el candado** (sale de la daily del 2026-11-27; armada en T102; suposiciones confirmadas por el usuario el 2026-12-02; cambia H19, H20, H32, H34 y H35)
+- Como inspector, quiero que SIGLA sepa cuándo el candado quedó instalado y cuándo se retiró, sin pasos ni fotos de más, para que bodega sepa dónde está.
+- Criterios de aceptación:
+  1. La instalación se da por hecha en la operación: no hay paso, ni foto, ni nada obligatorio en las inspecciones (decisión del usuario del 2026-12-01).
+  2. La cabecera del detalle de la certificación (H20) muestra el candado y, mientras esté Despachado y la certificación no esté cerrada ni anulada, el botón «Candado instalado», con confirmación. Al confirmarlo pasa a Instalado y queda quién y cuándo, como instalación **confirmada**.
+  3. Si nadie lo confirma, pasa a Instalado al cerrar la certificación (H19), como instalación **asumida al cerrar**. El cierre no se bloquea por el candado.
+  4. Reaperturar la certificación no cambia su candado.
+  5. En el último paso del checkpoint (H34) sale el aviso «Retira el candado», con su código, y el botón «Candado retirado», con confirmación. Al confirmarlo pasa a Retirado y queda quién y cuándo, como retiro **confirmado**. Es opcional y no bloquea «Finalizar».
+  6. Si nadie lo confirma, pasa a Retirado al cerrar el checkpoint, cerrado o cerrado con observación, como retiro **asumido al cerrar**.
+  7. Si el checkpoint pasa a reinspección (H35), el candado sigue Instalado. El aviso y el botón salen al finalizar la segunda vuelta, que no tiene el último paso.
+  8. Una unidad sin candado activo no muestra el aviso ni el botón.
+  9. Al anular la asignación (H32) con «Reutilizar el kit», el candado sigue con el kit y queda Despachado. Con «Inhabilitar el kit», se suelta del kit y pasa a Retirado, con el motivo de la anulación: no se descarta, porque se reutiliza.
+  10. Todo se guarda junto o nada.
+  11. Las pantallas se usan bien desde el celular.
+- Fuera: la foto del candado instalado o retirado, los comandos de apertura y cierre, y la sección «Candado satelital y sello» de H33.
+- Depende de: H44.
+
+**H46 · Confirmar el retorno de un candado** (armada en T102; suposiciones confirmadas por el usuario el 2026-12-02)
+- Como usuario de bodega, quiero ver los candados retirados y confirmar cuáles ya están en bodega, para que vuelvan a estar disponibles solo cuando los tengo.
+- Criterios de aceptación:
+  1. La vista «Retirados» lista los candados en estado Retirado, los más antiguos primero, con su código, modelo, sucursal, kit, contenedor, quién y cuándo lo retiró, hace cuánto y el origen del retiro: checkpoint confirmado, checkpoint asumido, manual, reasignación o anulación.
+  2. La acción «Confirmar retorno» pide si el candado queda **Disponible** o **En mantenimiento**, con una observación opcional. En mantenimiento pide además los datos de la salida (H47).
+  3. El candado queda en la sucursal de quien confirma el retorno. Queda registrado quién y cuándo.
+  4. Un candado retirado solo vuelve a Disponible con esta confirmación.
+  5. **Retiro manual:** un candado Instalado cuya certificación está **cerrada** tiene la acción «Registrar retiro», con motivo obligatorio, por si la unidad no hace checkpoint o el candado vuelve por otro medio. Pasa a Retirado y sigue el camino normal. Si después se hace el checkpoint, ya no pide retirarlo.
+  6. La vista se puede usar bien desde el celular.
+- Fuera: retirar a mano el candado de un kit sin certificación cerrada (ahí se reasigna, H48).
+- Depende de: H45 y H47.
+
+**H47 · Mantenimiento de un candado** (pedida por el usuario el 2026-12-01; armada en T102; suposiciones confirmadas por el usuario el 2026-12-02)
+- Como usuario de bodega, quiero registrar la salida de un candado a mantenimiento y su retorno, para que no se despache mientras tanto y saber cuándo vuelve.
+- Criterios de aceptación:
+  1. La salida se registra desde un candado Disponible, o al confirmar un retorno (H46). Nunca directo desde Despachado o Instalado.
+  2. La salida lleva la fecha de salida, el motivo obligatorio, la fecha de retorno prevista, opcional, y el proveedor que hace el mantenimiento, opcional, de los activos de E8.
+  3. La fecha de salida puede ser pasada, no futura. La prevista no puede ser anterior a la de salida.
+  4. El retorno lleva la fecha real, que no puede ser anterior a la de salida ni futura, y una observación opcional. El candado queda Disponible; si no tiene arreglo, se desactiva (H40).
+  5. Si la fecha prevista pasó y el candado no volvió, la lista lo marca «Atrasado».
+  6. Queda registrado quién registró cada cosa y cuándo.
+  7. La pantalla se puede usar bien desde el celular.
+- Fuera: el costo y los documentos del mantenimiento, y los avisos por correo de los atrasados.
+- Depende de: H40 y H44 (los estados y los movimientos).
+
+**H48 · Reasignar un candado** (sale de la daily del 2026-11-27; armada en T102; suposiciones confirmadas por el usuario el 2026-12-02)
+- Como usuario de bodega, quiero cambiar el candado de un kit ya despachado cuando el suyo falla, para que la unidad siga con uno que funciona.
+- Criterios de aceptación:
+  1. Desde la lista de candados, un candado Despachado o Instalado tiene la acción «Reasignar»: se ven su kit y su contenedor, si ya tiene, y se elige el que lo reemplaza.
+  2. Se puede reasignar desde el despacho del kit hasta el retiro en el checkpoint: antes de certificar, con la certificación en curso, cerrada o reaperturada, y en reinspección. Una certificación anulada no lo admite.
+  3. El nuevo se elige entre los Disponibles de la sucursal del usuario, como en H44.
+  4. El motivo es texto libre obligatorio, sin foto.
+  5. El candado que falló pasa a Retirado, con el motivo, y vuelve por la vista de retirados (H46), donde bodega decide si queda Disponible o En mantenimiento.
+  6. El nuevo queda Despachado, o Instalado, como asumido, si la certificación ya está cerrada o en reinspección. Con la certificación reaperturada queda Despachado, y pasa a Instalado al volver a cerrarla.
+  7. La asignación y los detalles muestran el candado nuevo; el cambio queda en los movimientos de los dos.
+  8. Se guarda todo o nada.
+  9. La pantalla se puede usar bien desde el celular.
+- Fuera: la foto de la falla y asignar un candado a un kit que no tiene.
+- Depende de: H44 a H46.
+
+**H49 · Consultar los candados, sus movimientos y sus hitos** (sale de la daily del 2026-11-27; armada en T102; suposiciones confirmadas por el usuario el 2026-12-02; cambia H40)
+- Como usuario de la intranet, quiero ver la disponibilidad, los movimientos y el recorrido de cada candado, para saber dónde está y qué le pasó.
+- Criterios de aceptación:
+  1. Bodega → Dispositivos GPS tiene tres vistas: **Inventario**, **Retirados** (H46) y **Movimientos**.
+  2. El inventario es la lista de H40 con contadores por estado (Disponible, Despachado, Instalado, Retirado, En mantenimiento y Desactivado), que filtran al tocarlos, y con el kit y el contenedor actuales de cada candado. Los de mantenimiento muestran su fecha prevista y «Atrasado» (H47).
+  3. Movimientos lista los de todos los candados, los últimos primero, con filtros por candado, tipo, usuario y fecha, y búsqueda por candado, funda o contenedor.
+  4. Cada candado tiene su ficha de solo consulta: sus datos, su estado y una línea de tiempo agrupada por viaje, es decir, por cada asignación a un kit.
+  5. Un viaje muestra sus hitos: despacho, certificación, instalación, checkpoint, reinspección, reasignación, retiro y retorno, cada uno con quién y cuándo, si fue confirmado, asumido o manual y su motivo, y con enlace a su certificación y a su checkpoint. Los mantenimientos van entre viajes.
+  6. La certificación, el checkpoint y la reinspección se toman de sus propios registros: no son movimientos del candado.
+  7. Las vistas se pueden usar bien desde el celular.
+- Fuera: el dashboard, los reportes gerenciales, la exportación y el mapa con el recorrido GPS.
+- Depende de: H44 a H48.
+
 ## Fuera del Product Goal (ideas para después, sin historias)
 - Estimaciones.
 - Gestión de patio y stock. (El catálogo de zonas de H26 sí entra, solo como lista para elegir.)
@@ -989,7 +1110,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Extranet: operadores y sus usuarios.
 - Tipos de contenedor distintos de 40'.
 - PDF propio del checkpoint: el checkpoint cerrado va al final del PDF de la certificación (H20, criterio 8; cambiado por el usuario el 2026-11-27, T97).
-- Retiro de candado, que hoy está en la app del checkpoint (decisión del usuario del 2026-11-23). (En revisión desde el 2026-11-27: la daily pide su retiro en el checkpoint; ver E10.)
+- Retiro de candado, que hoy está en la app del checkpoint (decisión del usuario del 2026-11-23). (Desde el 2026-12-02 sí entra: el retiro en el checkpoint es H45.)
 
 ## Suposiciones por confirmar
 - Los inspectores siempre tienen internet.
