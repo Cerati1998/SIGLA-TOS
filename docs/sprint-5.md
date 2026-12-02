@@ -97,7 +97,7 @@ Sumadas por el usuario el 2026-12-02, con las horas propuestas por Claude Code, 
 - [x] **T108** · H45 · Instalar y retirar el candado. Construir los criterios de H45: los estados Instalado y Retirado con sus movimientos; el botón opcional «Candado instalado» en el detalle de la certificación y la instalación asumida al cerrarla; el aviso y el botón opcional «Candado retirado» en el checkpoint, también en la segunda vuelta, y el retiro asumido al cerrarlo; y lo que pasa con el candado al anular la asignación. 1.5 h.
   (Hecho el 2026-12-02 con Claude Code, PR #153.
   - Tiempo: de la rama (16:40) al último commit de la construcción (16:49, hora de Lima), unas 0.15 h. El diseño de la tarjeta 10, la prueba y los datos de ejemplo van aparte.
-  - Pruebas: antes de traer T111 pasaban 678 de la suite (10 se saltan desde antes), con Pint y Larastan; con T111 dentro pasan las 217 relacionadas. El usuario probó y dio su visto bueno ese día.
+  - Pruebas: antes de traer T111 pasaban 678 de la suite (10 se saltan desde antes), con Pint y Larastan; con T111 dentro pasan las 217 relacionadas. El usuario dio su visto bueno ese día.
   - Sumado por el usuario: el ID de 24HM en cada asignación y el candado que sigue en el detalle después del retiro.)
 - [ ] **T109** · H47 · Mantenimiento de un candado. Construir los criterios de H47: el estado En mantenimiento, la salida con su fecha, motivo, retorno previsto y proveedor, el retorno con su fecha real y la marca «Atrasado». 1 h. Empieza con T108 en `main`.
 - [ ] **T110** · H46 · Confirmar el retorno de un candado. Construir los criterios de H46: la vista Retirados, la confirmación del retorno a Disponible o En mantenimiento y el retiro manual. 1 h. Empieza con T109 en `main`.
