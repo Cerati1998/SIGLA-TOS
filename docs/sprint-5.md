@@ -29,6 +29,7 @@ Guardar las fotos de la app en el S3 de SILO, con su plazo de retención; dejar 
 - **Instalar y retirar el candado** (H45), **su mantenimiento** (H47) y **su retorno** (H46), sumadas el 2026-12-02 (T108, T109 y T110).
 - **Reasignar un candado** (H48), sumada el 2026-12-03 (T112).
 - **Consultar los candados, sus movimientos y sus hitos** (H49), sumada el 2026-12-03 (T113).
+- **Reporte GPS del candado en la certificación** (H50), sumada el 2026-12-03 (T114).
 - **Revisiones pendientes a 390 px** del Sprint 4 (T103).
 
 ## Acuerdos de la retrospectiva del Sprint 4
@@ -133,6 +134,14 @@ Sumada por el usuario el 2026-12-03, con las horas propuestas por Claude Code. C
   - Pruebas: pasan 773 de la suite completa (10 se saltan desde antes), con Pint y Larastan. El usuario dio su visto bueno ese día.
   - Pedido por el usuario al probar: Movimientos se filtra por Desde y Hasta y abre con los últimos 30 días. Queda como rule para las tablas que crecen con el tiempo; las que ya existen no se cambiaron.)
 
+### Historia de E10 sumada el 2026-12-03, al cerrar T113
+Sumada por el usuario el 2026-12-03, con las horas propuestas por Claude Code. Su diseño va al lienzo y se aprueba antes de construir. Quién: Claude Code.
+- [x] **T114** · H50 · Reporte GPS del candado en la certificación. Cerrar los "por confirmar" de H50 y aprobar su diseño; construir la consulta del histórico a 24HM, el modelo y la migración, la consulta en segundo plano al retirar el candado, la sección del PDF y el estado con el botón en el detalle. 4 h. Empieza con T113 en `main`.
+  (Hecho el 2026-12-03 con Claude Code, PR #159.
+  - Tiempo: de la rama (15:02) al último commit de la construcción (15:47, hora de Lima), unas 0.75 h, con el diseño en el lienzo, la revisión en el navegador y los documentos. La evaluación de 24HM fue antes de la rama, y la prueba del usuario, después.
+  - Pruebas: pasan 801 de la suite completa (10 se saltan desde antes), con Pint y Larastan. Con 24HM real, un viaje simulado de HBR187 trajo 413 posiciones y 6 eventos. El usuario dio su visto bueno ese día.
+  - Al probar, el usuario instaló HBR187 42 minutos y salió «Sin datos»: el candado quieto reporta cada 62 minutos y no reportó en ese período, como comprobó en SoapUI. Decidió dejar el período de la instalación al retiro, sin puntos de antes ni de después, y sin repetir la consulta sola.)
+
 ## Total estimado
 | Bloque | Tareas | Horas |
 | --- | --- | --- |
@@ -146,9 +155,10 @@ Sumada por el usuario el 2026-12-03, con las horas propuestas por Claude Code. C
 | Pedido del 2026-12-02 | T111 | 0.5 h |
 | Historia de E10 sumada el 2026-12-03 | T112 | 1 h |
 | Historia de E10 sumada el 2026-12-03, al cerrar T112 | T113 | 2 h |
-| **Total** | | **22.25 h** |
+| Historia de E10 sumada el 2026-12-03, al cerrar T113 | T114 | 4 h |
+| **Total** | | **26.25 h** |
 
-Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, 19 h con T105 y 18.75 h con T106, agregadas el 2026-12-01; 17.75 h desde que T101 subió a 2.5 h y 15.75 h desde que T98 subió a 2.75 h; 12.75 h con T107, 9.25 h con T108 a T110 y 8.75 h con T111, agregadas el 2026-12-02; 7.75 h con T112 y 5.75 h con T113, agregadas el 2026-12-03), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
+Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, 19 h con T105 y 18.75 h con T106, agregadas el 2026-12-01; 17.75 h desde que T101 subió a 2.5 h y 15.75 h desde que T98 subió a 2.75 h; 12.75 h con T107, 9.25 h con T108 a T110 y 8.75 h con T111, agregadas el 2026-12-02; 7.75 h con T112, 5.75 h con T113 y 1.75 h con T114, agregadas el 2026-12-03), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
 
 ## Orden de trabajo
 Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión pendiente (T100), un diseño sin aprobar (T98) o las credenciales de SILO en el `.env` (T99).
@@ -171,6 +181,7 @@ Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión p
 | — | T111 · Sección «Candado satelital y sello» | `fix/T107-seccion-candado-satelital` | `main` | hecha (PR #152) |
 | — | T112 · H48 · Reasignación | `feature/H48-reasignar-candado` | `main` | hecha (PR #157) |
 | — | T113 · H49 · Consultar los candados | `feature/H49-consultar-candados` | `main` | hecha (PR #158) |
+| — | T114 · H50 · Reporte GPS del candado | `feature/H50-reporte-gps-certificacion` | `main` | hecha (PR #159) |
 
 - **Orden de merge:** T99 antes de T101.
 - **Si T99 cambia** por la revisión, Claude Code lleva el cambio a la rama de T101 antes de pedir su visto bueno.

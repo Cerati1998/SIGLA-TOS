@@ -5,11 +5,14 @@ namespace App\Http\Controllers;
 use App\Actions\Certifications\DescribeCertification;
 use App\Actions\Certifications\ListPendingInspections;
 use App\Actions\Checkpoints\DescribeCheckpoint;
+use App\Actions\GpsDevices\DescribeGpsTripReport;
+use App\Actions\GpsDevices\ListGpsTrips;
 use App\Enums\CertificationStatus;
 use App\Models\Certification;
 use App\Models\CertificationPhoto;
 use App\Models\CheckpointPhoto;
 use App\Models\User;
+use App\Services\GpsTrip;
 use App\Services\PhotoStorage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\View\View;
@@ -50,7 +53,7 @@ class CertificationController extends Controller
      * while it is in reinspection (H35, criterion 9). Once its checkpoint is closed, the PDF ends with it: its data, the
      * series verified, its reinspections and its photos (T97).
      */
-    public function pdf(Request $request, Certification $certification, DescribeCertification $describeCertification, DescribeCheckpoint $describeCheckpoint, PhotoStorage $photoStorage): Response
+    public function pdf(Request $request, Certification $certification, DescribeCertification $describeCertification, DescribeCheckpoint $describeCheckpoint, ListGpsTrips $listGpsTrips, DescribeGpsTripReport $describeGpsTripReport, PhotoStorage $photoStorage): Response
     {
         abort_unless($certification->isClosed() && ! $certification->isInReinspection(), 404);
 
@@ -72,6 +75,9 @@ class CertificationController extends Controller
                     default => $photoStorage->resizedDataUri($closedCheckpoint->container_photo_path, self::PDF_PHOTO_SIDE),
                 },
             ],
+            'trips' => collect($listGpsTrips->handle($certification))
+                ->filter(fn (GpsTrip $trip): bool => $trip->removal !== null)
+                ->map(fn (GpsTrip $trip): array => ['trip' => $trip, 'report' => $trip->report?->hasPoints() ? $describeGpsTripReport->handle($trip->report) : null]),
             'generatedBy' => $user->name,
         ])
             ->setPaper('a4')

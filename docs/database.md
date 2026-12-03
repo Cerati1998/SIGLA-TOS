@@ -86,6 +86,7 @@ Base de partida: el ER del usuario (`SIGLA2.0.mwb`, 29 tablas), las migraciones 
 | `gps_devices.last_reported_at` y el resto del último reporte | E10 · H42 | `en código` | (nuevas columnas) |
 | `gps_device_assignments`, `gps_device_movements` | E10 · H44, H45 | `en código` | (nuevas) |
 | `gps_device_maintenances`, `gps_device_movements.gps_device_maintenance_id` | E10 · H47 | `en código` | (nuevas) |
+| `gps_trip_reports` | E10 · H50 | `en código` | (nueva; reporte GPS de cada viaje) |
 | `password_reset_tokens`, `sessions` | E1 · H01/H03 | `framework` | — |
 | `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs` | — | `framework` | — |
 
@@ -727,6 +728,10 @@ erDiagram
   users ||--o{ gps_device_maintenances : "registró la salida"
   users |o--o{ gps_device_maintenances : "registró el retorno"
   gps_device_maintenances |o--o{ gps_device_movements : "dejó"
+  certifications ||--o{ gps_trip_reports : "su unidad viajó"
+  gps_device_assignments ||--o{ gps_trip_reports : "viajó"
+  gps_device_movements ||--o{ gps_trip_reports : "la instalación lo empezó"
+  gps_device_movements ||--o| gps_trip_reports : "el retiro lo terminó"
 
   gps_device_assignments {
     bigint id PK
@@ -763,6 +768,21 @@ erDiagram
     date returned_on "null = en curso"
     string return_notes "null"
     bigint returned_by FK "null"
+  }
+  gps_trip_reports {
+    bigint id PK
+    bigint certification_id FK
+    bigint gps_device_assignment_id FK
+    bigint installation_movement_id FK
+    bigint removal_movement_id FK, UK
+    string status
+    int request_number
+    datetime requested_at "null"
+    datetime fetched_at "null"
+    string failure "null"
+    json positions "null"
+    json events "null"
+    json draft "null"
   }
 ```
 
@@ -1512,6 +1532,27 @@ Cada vez que un candado va a mantenimiento (H47). Un candado tiene a lo más uno
 | `return_notes` | varchar(500) (null) | Observación del retorno, opcional. |
 | `returned_by` | bigint FK → `users.id` (null) | Quién registró el retorno. |
 | `timestamps` | | |
+
+### 5.38 `gps_trip_reports` · `en código`
+
+Lo que 24HM reportó de un candado en un viaje, de su instalación a su retiro (H50). Uno por viaje: lo asegura el único de `removal_movement_id`. Se lee entero, para el PDF de la certificación; por eso las posiciones y los eventos van en JSON y no en una fila por punto.
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `id` | bigint PK | |
+| `certification_id` | bigint FK → `certifications.id` | La certificación de la unidad. |
+| `gps_device_assignment_id` | bigint FK → `gps_device_assignments.id` | La asignación del candado; da su ID de 24HM. |
+| `installation_movement_id` | bigint FK → `gps_device_movements.id` | El movimiento que empezó el viaje, también una reasignación que entra instalada (H48). |
+| `removal_movement_id` | bigint FK → `gps_device_movements.id`, UK | El retiro que lo terminó. |
+| `status` | varchar(20) | Enum `GpsTripReportStatus`: `pending` (Consultando), `ready` (Listo), `empty` (Sin datos) y `failed` (Con error). |
+| `request_number` | unsigned int | Cuántas veces se pidió; una tarea de un pedido anterior no tiene efecto. |
+| `requested_at` | timestamp (null) | Cuándo se pidió por última vez. |
+| `fetched_at` | timestamp (null) | Cuándo se guardó lo que tiene. |
+| `failure` | varchar(255) (null) | Por qué falló la última consulta, como se muestra en pantalla. |
+| `positions` | json (null) | Posiciones: `at` (UTC), `latitude`, `longitude`, `speed` (km/h), `heading`, `odometer` (metros), `address` y `event` (null). |
+| `events` | json (null) | Eventos, con la misma forma y su nombre en `event`. |
+| `draft` | json (null) | Lo que va llegando, día por día; se vacía al terminar o al fallar. |
+| `timestamps` | | `updated_at` dice cuándo avanzó por última vez: a los 15 minutos sin avance se puede volver a pedir. |
 
 ## 6. Cambios del ER original que ya aplican
 

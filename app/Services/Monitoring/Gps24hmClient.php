@@ -2,6 +2,7 @@
 
 namespace App\Services\Monitoring;
 
+use Carbon\CarbonInterface;
 use DOMDocument;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Carbon;
@@ -24,13 +25,63 @@ class Gps24hmClient implements MonitoringPlatform
     {
         $answer = $this->call('ConsultarActivoPorIdActivo', ['IdActivo' => (string) $assetId]);
 
-        foreach ($this->assetsOf($answer) as $asset) {
+        foreach ($this->listOf($answer, 'Activos') as $asset) {
             if ((int) ($asset['IdActivo'] ?? 0) === $assetId) {
                 return $this->report($asset);
             }
         }
 
         throw new MonitoringPlatformException("24HM no tiene el activo {$assetId}.");
+    }
+
+    /**
+     * Get the positions of the device with the given code, its «Alias» (H50).
+     *
+     * @return list<MonitoringPoint>
+     *
+     * @throws MonitoringPlatformException
+     */
+    public function positions(string $code, CarbonInterface $from, CarbonInterface $until): array
+    {
+        return $this->history('ObtenerHistoricoReportePosicion', 'ReportePosicion', $code, $from, $until, (int) config('services.gps_24hm.history_timeout'));
+    }
+
+    /**
+     * Get the events of the device with the given code, its «Alias» (H50).
+     *
+     * @return list<MonitoringPoint>
+     *
+     * @throws MonitoringPlatformException
+     */
+    public function events(string $code, CarbonInterface $from, CarbonInterface $until): array
+    {
+        return $this->history('ObtenerHistoricoAlerta', 'Alertas', $code, $from, $until, (int) config('services.gps_24hm.timeout'));
+    }
+
+    /**
+     * Get what an operation of the history gives. The dates go in UTC and with the «T»: without it the service swaps the
+     * day and the month. It takes 7 days at most, and its error for a longer period comes inside the list (checked
+     * against the service on 2026-12-03).
+     *
+     * @return list<MonitoringPoint>
+     *
+     * @throws MonitoringPlatformException
+     */
+    private function history(string $operation, string $list, string $code, CarbonInterface $from, CarbonInterface $until, int $timeout): array
+    {
+        $answer = $this->call($operation, [
+            'IdentificadorVehiculo' => $code,
+            'FechaHoraDesde' => $from->copy()->utc()->format('Y-m-d\TH:i:s'),
+            'FechaHoraHasta' => $until->copy()->utc()->format('Y-m-d\TH:i:s'),
+        ], $timeout);
+
+        $rows = $this->listOf($answer, $list);
+
+        if (isset($rows[0]['Codigo'])) {
+            throw new MonitoringPlatformException($this->errorMessage($this->text($rows[0], 'Descripcion') ?? ''));
+        }
+
+        return array_values(array_filter(array_map($this->point(...), $rows)));
     }
 
     /**
@@ -41,7 +92,7 @@ class Gps24hmClient implements MonitoringPlatform
      *
      * @throws MonitoringPlatformException
      */
-    private function call(string $operation, array $parameters): array
+    private function call(string $operation, array $parameters, ?int $timeout = null): array
     {
         $user = (string) config('services.gps_24hm.user');
         $password = (string) config('services.gps_24hm.password');
@@ -51,7 +102,7 @@ class Gps24hmClient implements MonitoringPlatform
         }
 
         try {
-            $response = Http::timeout((int) config('services.gps_24hm.timeout'))
+            $response = Http::timeout($timeout ?? (int) config('services.gps_24hm.timeout'))
                 ->withHeaders(['SOAPAction' => ''])
                 ->withBody($this->envelope($operation, ['Usuario' => $user, 'Contrasena' => $password] + $parameters), 'text/xml; charset=utf-8')
                 ->post((string) config('services.gps_24hm.url'));
@@ -119,26 +170,107 @@ class Gps24hmClient implements MonitoringPlatform
     }
 
     /**
-     * Get the message shown for an error that 24HM gives.
+     * Get the message shown for an error that 24HM gives. Some name the account or bring the trace of its database, and
+     * neither is shown (H50, criterion 8).
      */
     private function errorMessage(string $error): string
     {
-        return str_contains(mb_strtolower($error), 'autenticado')
-            ? '24HM rechazó las credenciales.'
-            : '24HM respondió: '.trim($error);
+        $error = trim($error);
+
+        return match (true) {
+            str_contains(mb_strtolower($error), 'autenticado') => '24HM rechazó las credenciales.',
+            str_contains($error, 'no existe en cuenta') => '24HM no tiene ese dispositivo en la cuenta.',
+            str_contains($error, 'Exception') => '24HM no pudo procesar la consulta.',
+            default => '24HM respondió: '.str_replace(array_filter([(string) config('services.gps_24hm.user'), (string) config('services.gps_24hm.password')]), '…', $error),
+        };
     }
 
     /**
-     * Get the assets of an answer, which come in the list «Activos».
+     * Get the rows of a list of an answer.
      *
      * @param  array<mixed>  $answer
      * @return list<array<string, mixed>>
      */
-    private function assetsOf(array $answer): array
+    private function listOf(array $answer, string $list): array
     {
-        $assets = $answer['Activos'] ?? [];
+        $rows = $answer[$list] ?? [];
 
-        return is_array($assets) ? array_values(array_filter($assets, 'is_array')) : [];
+        return is_array($rows) ? array_values(array_filter($rows, 'is_array')) : [];
+    }
+
+    /**
+     * Get a text of a row, or null when it is missing or blank.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    private function text(array $row, string $key): ?string
+    {
+        $value = $row[$key] ?? null;
+        $text = is_scalar($value) ? trim((string) $value) : '';
+
+        return $text === '' ? null : $text;
+    }
+
+    /**
+     * Get a number of a row, or null when it is not one.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    private function number(array $row, string $key): ?float
+    {
+        $value = $row[$key] ?? null;
+
+        return is_numeric($value) ? (float) $value : null;
+    }
+
+    /**
+     * Get the moment of a row, which comes in UTC.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    private function moment(array $row): ?Carbon
+    {
+        try {
+            return Carbon::createFromFormat('Y-m-d H:i:s', $this->text($row, 'FechaHora') ?? '', 'UTC') ?: null;
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    /**
+     * Get the address of a row, with its parts apart. Without a street, 24HM gives the coordinates instead and they are
+     * left out, because they already come in their own fields.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    private function address(array $row): ?string
+    {
+        $address = (string) preg_replace(['/^\(\s*-?[\d.]+\s*,\s*-?[\d.]+\s*\)/', '/\(\((.*?)\)\)/'], ['', '($1)'], $this->text($row, 'Calle') ?? '');
+        $address = trim((string) preg_replace('/\s*,[\s,]*/', ', ', $address), ', ');
+
+        return $address === '' ? null : $address;
+    }
+
+    /**
+     * Turn a row of the history into a point, or null when it does not say when it was.
+     *
+     * @param  array<string, mixed>  $row
+     */
+    private function point(array $row): ?MonitoringPoint
+    {
+        $at = $this->moment($row);
+        $heading = $this->number($row, 'Rumbo');
+
+        return $at === null ? null : new MonitoringPoint(
+            at: $at,
+            latitude: $this->number($row, 'Latitud'),
+            longitude: $this->number($row, 'Longitud'),
+            speed: $this->number($row, 'Velocidad') ?? 0.0,
+            heading: $heading === null ? null : (int) $heading,
+            odometer: $this->number($row, 'Odometro'),
+            address: $this->address($row),
+            event: $this->text($row, 'NombreAlerta'),
+        );
     }
 
     /**
@@ -149,27 +281,18 @@ class Gps24hmClient implements MonitoringPlatform
      */
     private function report(array $asset): MonitoringReport
     {
-        $text = fn (string $key): ?string => isset($asset[$key]) && trim((string) $asset[$key]) !== '' ? trim((string) $asset[$key]) : null;
-        $number = fn (string $key): ?float => isset($asset[$key]) && is_numeric($asset[$key]) ? (float) $asset[$key] : null;
-
-        try {
-            $reportedAt = $text('FechaHora') === null ? null : Carbon::createFromFormat('Y-m-d H:i:s', (string) $text('FechaHora'), 'UTC');
-        } catch (Throwable) {
-            $reportedAt = null;
-        }
-
         return new MonitoringReport(
             assetId: (int) $asset['IdActivo'],
-            alias: $text('Alias'),
-            productCode: $text('IdProducto'),
-            deviceTypeCode: $text('IdTipoDispositivo'),
-            reportedAt: $reportedAt ?: null,
-            latitude: $number('Latitud'),
-            longitude: $number('Longitud'),
-            address: $text('Calle') === null ? null : trim((string) preg_replace('/\s*,+\s*/', ', ', (string) $text('Calle')), ', '),
-            serviceStatus: $text('EstadoServicio'),
-            operationalStatus: $text('EstadoOperativo'),
-            supplyVoltage: $number('VoltajeAlimentacion'),
+            alias: $this->text($asset, 'Alias'),
+            productCode: $this->text($asset, 'IdProducto'),
+            deviceTypeCode: $this->text($asset, 'IdTipoDispositivo'),
+            reportedAt: $this->moment($asset),
+            latitude: $this->number($asset, 'Latitud'),
+            longitude: $this->number($asset, 'Longitud'),
+            address: $this->address($asset),
+            serviceStatus: $this->text($asset, 'EstadoServicio'),
+            operationalStatus: $this->text($asset, 'EstadoOperativo'),
+            supplyVoltage: $this->number($asset, 'VoltajeAlimentacion'),
         );
     }
 }

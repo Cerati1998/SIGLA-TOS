@@ -20,7 +20,9 @@
 
 **Pedida en la daily del 2026-11-27 y armada el 2026-12-01 (T100):** H43 (retención de fotos, E1). El usuario aprobó el 2026-12-01 que el plazo sea un dato de la empresa, en días, y que sin ese dato valga 2 años. Sus suposiciones se cerraron en T100 y el usuario la aprobó el 2026-12-01. Se construye en el Sprint 5 (T101).
 
-**Armadas el 2026-12-01 y el 2026-12-02 (T102):** H44 a H49 (E10), lo que faltaba de la daily del 2026-11-27: el candado sale con el kit, se instala, se retira, vuelve a bodega, va a mantenimiento y se reasigna, con su bitácora. El usuario confirmó sus suposiciones y aprobó las historias y sus diseños el 2026-12-02. H44, H45, H47 y H46 se construyen en el Sprint 5 (T107 a T110), por decisión del usuario del 2026-12-02; H48 y H49 no tienen sprint asignado. Cambian H15, H17, H19, H20, H32, H34, H35 y H40.
+**Armadas el 2026-12-01 y el 2026-12-02 (T102):** H44 a H49 (E10), lo que faltaba de la daily del 2026-11-27: el candado sale con el kit, se instala, se retira, vuelve a bodega, va a mantenimiento y se reasigna, con su bitácora. El usuario confirmó sus suposiciones y aprobó las historias y sus diseños el 2026-12-02. H44, H45, H47 y H46 se construyen en el Sprint 5 (T107 a T110), por decisión del usuario del 2026-12-02; H48 y H49 se sumaron al Sprint 5 el 2026-12-03 (T112 y T113). Cambian H15, H17, H19, H20, H32, H34, H35 y H40.
+
+**Pedida por el usuario el 2026-12-03:** H50 (reporte GPS del candado en la certificación, E10), que desarrolla la idea del 2026-12-02. El usuario confirmó sus suposiciones y aprobó su diseño ese día. Se construye en el Sprint 5 (T114). Cambia H20, H44 y H48.
 
 Product Goal: ver `docs/product-goal.md`.
 
@@ -1025,7 +1027,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   4. El mismo candado no va en dos kits del mismo despacho.
   5. Al despachar, cada candado pasa a Despachado y deja su movimiento, con el kit y el despacho. Se guarda todo o nada, y se vuelve a revisar que cada candado siga Disponible: si uno ya no lo está, no se despacha nada y se dice cuál.
   6. El candado es un dato del despacho: sale junto a su kit en el PDF del despacho y en la página del kit, en el aviso «Despachado en…». No es parte del contenido del kit (H14). (Corregido por el usuario el 2026-12-02, al empezar T107: el despacho de kits no tiene página de detalle.)
-  7. El candado se ve en la asignación del kit a la certificación (H17), junto al contenido del kit, y en el detalle de la certificación (H20), en solo lectura. En el PDF de la certificación no va.
+  7. El candado se ve en la asignación del kit a la certificación (H17), junto al contenido del kit, y en el detalle de la certificación (H20), en solo lectura. En el PDF de la certificación no va. (Desde H50, el PDF lo lleva en la hoja Trazabilidad, una vez retirado.)
   8. Solo se desactiva un candado Disponible, y su sucursal solo se edita en ese estado (cambia los criterios 4 y 5 de H40).
   9. La pantalla se puede usar bien desde el celular.
 - Decisiones del usuario del 2026-12-01: el kit no se despacha sin candado, y el candado se elige solo ahí; desde el módulo de candados solo se reasigna (H48). Reemplaza el despacho propio de candados, conversado antes ese día.
@@ -1114,6 +1116,41 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Fuera: el dashboard, los reportes gerenciales, la exportación y el mapa con el recorrido GPS.
 - Depende de: H44 a H48.
 
+**H50 · Reporte GPS del candado en la certificación** (pedida por el usuario el 2026-12-03; aprobada por el usuario ese día, con su diseño y sus suposiciones; cambia H20, H44 y H48)
+- Como usuario de la intranet, quiero que el PDF de la certificación del contenedor traiga el reporte GPS de su candado, desde que se instaló hasta que se retiró, para entregar el recorrido de la unidad junto con su certificación.
+- Pedido del usuario del 2026-12-03: el reporte se toma del servicio de Hunter (24HM) ya configurado y se guarda en un modelo y una migración nuevos. Desarrolla la idea del 2026-12-02 anotada en H45.
+- Criterios de aceptación:
+  1. El reporte va de la instalación del candado a su retiro, con la hora de esos movimientos. Si la instalación o el retiro fueron asumidos, se usa la hora del cierre y el reporte lo dice.
+  2. Al pasar el candado a Retirado, desde el checkpoint, a mano (H46) o por una reasignación (H48), SIGLA pide el reporte en segundo plano. El retiro no espera a 24HM ni se bloquea si falla.
+  3. Con una reasignación hay un reporte por cada candado que la unidad llevó instalado, en orden.
+  4. El reporte guarda el candado, el período, las posiciones (fecha y hora, latitud, longitud, velocidad, rumbo, odómetro y dirección) y los eventos (por ejemplo «BARRA ABIERTA» y «BARRA COLOCADA»), con su estado: pendiente, listo, sin datos o con error, y cuándo se consultó. No se edita a mano.
+  5. El PDF de la certificación lee lo guardado y no consulta 24HM. Si el reporte no está listo, el PDF sale igual y lo dice.
+  5b. Al final del PDF, en una hoja nueva, va «Trazabilidad» (decisión del usuario del 2026-12-03): una cabecera con el código del candado, la fecha y hora de instalación y de desinstalación, el odómetro inicial y el final, la distancia recorrida y la duración en días y horas.
+  5c. Sigue «Puntos recorridos» (decisión del usuario del 2026-12-03): una tabla con fecha y hora, latitud, longitud, velocidad (km/h), distancia recorrida, localización y estado, con un punto cada 10 minutos y, además, los eventos importantes.
+  6. El detalle de la certificación (H20) muestra el estado del reporte y el botón «Consultar reporte GPS», para pedirlo si falló, si llegó incompleto o si el viaje es anterior a esta historia.
+  7. Sin candado instalado, sin ID de 24HM o con la certificación anulada, no se pide reporte. El PDF y el detalle dicen por qué, salvo en las unidades sin candado.
+  8. Los mensajes de 24HM no muestran la cuenta ni las credenciales, tampoco en la conectividad (H42).
+  9. Por ahora, cualquier usuario con sesión lo usa. Los roles llegan con H24.
+  10. El detalle se usa bien desde el celular.
+- Revisado con el servicio real el 2026-12-03 (solo consultas; HBR140, HBR202 y HBR187):
+  - `ObtenerHistoricoReportePosicion` da las posiciones y `ObtenerHistoricoAlerta`, los eventos, por período. Piden el código del candado (`Alias`), no el `IdActivo` ni el `VID`: con esos responden que el vehículo no existe. El código de hoy se obtiene con `ConsultarActivoPorIdActivo` y el ID guardado en la asignación (H45, criterio 14).
+  - Las fechas van y vuelven en UTC. Con `AAAA-MM-DD hh:mm:ss` el servicio cambia el día por el mes (pedir el 3 de diciembre devolvió el 12 de marzo) o falla; con `AAAA-MM-DDThh:mm:ss` y con `AAAAMMDD hh:mm:ss` responde bien.
+  - El límite es de 7 días por consulta, no de horas: con más da error (código 15, «El Intervalo de tiempo es mayor a 7»), que también sale con rangos cortos si la fecha va sin «T», porque el día y el mes se cruzan. El error llega dentro de la lista, sin la marca `Error`. Un día tarda de 15 a 31 segundos, tres días 47 y siete días más de 90: se pide de a un día.
+  - Guarda al menos un año: el 2025-12-01 todavía responde.
+  - Un viaje real (HBR187, del 2 al 3 de diciembre): 397 posiciones en un día, unos 135 km y 10 eventos en dos días. El odómetro viene en metros. Guardado sin lo que no sirve, un día con viaje ocupa unos 54 KB.
+- Confirmado por el usuario el 2026-12-03:
+  - 24HM no da el estado de cada punto, solo la velocidad, el encendido y, aparte, los eventos. SIGLA lo calcula: «En movimiento» con más de 5 km/h, «Estacionado» hasta 5 km/h, e «Inicio parada prolongada» en el primer punto de una parada de 15 minutos o más.
+  - «Distancia recorrida» de cada fila es la acumulada desde la instalación.
+  - Todos los eventos de 24HM son importantes, con el nombre que les da.
+  - Con el candado aún Instalado, la hoja Trazabilidad no va en el PDF.
+  - Un solo modelo, `GpsTripReport`, uno por viaje, con las posiciones y los eventos en columnas JSON.
+  - «Consultar reporte GPS» reemplaza lo guardado solo si la consulta nueva termina bien.
+- Precisiones al construir (2026-12-03): cada día del viaje es una tarea de la cola, porque la cola da una tarea por perdida a los 90 segundos; un día que falla se intenta tres veces (al momento, al minuto y a los 5 minutos) antes de quedar «Con error». Si la consulta nueva no trae posiciones, se conserva lo guardado. A los 15 minutos sin avance se puede volver a pedir. Un viaje anterior a H50 sale como «Sin consultar», con su botón. Con una reasignación, el detalle muestra también el candado que salió (antes, con H48, no), sin el motivo. Las pruebas no llaman a 24HM.
+- Decisiones del usuario al probar (2026-12-03): el reporte no se vuelve a pedir solo; si falta el último tramo, se completa con «Consultar reporte GPS». El período sigue siendo de la instalación al retiro, sin el último reporte de antes ni el primero de después: un candado quieto reporta cada 62 minutos, así que un viaje más corto y sin movimiento puede salir «Sin datos».
+- Diseño: «H50 · PDF · Trazabilidad y puntos recorridos», «H50 · PDF · Trazabilidad, hoja siguiente», «H50 · Estados del reporte GPS» y «H50 · Móvil · Reporte GPS en el detalle», página «E10 · Candados GPS» del lienzo, aprobados por el usuario el 2026-12-03.
+- Fuera: el mapa de calles de fondo (pide otro proveedor de mapas), el enlace público de seguimiento de 24HM, los reportes del candado fuera del viaje y los comandos al candado.
+- Depende de: H20, H42, H45, H46 y H48.
+
 ## Fuera del Product Goal (ideas para después, sin historias)
 - Estimaciones.
 - Gestión de patio y stock. (El catálogo de zonas de H26 sí entra, solo como lista para elegir.)
@@ -1121,7 +1158,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Técnicos reefer y estructura, customer, inspector estructura gate in.
 - Extranet: operadores y sus usuarios.
 - Tipos de contenedor distintos de 40'.
-- Reporte GPS de la certificación (idea del usuario del 2026-12-02, propuesta en H45): mostrar en la certificación el recorrido que reporta Hunter (24HM) en el período del viaje del candado. Falta revisar si 24HM tiene una operación para pedir el historial por fechas y cuánto tiempo lo guarda. A tener en cuenta: el viaje da el candado, su ID de 24HM (guardado en la asignación desde H45) y las horas; con una reasignación (H48) hay dos tramos; y una instalación o un retiro asumidos usan la hora del cierre.
+- Reporte GPS de la certificación (pasó a ser la historia H50 el 2026-12-03; idea del usuario del 2026-12-02, propuesta en H45): mostrar en la certificación el recorrido que reporta Hunter (24HM) en el período del viaje del candado. Falta revisar si 24HM tiene una operación para pedir el historial por fechas y cuánto tiempo lo guarda. A tener en cuenta: el viaje da el candado, su ID de 24HM (guardado en la asignación desde H45) y las horas; con una reasignación (H48) hay dos tramos; y una instalación o un retiro asumidos usan la hora del cierre.
 - PDF propio del checkpoint: el checkpoint cerrado va al final del PDF de la certificación (H20, criterio 8; cambiado por el usuario el 2026-11-27, T97).
 - Retiro de candado, que hoy está en la app del checkpoint (decisión del usuario del 2026-11-23). (Desde el 2026-12-02 sí entra: el retiro en el checkpoint es H45.)
 
