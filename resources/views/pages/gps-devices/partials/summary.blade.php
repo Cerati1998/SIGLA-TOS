@@ -1,9 +1,9 @@
-{{-- The lock a window acts on. --}}
+{{-- The lock a window acts on, with its model or, if given, the kit it is with. --}}
 <div class="flex items-center gap-3 rounded-control border border-line bg-surface p-3">
     <x-feather name="lock" class="size-6 flex-none text-brand" />
     <span class="flex min-w-0 flex-1 flex-col gap-0.5">
         <strong class="text-base">{{ $gpsDevice->code }}</strong>
-        <span class="text-sm text-ink-muted">{{ $gpsDevice->gpsDeviceModel->name }} · {{ $gpsDevice->gpsDeviceModel->brand->business_name }}</span>
+        <span class="text-sm text-ink-muted">{{ isset($kit) ? implode(' · ', array_filter([$kit->pouch_code, $kit->certification?->container])) : $gpsDevice->gpsDeviceModel->name.' · '.$gpsDevice->gpsDeviceModel->brand->business_name }}</span>
     </span>
     <x-status-badge :variant="$gpsDevice->status->badgeVariant()">{{ $gpsDevice->status->label() }}</x-status-badge>
 </div>

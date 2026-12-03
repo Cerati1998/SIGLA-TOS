@@ -1063,6 +1063,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   4. Un candado retirado solo vuelve a Disponible con esta confirmación.
   5. **Retiro manual:** un candado Instalado cuya certificación está **cerrada** tiene la acción «Registrar retiro», con motivo obligatorio, por si la unidad no hace checkpoint o el candado vuelve por otro medio. Pasa a Retirado y sigue el camino normal. Si después se hace el checkpoint, ya no pide retirarlo.
   6. La vista se puede usar bien desde el celular.
+- Precisiones al construir (2026-12-03, confirmadas por el usuario): se llega por las pestañas Inventario y Retirados, esta con su contador; Movimientos y «Ver ficha» llegan con H49, y el origen «Reasignación», con H48. El retorno deja un solo movimiento, también cuando el candado va a mantenimiento, y pertenece al viaje que termina; el detalle de la certificación sigue mostrando «Retirado». «Cerrada» no incluye reaperturada ni en reinspección; un checkpoint en curso no impide el retiro manual. El motivo del retiro manual no sale en el detalle de la certificación.
 - Fuera: retirar a mano el candado de un kit sin certificación cerrada (ahí se reasigna, H48).
 - Depende de: H45 y H47.
 

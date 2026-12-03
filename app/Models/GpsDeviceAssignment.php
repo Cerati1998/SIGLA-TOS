@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\GpsDeviceDestination;
+use App\Enums\GpsDeviceMovementType;
 use Database\Factories\GpsDeviceAssignmentFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Scope;
@@ -30,7 +31,7 @@ use Illuminate\Support\Carbon;
  * @property-read GpsDevice $gpsDevice
  * @property-read Kit|null $kit
  * @property-read KitDispatch|null $kitDispatch
- * @property-read GpsDeviceMovement|null $lastMovement
+ * @property-read GpsDeviceMovement|null $lastTripMovement
  */
 #[Fillable(['gps_device_id', 'destination', 'kit_id', 'kit_dispatch_id', 'monitoring_asset_id', 'released_at'])]
 class GpsDeviceAssignment extends Model
@@ -93,13 +94,14 @@ class GpsDeviceAssignment extends Model
     }
 
     /**
-     * Get the last movement the assignment left: where the lock is, or was, in this trip.
+     * Get the last movement of the lock with its unit: where it is, or was, in this trip. The return to the warehouse
+     * ends the trip, so it does not count: the unit keeps showing its lock as Retirado (H45, criterion 12).
      *
      * @return HasOne<GpsDeviceMovement, $this>
      */
-    public function lastMovement(): HasOne
+    public function lastTripMovement(): HasOne
     {
-        return $this->hasOne(GpsDeviceMovement::class)->latestOfMany();
+        return $this->hasOne(GpsDeviceMovement::class)->ofMany(['id' => 'max'], fn (Builder $movements) => $movements->where('type', '!=', GpsDeviceMovementType::WarehouseReturn));
     }
 
     /**

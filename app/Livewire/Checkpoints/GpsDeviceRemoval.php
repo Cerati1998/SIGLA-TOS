@@ -53,7 +53,7 @@ class GpsDeviceRemoval extends Component
     {
         return view('pages.checkpoints.gps-device-removal', [
             'assignment' => GpsDeviceAssignment::query()
-                ->with(['gpsDevice.gpsDeviceModel', 'lastMovement.user'])
+                ->with(['gpsDevice.gpsDeviceModel', 'lastTripMovement.user'])
                 ->where('kit_id', $this->checkpoint->certification->kit_id)
                 ->latest('id')
                 ->first(),

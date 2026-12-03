@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Enums\CertificationStatus;
 use App\Enums\GpsConnectivity;
 use App\Enums\GpsDeviceOwnership;
 use App\Enums\GpsDeviceStatus;
 use Database\Factories\GpsDeviceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -45,6 +48,7 @@ use Illuminate\Support\Carbon;
  * @property-read Branch $branch
  * @property-read GpsDeviceMaintenance|null $currentMaintenance
  * @property-read GpsDeviceAssignment|null $activeAssignment
+ * @property-read GpsDeviceMovement|null $removal
  */
 #[Fillable(['code', 'monitoring_asset_id', 'gps_device_model_id', 'ownership', 'rental_provider_id', 'branch_id', 'status', 'notes', 'photo_path', 'thumbnail_path', 'last_reported_at', 'last_latitude', 'last_longitude', 'last_address', 'service_status', 'operational_status', 'supply_voltage', 'last_checked_at'])]
 class GpsDevice extends Model
@@ -119,6 +123,37 @@ class GpsDevice extends Model
     public function activeAssignment(): HasOne
     {
         return $this->hasOne(GpsDeviceAssignment::class)->whereNull('released_at');
+    }
+
+    /**
+     * Get the last removal of the device: how it became Retirado the last time (H46).
+     *
+     * @return HasOne<GpsDeviceMovement, $this>
+     */
+    public function removal(): HasOne
+    {
+        return $this->hasOne(GpsDeviceMovement::class)->ofMany(['id' => 'max'], fn (Builder $movements) => $movements->where('to_status', GpsDeviceStatus::Removed));
+    }
+
+    /**
+     * Load whether the device can be removed by hand: it is installed and the certification of its kit is closed, neither
+     * reopened nor in reinspection (H46, criterion 5).
+     *
+     * @param  Builder<$this>  $query
+     */
+    #[Scope]
+    protected function withManualRemoval(Builder $query): void
+    {
+        $query->withExists(['activeAssignment as certification_is_closed' => fn (Builder $assignments) => $assignments
+            ->whereHas('kit.certification', fn (Builder $certifications) => $certifications->whereStatus(CertificationStatus::Closed))]);
+    }
+
+    /**
+     * Get whether the device can be removed by hand, from what withManualRemoval() loaded.
+     */
+    public function canBeRemovedManually(): bool
+    {
+        return $this->status === GpsDeviceStatus::Installed && (bool) $this->getAttribute('certification_is_closed');
     }
 
     /**

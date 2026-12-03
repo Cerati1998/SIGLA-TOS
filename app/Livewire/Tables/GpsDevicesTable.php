@@ -49,6 +49,7 @@ class GpsDevicesTable extends BaseTable
     {
         return GpsDevice::withTrashed()
             ->with(['gpsDeviceModel.brand', 'rentalProvider', 'branch', 'currentMaintenance'])
+            ->withManualRemoval()
             ->orderBy('gps_devices.code');
     }
 

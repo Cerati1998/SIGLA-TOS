@@ -16,7 +16,7 @@ use App\Models\User;
 class RecordGpsDeviceMovement
 {
     /**
-     * Change the status of a GPS device, alone or with its assignment, and leave its movement (H44, H45 and H47). A
+     * Change the status of a GPS device, alone or with its assignment, and leave its movement (H44 to H47). A
      * removed device is released from its kit. It runs inside the transaction of what moves the device.
      */
     public function handle(
