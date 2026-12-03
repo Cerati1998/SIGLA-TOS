@@ -28,6 +28,7 @@ Guardar las fotos de la app en el S3 de SILO, con su plazo de retención; dejar 
 - **Despachar el kit con su candado** (H44), sumada el 2026-12-02 (T107).
 - **Instalar y retirar el candado** (H45), **su mantenimiento** (H47) y **su retorno** (H46), sumadas el 2026-12-02 (T108, T109 y T110).
 - **Reasignar un candado** (H48), sumada el 2026-12-03 (T112).
+- **Consultar los candados, sus movimientos y sus hitos** (H49), sumada el 2026-12-03 (T113).
 - **Revisiones pendientes a 390 px** del Sprint 4 (T103).
 
 ## Acuerdos de la retrospectiva del Sprint 4
@@ -124,6 +125,14 @@ Sumada por el usuario el 2026-12-03, al cerrar T110, con las horas propuestas po
   - Pruebas: pasan 745 de la suite completa (10 se saltan desde antes), con Pint y Larastan. El usuario dio su visto bueno ese día.
   - Precisiones en H48 del backlog: el PDF del despacho conserva el candado que se entregó y cómo queda el nuevo según la certificación.)
 
+### Historia de E10 sumada el 2026-12-03, al cerrar T112
+Sumada por el usuario el 2026-12-03, con las horas propuestas por Claude Code. Con ella se completan las historias de E10. Diseño: tarjetas «H49 · …» de la página E10 del lienzo, aprobadas por el usuario el 2026-12-02. Quién: Claude Code.
+- [x] **T113** · H49 · Consultar los candados, sus movimientos y sus hitos. Construir los criterios de H49: los contadores y «Dónde está» en Inventario, la vista Movimientos y la ficha de solo consulta con el recorrido del candado. 2 h. Empieza con T112 en `main`.
+  (Hecho el 2026-12-03 con Claude Code, PR #158.
+  - Tiempo: de la rama (12:10) al último commit (12:47, hora de Lima), unas 0.6 h, con la revisión en el navegador, los documentos, el cambio de los filtros de fecha y la rule.
+  - Pruebas: pasan 773 de la suite completa (10 se saltan desde antes), con Pint y Larastan. El usuario dio su visto bueno ese día.
+  - Pedido por el usuario al probar: Movimientos se filtra por Desde y Hasta y abre con los últimos 30 días. Queda como rule para las tablas que crecen con el tiempo; las que ya existen no se cambiaron.)
+
 ## Total estimado
 | Bloque | Tareas | Horas |
 | --- | --- | --- |
@@ -136,9 +145,10 @@ Sumada por el usuario el 2026-12-03, al cerrar T110, con las horas propuestas po
 | Historias de E10 sumadas el 2026-12-02, al cerrar T107 | T108, T109, T110 | 3.5 h |
 | Pedido del 2026-12-02 | T111 | 0.5 h |
 | Historia de E10 sumada el 2026-12-03 | T112 | 1 h |
-| **Total** | | **20.25 h** |
+| Historia de E10 sumada el 2026-12-03, al cerrar T112 | T113 | 2 h |
+| **Total** | | **22.25 h** |
 
-Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, 19 h con T105 y 18.75 h con T106, agregadas el 2026-12-01; 17.75 h desde que T101 subió a 2.5 h y 15.75 h desde que T98 subió a 2.75 h; 12.75 h con T107, 9.25 h con T108 a T110 y 8.75 h con T111, agregadas el 2026-12-02; 7.75 h con T112, agregada el 2026-12-03), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
+Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, 19 h con T105 y 18.75 h con T106, agregadas el 2026-12-01; 17.75 h desde que T101 subió a 2.5 h y 15.75 h desde que T98 subió a 2.75 h; 12.75 h con T107, 9.25 h con T108 a T110 y 8.75 h con T111, agregadas el 2026-12-02; 7.75 h con T112 y 5.75 h con T113, agregadas el 2026-12-03), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
 
 ## Orden de trabajo
 Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión pendiente (T100), un diseño sin aprobar (T98) o las credenciales de SILO en el `.env` (T99).
@@ -160,6 +170,7 @@ Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión p
 | — | T110 · H46 · Retorno | `feature/H46-retorno-candado` | `main` | hecha (PR #155) |
 | — | T111 · Sección «Candado satelital y sello» | `fix/T107-seccion-candado-satelital` | `main` | hecha (PR #152) |
 | — | T112 · H48 · Reasignación | `feature/H48-reasignar-candado` | `main` | hecha (PR #157) |
+| — | T113 · H49 · Consultar los candados | `feature/H49-consultar-candados` | `main` | hecha (PR #158) |
 
 - **Orden de merge:** T99 antes de T101.
 - **Si T99 cambia** por la revisión, Claude Code lleva el cambio a la rama de T101 antes de pedir su visto bueno.

@@ -30,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property-read GpsDevice $gpsDevice
  * @property-read GpsDeviceAssignment|null $assignment
+ * @property-read GpsDeviceMaintenance|null $maintenance
  * @property-read Certification|null $certification
  * @property-read User $user
  */
@@ -74,6 +75,16 @@ class GpsDeviceMovement extends Model
     }
 
     /**
+     * Get the maintenance it starts or ends, if any.
+     *
+     * @return BelongsTo<GpsDeviceMaintenance, $this>
+     */
+    public function maintenance(): BelongsTo
+    {
+        return $this->belongsTo(GpsDeviceMaintenance::class, 'gps_device_maintenance_id');
+    }
+
+    /**
      * Get the certification the movement happened in, if any.
      *
      * @return BelongsTo<Certification, $this>
@@ -115,6 +126,58 @@ class GpsDeviceMovement extends Model
     }
 
     /**
+     * Get the name shown on screen, with the number of the dispatch, as in "Despacho D-000013" (H49).
+     */
+    public function title(): string
+    {
+        $kitDispatchId = $this->type === GpsDeviceMovementType::Dispatch ? $this->assignment?->kit_dispatch_id : null;
+
+        return $this->type->label().($kitDispatchId === null ? '' : ' '.KitDispatch::numberFor($kitDispatchId));
+    }
+
+    /**
+     * Get whether it was confirmed, assumed or done by hand, as shown on screen, or null when it does not apply (H49).
+     */
+    public function originLabel(): ?string
+    {
+        return match ($this->origin) {
+            GpsDeviceMovementOrigin::Confirmed => $this->type === GpsDeviceMovementType::Installation ? 'Confirmada' : 'Confirmado',
+            GpsDeviceMovementOrigin::Assumed => match ($this->type) {
+                GpsDeviceMovementType::Installation => 'Asumida',
+                GpsDeviceMovementType::ReassignmentEntry => 'Instalación asumida',
+                default => 'Asumido',
+            },
+            GpsDeviceMovementOrigin::Manual => 'Manual',
+            null => null,
+        };
+    }
+
+    /**
+     * Get when it was taken for granted, as in "al cerrar el checkpoint", or null when it was not (H49).
+     */
+    public function assumedWhen(): ?string
+    {
+        if ($this->origin !== GpsDeviceMovementOrigin::Assumed) {
+            return null;
+        }
+
+        return match ($this->type) {
+            GpsDeviceMovementType::Installation => 'al cerrar la certificación',
+            GpsDeviceMovementType::CheckpointRemoval => 'al cerrar el checkpoint',
+            GpsDeviceMovementType::ReassignmentEntry => 'al reasignar',
+            default => null,
+        };
+    }
+
+    /**
+     * Get the certification of its unit: the one it happened in or, without one, the one its kit has now (H49).
+     */
+    public function unitCertification(): ?Certification
+    {
+        return $this->certification ?? $this->assignment?->kit?->certification;
+    }
+
+    /**
      * Get when it happened, in Lima time, as in "28/11/2026 15:20".
      */
     public function happenedAt(): string
@@ -128,15 +191,8 @@ class GpsDeviceMovement extends Model
      */
     public function description(): ?string
     {
-        $assumedWhen = match ($this->type) {
-            GpsDeviceMovementType::Installation => 'al cerrar la certificación',
-            GpsDeviceMovementType::CheckpointRemoval => 'al cerrar el checkpoint',
-            GpsDeviceMovementType::ReassignmentEntry => 'al reasignar',
-            default => null,
-        };
-
         return match (true) {
-            $this->origin === GpsDeviceMovementOrigin::Assumed && $assumedWhen !== null => "{$this->to_status->label()} {$assumedWhen}, el {$this->happenedAt()} · asumido",
+            $this->assumedWhen() !== null => "{$this->to_status->label()} {$this->assumedWhen()}, el {$this->happenedAt()} · asumido",
             $this->origin !== null => "{$this->to_status->label()} el {$this->happenedAt()} por {$this->user->name}",
             default => null,
         };

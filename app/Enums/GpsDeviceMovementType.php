@@ -20,4 +20,38 @@ enum GpsDeviceMovementType: string
     case WarehouseReturn = 'warehouse_return';
     case ReassignmentRemoval = 'reassignment_removal';
     case ReassignmentEntry = 'reassignment_entry';
+
+    /**
+     * Get the name shown on screen.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Dispatch => 'Despacho',
+            self::Installation => 'Instalación',
+            self::CheckpointRemoval => 'Retiro en el checkpoint',
+            self::AnnulmentReuse => 'Anulación · el kit se reutiliza',
+            self::AnnulmentRemoval => 'Anulación · el kit se inhabilita',
+            self::MaintenanceDeparture => 'Salida a mantenimiento',
+            self::MaintenanceReturn => 'Retorno de mantenimiento',
+            self::ManualRemoval => 'Retiro manual',
+            self::WarehouseReturn => 'Retorno',
+            self::ReassignmentRemoval => 'Reasignación · sale',
+            self::ReassignmentEntry => 'Reasignación · entra',
+        };
+    }
+
+    /**
+     * Get the options of a select, as stored value and name shown on screen.
+     *
+     * @return array<string, string>
+     */
+    public static function options(): array
+    {
+        return array_column(
+            array_map(fn (self $type): array => ['value' => $type->value, 'label' => $type->label()], self::cases()),
+            'label',
+            'value',
+        );
+    }
 }

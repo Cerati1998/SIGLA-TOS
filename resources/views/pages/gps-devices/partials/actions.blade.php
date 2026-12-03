@@ -5,7 +5,10 @@
             <i class="fa-solid fa-ellipsis-vertical text-sm" aria-hidden="true"></i>
         </x-wire-button>
 
-        <flux:menu class="[&_button]:min-h-11">
+        <flux:menu class="[&_button]:min-h-11 [&_a]:min-h-11">
+            <flux:menu.item :href="route('intranet.gps-devices.show', $gpsDevice->id)" wire:navigate>
+                <i class="fa-solid fa-eye fa-fw me-2.5 text-sm text-brand" aria-hidden="true"></i> Ver ficha
+            </flux:menu.item>
             <flux:menu.item x-on:click="$dispatch('edit-gps-device', { gpsDeviceId: id })">
                 <i class="fa-solid fa-pen fa-fw me-2.5 text-sm text-positive-600" aria-hidden="true"></i> Editar
             </flux:menu.item>
@@ -27,6 +30,10 @@
             @elseif ($gpsDevice->status === \App\Enums\GpsDeviceStatus::InMaintenance)
                 <flux:menu.item x-on:click="$dispatch('return-gps-device-from-maintenance', { gpsDeviceId: id })">
                     <i class="fa-solid fa-rotate-left fa-fw me-2.5 text-sm text-brand" aria-hidden="true"></i> Retorno de mantenimiento
+                </flux:menu.item>
+            @elseif ($gpsDevice->status === \App\Enums\GpsDeviceStatus::Removed)
+                <flux:menu.item x-on:click="$dispatch('confirm-gps-device-return', { gpsDeviceId: id })">
+                    <i class="fa-solid fa-check fa-fw me-2.5 text-sm text-brand" aria-hidden="true"></i> Confirmar retorno
                 </flux:menu.item>
             @elseif ($gpsDevice->canBeReassigned())
                 <flux:menu.item x-on:click="$dispatch('reassign-gps-device', { gpsDeviceId: id })">
