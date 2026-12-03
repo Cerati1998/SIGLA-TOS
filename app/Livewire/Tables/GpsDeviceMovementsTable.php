@@ -20,6 +20,20 @@ use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 class GpsDeviceMovementsTable extends BaseTable
 {
     /**
+     * How many days the list shows when it is opened, today included.
+     */
+    public const int DEFAULT_DAYS = 30;
+
+    /**
+     * Show the last days at first. It is a filter like the others: without it, the list shows every movement.
+     */
+    public function mount(): void
+    {
+        $this->appliedFilters['from'] ??= now(config('app.display_timezone'))->subDays(self::DEFAULT_DAYS - 1)->toDateString();
+        $this->filterComponents = $this->appliedFilters;
+    }
+
+    /**
      * Configure the table.
      */
     public function configure(): void
@@ -117,12 +131,22 @@ class GpsDeviceMovementsTable extends BaseTable
                     ->all())
                 ->setInputAttributes(self::CONTROL_ATTRIBUTES)
                 ->filter(fn (Builder $builder, string $value) => $builder->where('gps_device_movements.user_id', (int) $value)),
-            DateFilter::make('Fecha', 'date')
+            DateFilter::make('Desde', 'from')
+                ->config(['pillFormat' => 'd/m/Y'])
                 ->setInputAttributes(self::CONTROL_ATTRIBUTES)
-                ->filter(function (Builder $builder, string $value): void {
-                    $day = Carbon::parse($value, config('app.display_timezone'));
-                    $builder->whereBetween('gps_device_movements.created_at', [$day->copy()->startOfDay()->utc(), $day->copy()->endOfDay()->utc()]);
-                }),
+                ->filter(fn (Builder $builder, string $value) => $builder->where('gps_device_movements.created_at', '>=', self::day($value)->startOfDay()->utc())),
+            DateFilter::make('Hasta', 'until')
+                ->config(['pillFormat' => 'd/m/Y'])
+                ->setInputAttributes(self::CONTROL_ATTRIBUTES)
+                ->filter(fn (Builder $builder, string $value) => $builder->where('gps_device_movements.created_at', '<=', self::day($value)->endOfDay()->utc())),
         ];
+    }
+
+    /**
+     * Get a day of Lima chosen in a filter.
+     */
+    private static function day(string $value): Carbon
+    {
+        return Carbon::parse($value, config('app.display_timezone'));
     }
 }

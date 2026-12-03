@@ -222,8 +222,36 @@ class GpsDeviceHistoryTest extends TestCase
         $table->set('filterComponents.gps_device', (string) $other->id)->assertSee('KIT-000099')->assertDontSee('KIT-000046');
         $table->set('filterComponents.gps_device', '')->set('filterComponents.type', 'installation')->assertSee('Asumida al cerrar')->assertDontSee('KIT-000099');
         $table->set('filterComponents.type', '')->set('filterComponents.user', (string) $this->inspector->id)->assertSee('Asumida al cerrar')->assertDontSee('KIT-000099');
-        $table->set('filterComponents.user', '')->set('filterComponents.date', '2026-11-18')->assertSee('Asumida al cerrar')->assertDontSee(['KIT-000099', 'Despacho D-']);
-        $table->set('filterComponents.date', '2026-11-19')->assertSee('KIT-000099')->assertDontSee('Asumida al cerrar');
+        $table->set('filterComponents.user', '')->set('filterComponents.from', '2026-11-18')->assertSee(['Asumida al cerrar', 'KIT-000099'])->assertDontSee('17/11/2026');
+        $table->set('filterComponents.until', '2026-11-18')->assertSee('Asumida al cerrar')->assertDontSee(['KIT-000099', '17/11/2026']);
+        $table->set('filterComponents.from', '')->assertSee(['Asumida al cerrar', '17/11/2026'])->assertDontSee('KIT-000099');
+    }
+
+    public function test_the_list_of_movements_shows_the_last_30_days_at_first_and_all_of_them_without_that_filter(): void
+    {
+        $this->dispatchLock($this->lock, 'KIT-000046');
+        // In Lima it is still December 17: 30 days with November 18, so November 17 is left out.
+        $this->travelTo('2026-12-18 03:30:00');
+        $this->dispatchLock($this->lock('HBR150'), 'KIT-000099');
+
+        Livewire::test(GpsDeviceMovementsTable::class)
+            ->assertSet('filterComponents.from', '2026-11-18')
+            ->assertSee('KIT-000099')
+            ->assertDontSee('KIT-000046')
+            ->set('filterComponents.from', '')
+            ->assertSee(['KIT-000099', 'KIT-000046']);
+
+        $this->travelTo('2026-12-17 03:30:00');
+        Livewire::test(GpsDeviceMovementsTable::class)->assertSee('KIT-000046');
+    }
+
+    public function test_the_period_chosen_in_the_url_is_kept_also_when_it_is_every_movement(): void
+    {
+        $this->dispatchLock($this->lock, 'KIT-000046');
+        $this->travelTo('2027-03-01 15:00:00');
+
+        Livewire::withQueryParams(['table-filters' => ['from' => '2026-11-01']])->test(GpsDeviceMovementsTable::class)->assertSet('filterComponents.from', '2026-11-01')->assertSee('KIT-000046');
+        Livewire::withQueryParams(['table-filters' => ['from' => '']])->test(GpsDeviceMovementsTable::class)->assertSee('KIT-000046');
     }
 
     public function test_the_list_of_movements_says_whether_there_are_none_or_none_was_found(): void
@@ -231,6 +259,10 @@ class GpsDeviceHistoryTest extends TestCase
         Livewire::test(GpsDeviceMovementsTable::class)->assertSee('Aún no hay movimientos.');
 
         $this->dispatchLock($this->lock, 'KIT-000046');
+
+        $this->travel(2)->months();
+        Livewire::test(GpsDeviceMovementsTable::class)->assertSee('No se encontraron movimientos.');
+        $this->travelBack();
 
         Livewire::test(GpsDeviceMovementsTable::class)->set('search', 'NADA')->assertSee('No se encontraron movimientos.');
     }
