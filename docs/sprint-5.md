@@ -129,7 +129,7 @@ Sumada por el usuario el 2026-12-03, al cerrar T110, con las horas propuestas po
 Sumada por el usuario el 2026-12-03, con las horas propuestas por Claude Code. Con ella se completan las historias de E10. Diseño: tarjetas «H49 · …» de la página E10 del lienzo, aprobadas por el usuario el 2026-12-02. Quién: Claude Code.
 - [x] **T113** · H49 · Consultar los candados, sus movimientos y sus hitos. Construir los criterios de H49: los contadores y «Dónde está» en Inventario, la vista Movimientos y la ficha de solo consulta con el recorrido del candado. 2 h. Empieza con T112 en `main`.
   (Hecho el 2026-12-03 con Claude Code, PR #158.
-  - Tiempo: de la rama (12:10) al último commit (12:47, hora de Lima), unas 0.6 h, con la revisión en el navegador, los documentos el cambio de los filtros de fecha y la rule.
+  - Tiempo: de la rama (12:10) al último commit (12:47, hora de Lima), unas 0.6 h, con la revisión en el navegador, los documentos, el cambio de los filtros de fecha y la rule.
   - Pruebas: pasan 773 de la suite completa (10 se saltan desde antes), con Pint y Larastan. El usuario dio su visto bueno ese día.
   - Pedido por el usuario al probar: Movimientos se filtra por Desde y Hasta y abre con los últimos 30 días. Queda como rule para las tablas que crecen con el tiempo; las que ya existen no se cambiaron.)
 
