@@ -1,5 +1,5 @@
 <nav class="flex gap-1 overflow-x-auto border-b border-line" aria-label="Vistas de dispositivos GPS">
-    @foreach (['intranet.gps-devices.index' => 'Inventario', 'intranet.gps-devices.removed' => 'Retirados'] as $route => $label)
+    @foreach (['intranet.gps-devices.index' => 'Inventario', 'intranet.gps-devices.removed' => 'Retirados', 'intranet.gps-devices.movements' => 'Movimientos'] as $route => $label)
         <a
             href="{{ route($route) }}"
             wire:navigate

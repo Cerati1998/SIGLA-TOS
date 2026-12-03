@@ -9,6 +9,7 @@ use App\Models\GpsDevice;
 use App\Models\GpsDeviceModel;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Livewire\Attributes\On;
 use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
@@ -29,6 +30,7 @@ class GpsDevicesTable extends BaseTable
             'gps_devices.rental_provider_id as rental_provider_id',
             'gps_devices.branch_id as branch_id',
             'gps_devices.status as status',
+            'gps_devices.monitoring_asset_id as monitoring_asset_id',
             'gps_devices.photo_path as photo_path',
             'gps_devices.thumbnail_path as thumbnail_path',
         ])
@@ -48,7 +50,8 @@ class GpsDevicesTable extends BaseTable
     public function builder(): Builder
     {
         return GpsDevice::withTrashed()
-            ->with(['gpsDeviceModel.brand', 'rentalProvider', 'branch', 'currentMaintenance'])
+            ->with(['gpsDeviceModel.brand', 'rentalProvider', 'branch'])
+            ->withLocation()
             ->withManualRemoval()
             ->orderBy('gps_devices.code');
     }
@@ -63,18 +66,19 @@ class GpsDevicesTable extends BaseTable
         return [
             Column::make('Foto')
                 ->label(fn (GpsDevice $row): View => view('pages.gps-devices.partials.photo', ['gpsDevice' => $row])),
-            Column::make('Código', 'code')->searchable(),
+            Column::make('Código', 'code')
+                ->format(fn ($value, GpsDevice $row): View => view('pages.gps-devices.partials.code', ['gpsDevice' => $row]))
+                ->searchable(fn (Builder $query, string $search) => $query
+                    ->orWhere('gps_devices.code', 'like', "%{$search}%")
+                    ->orWhere('gps_devices.monitoring_asset_id', 'like', "%{$search}%")),
             Column::make('Modelo')
                 ->label(fn (GpsDevice $row): View => view('pages.gps-devices.partials.model', ['gpsDevice' => $row])),
-            Column::make('Propiedad')
-                ->label(fn (GpsDevice $row): View => view('pages.gps-devices.partials.ownership', ['gpsDevice' => $row])),
             Column::make('Sucursal')
-                ->label(fn (GpsDevice $row): string => $row->branch->name),
-            Column::make('ID de 24HM', 'monitoring_asset_id')
-                ->format(fn (?int $value): string => $value === null ? '—' : (string) $value)
-                ->searchable(fn (Builder $query, string $search) => $query->orWhere('gps_devices.monitoring_asset_id', 'like', "%{$search}%")),
+                ->label(fn (GpsDevice $row): View => view('pages.gps-devices.partials.branch', ['gpsDevice' => $row])),
             Column::make('Estado', 'deleted_at')
                 ->format(fn ($value, GpsDevice $row): View => view('pages.gps-devices.partials.status', ['gpsDevice' => $row])),
+            Column::make('Dónde está')
+                ->label(fn (GpsDevice $row): View => view('pages.gps-devices.partials.location', ['gpsDevice' => $row])),
             Column::make('Acciones')
                 ->label(fn (GpsDevice $row): View => view('pages.gps-devices.partials.actions', ['gpsDevice' => $row])),
         ];
@@ -119,6 +123,16 @@ class GpsDevicesTable extends BaseTable
     }
 
     /**
+     * Filter by the status of the counter that was touched, or by none when it was already the filter (H49, criterion 2).
+     */
+    #[On('filter-gps-devices-by-status')]
+    public function filterByStatus(string $status): void
+    {
+        $this->setFilter('status', $status);
+        $this->resetComputedPage();
+    }
+
+    /**
      * Deactivate the given device: it is discharged. Only an available one, checked in the same query, in case it was
      * dispatched meanwhile (H44, criterion 8).
      */
@@ -139,6 +153,7 @@ class GpsDevicesTable extends BaseTable
         }
 
         $this->dispatch('toast', icon: 'success', title: 'Dispositivo GPS desactivado', text: 'El dispositivo GPS se desactivó correctamente.');
+        $this->dispatch('gps-device-status-changed');
     }
 
     /**
@@ -157,5 +172,6 @@ class GpsDevicesTable extends BaseTable
         $gpsDevice->restore();
 
         $this->dispatch('toast', icon: 'success', title: 'Dispositivo GPS reactivado', text: 'El dispositivo GPS se reactivó correctamente.');
+        $this->dispatch('gps-device-status-changed');
     }
 }

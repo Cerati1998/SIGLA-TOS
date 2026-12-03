@@ -8,6 +8,7 @@ use App\Http\Controllers\CheckpointController;
 use App\Http\Controllers\CheckpointPhotoController;
 use App\Http\Controllers\ClientOptionsController;
 use App\Http\Controllers\DispatchedKitOptionsController;
+use App\Http\Controllers\GpsDeviceController;
 use App\Http\Controllers\GpsDeviceModelOptionsController;
 use App\Http\Controllers\GpsDevicePhotoController;
 use App\Http\Controllers\InspectionController;
@@ -48,6 +49,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('gps-devices', 'pages.gps-devices.index')->name('gps-devices.index');
 
     Route::view('gps-devices/removed', 'pages.gps-devices.removed')->name('gps-devices.removed');
+
+    Route::view('gps-devices/movements', 'pages.gps-devices.movements')->name('gps-devices.movements');
+
+    Route::get('gps-devices/{gpsDevice}', [GpsDeviceController::class, 'show'])->withTrashed()->whereNumber('gpsDevice')->name('gps-devices.show');
 
     Route::post('gps-devices/available-options', AvailableGpsDeviceOptionsController::class)->name('gps-devices.available-options');
 
