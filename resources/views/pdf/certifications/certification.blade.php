@@ -150,8 +150,13 @@
         </div>
     @endforeach
 
-    {{-- The checkpoint, once closed, ends the PDF (T97). --}}
+    {{-- The checkpoint, once closed, goes after the photos (T97). --}}
     @if (($checkpoint ?? null) !== null)
         @include('pdf.certifications.checkpoint')
     @endif
+
+    {{-- The traceability of each lock already removed ends the PDF (H50). --}}
+    @foreach ($trips ?? [] as ['trip' => $trip, 'report' => $report])
+        @include('pdf.certifications.traceability')
+    @endforeach
 @endsection
