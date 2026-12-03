@@ -63,10 +63,10 @@ class DescribeGpsDeviceHistory
     {
         $startedAt = $assignment->created_at ?? now();
         $return = $assignment->movements->firstWhere('type', GpsDeviceMovementType::WarehouseReturn);
-        $milestones = [
-            ...$this->unitMilestones($assignment),
-            ...$assignment->movements->sortBy('id')->map(fn (GpsDeviceMovement $movement): array => $this->movementMilestone($movement, $assignment))->all(),
-        ];
+        $movements = $assignment->movements->sortBy('id')->map(fn (GpsDeviceMovement $movement): array => $this->movementMilestone($movement, $assignment))->values()->all();
+
+        // The first movement starts the trip and, at the same time, the unit goes before what happened to its lock.
+        $milestones = [...array_slice($movements, 0, 1), ...$this->unitMilestones($assignment), ...array_slice($movements, 1)];
         usort($milestones, fn (array $first, array $second): int => $first['at'] <=> $second['at']);
 
         return [

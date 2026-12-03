@@ -6,7 +6,7 @@
             wire:key="{{ $route }}"
             @if ($route === $current) aria-current="page" @endif
             @class([
-                'inline-flex min-h-11 items-center gap-2 border-b-3 px-4 text-base whitespace-nowrap',
+                'inline-flex min-h-11 items-center gap-2 border-b-3 px-4 text-base whitespace-nowrap max-md:px-2.25 max-md:text-[0.9375rem]',
                 'border-highlight font-semibold text-brand' => $route === $current,
                 'border-transparent text-ink-muted hover:text-brand' => $route !== $current,
             ])
