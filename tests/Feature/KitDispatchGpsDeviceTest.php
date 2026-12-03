@@ -247,7 +247,7 @@ class KitDispatchGpsDeviceTest extends TestCase
             ->set('filterComponents.status', 'dispatched')
             ->assertSee(['HBR140', 'Despachado'])
             ->assertDontSee('HBR142')
-            ->assertDontSeeHtml('title="Desactivar"')
+            ->assertDontSeeHtml('fa-ban')
             ->set('filterComponents.status', '')
             ->call('deactivate', $dispatched->id)
             ->assertDispatched('toast', icon: 'warning', title: 'No se puede desactivar', text: 'HBR140 está Despachado: se desactiva cuando vuelva a estar Disponible.')

@@ -17,6 +17,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $gps_device_id
  * @property int|null $gps_device_assignment_id
+ * @property int|null $gps_device_maintenance_id
  * @property GpsDeviceMovementType $type
  * @property GpsDeviceStatus $from_status
  * @property GpsDeviceStatus $to_status
@@ -30,7 +31,7 @@ use Illuminate\Support\Carbon;
  * @property-read GpsDeviceAssignment|null $assignment
  * @property-read User $user
  */
-#[Fillable(['gps_device_id', 'gps_device_assignment_id', 'type', 'from_status', 'to_status', 'origin', 'certification_id', 'checkpoint_id', 'reason', 'user_id'])]
+#[Fillable(['gps_device_id', 'gps_device_assignment_id', 'gps_device_maintenance_id', 'type', 'from_status', 'to_status', 'origin', 'certification_id', 'checkpoint_id', 'reason', 'user_id'])]
 class GpsDeviceMovement extends Model
 {
     public const UPDATED_AT = null;

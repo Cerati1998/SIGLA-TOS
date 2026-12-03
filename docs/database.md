@@ -85,6 +85,7 @@ Base de partida: el ER del usuario (`SIGLA2.0.mwb`, 29 tablas), las migraciones 
 | `certification_sections.skips_reinspection`, `checkpoint_steps.skips_reinspection` | E6 · T93 | `en código` | (nuevas columnas) |
 | `gps_devices.last_reported_at` y el resto del último reporte | E10 · H42 | `en código` | (nuevas columnas) |
 | `gps_device_assignments`, `gps_device_movements` | E10 · H44, H45 | `en código` | (nuevas) |
+| `gps_device_maintenances`, `gps_device_movements.gps_device_maintenance_id` | E10 · H47 | `en código` | (nuevas) |
 | `password_reset_tokens`, `sessions` | E1 · H01/H03 | `framework` | — |
 | `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs` | — | `framework` | — |
 
@@ -709,9 +710,9 @@ erDiagram
   }
 ```
 
-### 4.13 Asignaciones y movimientos de los dispositivos GPS (E10)
+### 4.13 Asignaciones, mantenimientos y movimientos de los dispositivos GPS (E10)
 
-El candado que sale con cada kit (H44) y cada cambio de su estado. Un candado tiene una sola asignación activa (`released_at` null), y un kit, un solo candado activo: lo asegura el despacho, que revisa el candado bloqueado en la misma transacción.
+El candado que sale con cada kit (H44), sus mantenimientos (H47) y cada cambio de su estado. Un candado tiene una sola asignación activa (`released_at` null), y un kit, un solo candado activo: lo asegura el despacho, que revisa el candado bloqueado en la misma transacción.
 
 ```mermaid
 erDiagram
@@ -721,6 +722,11 @@ erDiagram
   gps_devices ||--o{ gps_device_movements : "se movió"
   gps_device_assignments |o--o{ gps_device_movements : "dejó"
   users ||--o{ gps_device_movements : "hizo"
+  gps_devices ||--o{ gps_device_maintenances : "va a"
+  providers |o--o{ gps_device_maintenances : "lo hace"
+  users ||--o{ gps_device_maintenances : "registró la salida"
+  users |o--o{ gps_device_maintenances : "registró el retorno"
+  gps_device_maintenances |o--o{ gps_device_movements : "dejó"
 
   gps_device_assignments {
     bigint id PK
@@ -735,6 +741,7 @@ erDiagram
     bigint id PK
     bigint gps_device_id FK
     bigint gps_device_assignment_id FK "null"
+    bigint gps_device_maintenance_id FK "null"
     string type
     string from_status
     string to_status
@@ -744,6 +751,18 @@ erDiagram
     string reason "null"
     bigint user_id FK
     datetime created_at
+  }
+  gps_device_maintenances {
+    bigint id PK
+    bigint gps_device_id FK
+    bigint provider_id FK "null"
+    date departed_on
+    date expected_return_on "null"
+    string reason
+    bigint departed_by FK
+    date returned_on "null = en curso"
+    string return_notes "null"
+    bigint returned_by FK "null"
   }
 ```
 
@@ -1432,7 +1451,7 @@ Dispositivos GPS (H40): el inventario de candados propios y alquilados. Se gesti
 | `ownership` | varchar(10) | Enum de PHP `GpsDeviceOwnership`: `own` o `rented`. |
 | `rental_provider_id` | bigint FK → `providers.id` (null) | El proveedor que lo alquila; obligatorio con `rented` y null con `own`. Solo activos, salvo el que ya tenía. |
 | `branch_id` | bigint FK → `branches.id` | Sucursal activa, salvo la que ya tenía. |
-| `status` | varchar(20) | Enum de PHP `GpsDeviceStatus`. `available` (Disponible), por defecto, `dispatched` (Despachado, H44), `installed` (Instalado) y `removed` (Retirado, H45); el mantenimiento suma el suyo. Solo uno Disponible se desactiva o cambia de sucursal. |
+| `status` | varchar(20) | Enum de PHP `GpsDeviceStatus`. `available` (Disponible), por defecto, `dispatched` (Despachado, H44), `installed` (Instalado) y `removed` (Retirado, H45), e `in_maintenance` (En mantenimiento, H47). Solo uno Disponible se desactiva o cambia de sucursal. |
 | `notes` | varchar(500) (null) | Observaciones. Vacías se guardan como null. |
 | `photo_path`, `thumbnail_path` | varchar(255) (null) | La foto de referencia y su miniatura (criterio 1b), en el S3 de SILO (`gps-devices`; T99), comprimidas en el navegador con la marca de agua del código, la fecha y la hora. Solo se sirven con sesión, también las de un dispositivo desactivado. Una foto nueva reemplaza a la anterior y quitarla la borra, una vez guardado el dispositivo. |
 | `last_reported_at` | timestamp (null) | Último reporte del activo en 24HM (`FechaHora`, que llega en UTC: comprobado con un reporte real el 2026-11-27). Con él se calcula la conectividad (H42): Conectado si tiene menos de 24 horas, Sin señal si es más antiguo y Sin verificar si es null. |
@@ -1467,13 +1486,32 @@ Cada cambio de estado de un dispositivo GPS (H44). No se editan ni se borran. Lo
 | `id` | bigint PK | |
 | `gps_device_id` | bigint FK → `gps_devices.id` | |
 | `gps_device_assignment_id` | bigint FK → `gps_device_assignments.id` (null) | La asignación a la que pertenece, si es de una. |
-| `type` | varchar(30) | Enum de PHP `GpsDeviceMovementType`. `dispatch` (H44), `installation`, `checkpoint_removal`, `annulment_reuse` y `annulment_removal` (H45). |
+| `gps_device_maintenance_id` | bigint FK → `gps_device_maintenances.id` (null) | El mantenimiento del que es la salida o el retorno (H47). |
+| `type` | varchar(30) | Enum de PHP `GpsDeviceMovementType`. `dispatch` (H44), `installation`, `checkpoint_removal`, `annulment_reuse` y `annulment_removal` (H45), `maintenance_departure` y `maintenance_return` (H47). |
 | `from_status`, `to_status` | varchar(20) | Enum de PHP `GpsDeviceStatus`. |
 | `origin` | varchar(20) (null) | Enum de PHP `GpsDeviceMovementOrigin`: `confirmed` (lo confirmó alguien) o `assumed` (asumido al cerrar). Solo en la instalación y en el retiro del checkpoint (H45). |
 | `certification_id`, `checkpoint_id` | bigint FK (null) | Dónde ocurrió, si corresponde (H45). |
-| `reason` | varchar(500) (null) | El motivo; hoy, el de la anulación (H45). |
+| `reason` | varchar(500) (null) | El motivo: el de la anulación (H45), el de la salida a mantenimiento o la observación de su retorno (H47). |
 | `user_id` | bigint FK → `users.id` | Quién lo hizo. |
 | `created_at` | timestamp (null), índice | Cuándo. Sin `updated_at`. |
+
+### 5.37 `gps_device_maintenances` · `en código`
+
+Cada vez que un candado va a mantenimiento (H47). Un candado tiene a lo más uno en curso (`returned_on` null): lo asegura la salida, que revisa el candado bloqueado en la misma transacción. Cuándo se registró cada cosa queda en su movimiento.
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `id` | bigint PK | |
+| `gps_device_id` | bigint FK → `gps_devices.id` | El candado. |
+| `provider_id` | bigint FK → `providers.id` (null) | Quién hace el mantenimiento; opcional, de los activos. |
+| `departed_on` | date | Día de salida, en hora de Lima. Puede ser pasado, no futuro. |
+| `expected_return_on` | date (null) | Retorno previsto, opcional; no anterior a la salida. Si ya pasó y no volvió, se muestra «Atrasado» desde el día siguiente; no se guarda. |
+| `reason` | varchar(500) | El motivo, obligatorio. |
+| `departed_by` | bigint FK → `users.id` | Quién registró la salida. |
+| `returned_on` | date (null) | Día en que volvió, entre la salida y hoy. Null: en curso. |
+| `return_notes` | varchar(500) (null) | Observación del retorno, opcional. |
+| `returned_by` | bigint FK → `users.id` (null) | Quién registró el retorno. |
+| `timestamps` | | |
 
 ## 6. Cambios del ER original que ya aplican
 

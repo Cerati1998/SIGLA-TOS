@@ -9,17 +9,18 @@ use App\Models\Certification;
 use App\Models\Checkpoint;
 use App\Models\GpsDevice;
 use App\Models\GpsDeviceAssignment;
+use App\Models\GpsDeviceMaintenance;
 use App\Models\GpsDeviceMovement;
 use App\Models\User;
 
 class RecordGpsDeviceMovement
 {
     /**
-     * Change the status of the GPS device of an assignment and leave its movement (H44 and H45). A removed device is
-     * released from its kit. It runs inside the transaction of what moves the device.
+     * Change the status of a GPS device, alone or with its assignment, and leave its movement (H44, H45 and H47). A
+     * removed device is released from its kit. It runs inside the transaction of what moves the device.
      */
     public function handle(
-        GpsDeviceAssignment $assignment,
+        GpsDeviceAssignment|GpsDevice $moved,
         GpsDeviceMovementType $type,
         GpsDeviceStatus $status,
         User $user,
@@ -27,11 +28,15 @@ class RecordGpsDeviceMovement
         ?Certification $certification = null,
         ?Checkpoint $checkpoint = null,
         ?string $reason = null,
+        ?GpsDeviceMaintenance $maintenance = null,
     ): GpsDeviceMovement {
-        $gpsDevice = GpsDevice::withTrashed()->whereKey($assignment->gps_device_id)->lockForUpdate()->firstOrFail();
+        $assignment = $moved instanceof GpsDeviceAssignment ? $moved : null;
+        $gpsDevice = GpsDevice::withTrashed()->whereKey($moved instanceof GpsDeviceAssignment ? $moved->gps_device_id : $moved->id)->lockForUpdate()->firstOrFail();
 
-        $movement = $assignment->movements()->create([
+        $movement = GpsDeviceMovement::query()->create([
             'gps_device_id' => $gpsDevice->id,
+            'gps_device_assignment_id' => $assignment?->id,
+            'gps_device_maintenance_id' => $maintenance?->id,
             'type' => $type,
             'from_status' => $gpsDevice->status,
             'to_status' => $status,
@@ -45,7 +50,7 @@ class RecordGpsDeviceMovement
         $gpsDevice->update(['status' => $status]);
 
         if ($status === GpsDeviceStatus::Removed) {
-            $assignment->update(['released_at' => now()]);
+            $assignment?->update(['released_at' => now()]);
         }
 
         return $movement;

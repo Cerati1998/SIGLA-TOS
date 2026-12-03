@@ -48,7 +48,7 @@ class GpsDevicesTable extends BaseTable
     public function builder(): Builder
     {
         return GpsDevice::withTrashed()
-            ->with(['gpsDeviceModel.brand', 'rentalProvider', 'branch'])
+            ->with(['gpsDeviceModel.brand', 'rentalProvider', 'branch', 'currentMaintenance'])
             ->orderBy('gps_devices.code');
     }
 

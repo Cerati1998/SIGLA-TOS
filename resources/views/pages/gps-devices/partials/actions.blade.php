@@ -1,19 +1,34 @@
-<div x-data="{ id: {{ $gpsDevice->id }}, code: @js($gpsDevice->code) }" class="flex items-center gap-1 [&_button]:max-md:size-11">
-    <x-wire-button positive x-on:click="$dispatch('edit-gps-device', { gpsDeviceId: id })" title="Editar" aria-label="Editar" xs>
-        <i class="fa-solid fa-pen text-sm" aria-hidden="true"></i>
-    </x-wire-button>
-
-    <x-wire-button primary x-on:click="$dispatch('show-gps-device-connectivity', { gpsDeviceId: id })" title="Conectividad" aria-label="Conectividad" xs>
-        <i class="fa-solid fa-tower-broadcast text-sm" aria-hidden="true"></i>
-    </x-wire-button>
-
-    @if ($gpsDevice->trashed())
-        <x-wire-button primary x-on:click="$wire.reactivate(id)" wire:loading.attr="disabled" wire:target="deactivate,reactivate" title="Reactivar" aria-label="Reactivar" xs>
-            <i class="fa-solid fa-rotate-left text-sm" aria-hidden="true"></i>
+{{-- Its options are four or more, so they go in a menu, over the table (H47). --}}
+<div x-data="{ id: {{ $gpsDevice->id }}, code: @js($gpsDevice->code) }">
+    <flux:dropdown position="bottom" align="end">
+        <x-wire-button primary title="Acciones" aria-label="Acciones de {{ $gpsDevice->code }}" xs class="max-md:size-11">
+            <i class="fa-solid fa-ellipsis-vertical text-sm" aria-hidden="true"></i>
         </x-wire-button>
-    @elseif ($gpsDevice->isAvailable())
-        <x-wire-button negative x-on:click="confirmAction('¿Desactivar ' + code + '?', 'Queda de baja: ya no se podrá despachar ni instalar. Su historial se conserva.', () => $wire.deactivate(id))" wire:loading.attr="disabled" wire:target="deactivate,reactivate" title="Desactivar" aria-label="Desactivar" xs>
-            <i class="fa-solid fa-ban text-sm" aria-hidden="true"></i>
-        </x-wire-button>
-    @endif
+
+        <flux:menu class="[&_button]:min-h-11">
+            <flux:menu.item x-on:click="$dispatch('edit-gps-device', { gpsDeviceId: id })">
+                <i class="fa-solid fa-pen fa-fw me-2.5 text-sm text-positive-600" aria-hidden="true"></i> Editar
+            </flux:menu.item>
+            <flux:menu.item x-on:click="$dispatch('show-gps-device-connectivity', { gpsDeviceId: id })">
+                <i class="fa-solid fa-tower-broadcast fa-fw me-2.5 text-sm text-brand" aria-hidden="true"></i> Conectividad
+            </flux:menu.item>
+
+            @if ($gpsDevice->trashed())
+                <flux:menu.item x-on:click="$wire.reactivate(id)" wire:loading.attr="disabled" wire:target="deactivate,reactivate">
+                    <i class="fa-solid fa-rotate-left fa-fw me-2.5 text-sm text-brand" aria-hidden="true"></i> Reactivar
+                </flux:menu.item>
+            @elseif ($gpsDevice->isAvailable())
+                <flux:menu.item x-on:click="$dispatch('send-gps-device-to-maintenance', { gpsDeviceId: id })">
+                    <i class="fa-solid fa-wrench fa-fw me-2.5 text-sm text-brand" aria-hidden="true"></i> Enviar a mantenimiento
+                </flux:menu.item>
+                <flux:menu.item variant="danger" x-on:click="confirmAction('¿Desactivar ' + code + '?', 'Queda de baja: ya no se podrá despachar ni instalar. Su historial se conserva.', () => $wire.deactivate(id))" wire:loading.attr="disabled" wire:target="deactivate,reactivate">
+                    <i class="fa-solid fa-ban fa-fw me-2.5 text-sm text-danger" aria-hidden="true"></i> Desactivar
+                </flux:menu.item>
+            @elseif ($gpsDevice->status === \App\Enums\GpsDeviceStatus::InMaintenance)
+                <flux:menu.item x-on:click="$dispatch('return-gps-device-from-maintenance', { gpsDeviceId: id })">
+                    <i class="fa-solid fa-rotate-left fa-fw me-2.5 text-sm text-brand" aria-hidden="true"></i> Retorno de mantenimiento
+                </flux:menu.item>
+            @endif
+        </flux:menu>
+    </flux:dropdown>
 </div>

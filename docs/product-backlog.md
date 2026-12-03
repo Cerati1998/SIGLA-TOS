@@ -1076,6 +1076,8 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   5. Si la fecha prevista pasó y el candado no volvió, la lista lo marca «Atrasado».
   6. Queda registrado quién registró cada cosa y cuándo.
   7. La pantalla se puede usar bien desde el celular.
+- Precisiones al construir (2026-12-02): «Atrasado» sale desde el día siguiente a la fecha prevista, en hora de Lima. Hasta H49, la fecha prevista («Vuelve dd/mm/aaaa») y «Atrasado» van en la columna Estado de la lista (decisión del usuario). El proveedor se puede crear con «+ Agregar». Las acciones de la lista ya van en el menú desplegable (H49, criterio 2b), porque un candado Disponible tiene cuatro. La observación del retorno queda también como motivo de su movimiento.
+- Diseño: las tarjetas «H47 · …» del lienzo se pusieron al día el 2026-12-02 con esas precisiones.
 - Fuera: el costo y los documentos del mantenimiento, y los avisos por correo de los atrasados.
 - Depende de: H40 y H44 (los estados y los movimientos).
 

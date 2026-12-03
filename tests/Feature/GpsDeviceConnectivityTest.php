@@ -48,7 +48,7 @@ class GpsDeviceConnectivityTest extends TestCase
         $gpsDevice = GpsDevice::factory()->create(['code' => 'HBR222', 'monitoring_asset_id' => 288855]);
 
         $this->get(route('intranet.gps-devices.index'))->assertOk()->assertSeeLivewire(ConnectivityModal::class);
-        Livewire::test(GpsDevicesTable::class)->assertSeeHtml('title="Conectividad"');
+        Livewire::test(GpsDevicesTable::class)->assertSeeHtml('fa-tower-broadcast');
 
         Livewire::test(ConnectivityModal::class)
             ->dispatch('show-gps-device-connectivity', gpsDeviceId: $gpsDevice->id)
