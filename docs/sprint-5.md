@@ -117,7 +117,11 @@ Pedido por el usuario el 2026-12-02, al ver que en producción ya no estaba la s
 
 ### Historia de E10 sumada el 2026-12-03
 Sumada por el usuario el 2026-12-03, al cerrar T110, con las horas propuestas por Claude Code. H49 no entra por ahora. Diseño: tarjetas «H48 · …» de la página E10 del lienzo, aprobadas por el usuario el 2026-12-02. Quién: Claude Code.
-- [ ] **T112** · H48 · Reasignar un candado. Construir los criterios de H48: la acción «Reasignar» de los candados Despachados e Instalados, con el que entra, el motivo y la confirmación; el estado del nuevo según la certificación, y el que sale en Retirados con el origen «Reasignación». 1 h. Empieza con T110 en `main`.
+- [x] **T112** · H48 · Reasignar un candado. Construir los criterios de H48: la acción «Reasignar» de los candados Despachados e Instalados, con el que entra, el motivo y la confirmación; el estado del nuevo según la certificación, y el que sale en Retirados con el origen «Reasignación». 1 h. Empieza con T110 en `main`.
+  (Hecho el 2026-12-03 con Claude Code, PR #157.
+  - Tiempo: de la rama (11:20) al último commit (11:28, hora de Lima), unas 0.15 h, con la revisión en el navegador y los documentos.
+  - Pruebas: pasan 745 de la suite completa (10 se saltan desde antes), con Pint y Larastan. El usuario dio su visto bueno ese día.
+  - Precisiones en H48 del backlog: el PDF del despacho conserva el candado que se entregó y cómo queda el nuevo según la certificación.)
 
 ## Total estimado
 | Bloque | Tareas | Horas |
@@ -154,7 +158,7 @@ Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión p
 | — | T109 · H47 · Mantenimiento | `feature/H47-mantenimiento-candado` | `main` | hecha (PR #154) |
 | — | T110 · H46 · Retorno | `feature/H46-retorno-candado` | `main` | hecha (PR #155) |
 | — | T111 · Sección «Candado satelital y sello» | `fix/T107-seccion-candado-satelital` | `main` | hecha (PR #152) |
-| — | T112 · H48 · Reasignación | `feature/H48-reasignar-candado` | `main` | T110 |
+| — | T112 · H48 · Reasignación | `feature/H48-reasignar-candado` | `main` | hecha (PR #157) |
 
 - **Orden de merge:** T99 antes de T101.
 - **Si T99 cambia** por la revisión, Claude Code lleva el cambio a la rama de T101 antes de pedir su visto bueno.
