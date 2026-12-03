@@ -69,7 +69,8 @@ Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas siguen desde T98. 
   - Producción: el cPanel todavía no tiene el cron de `schedule:run`. Sin él, `photos:purge-expired` no corre solo (dicho por el usuario el 2026-12-01).)
 - [x] **T102** · Armar y aprobar las historias de E10 que salieron de la daily del 2026-11-27, sin construirlas: el despacho del candado desde bodega, vinculado a un kit, y el candado como dato del despacho; reasignar un candado desde bodega si falla la inspección; el aviso en la certificación para instalar el candado y en el checkpoint para retirarlo, con su bitácora desde la instalación hasta el retiro, y la consulta con los hitos (certificación, instalación, checkpoint, reinspección, reasignación y retiro) y su detalle. Cada historia queda en el backlog con sus criterios y sus suposiciones cerradas. Quién: Scrum Master con Claude Code. 2 h.
   (Hecho el 2026-12-02 con Claude Code, PR #148. Quedaron seis historias, H44 a H49, con sus suposiciones cerradas y aprobadas por el usuario ese día. A las de la daily se suman el retorno a bodega y el mantenimiento, pedidos por el usuario el 2026-12-01, y sus diseños en la página E10 del lienzo, pedidos el 2026-12-02. El tiempo real no quedó medido.)
-- [ ] **T103** · Revisiones a 390 px pendientes del Sprint 4: las pantallas de H39 (T90) y H40 (T92), y la foto del contenedor del checkpoint (H34, T70) con un contenedor real. Lo que se encuentre se anota como tarea propia (acuerdo 5). Quién: Scrum Master. 0.5 h.
+- [x] **T103** · Revisiones a 390 px pendientes del Sprint 4: las pantallas de H39 (T90) y H40 (T92), y la foto del contenedor del checkpoint (H34, T70) con un contenedor real. Lo que se encuentre se anota como tarea propia (acuerdo 5). Quién: Scrum Master. 0.5 h.
+  (Hecho el 2026-12-03. El usuario la revisó en producción y la dio por cerrada ese día. El tiempo real no quedó medido.)
 
 ### Corrección encontrada el 2026-12-01
 Encontrada al intentar el merge del PR #139 (plan del sprint): la verificación de GitHub falló al migrar desde cero. Agregada al sprint el 2026-12-01 por el acuerdo 5. Las horas son una propuesta de Claude Code.
@@ -139,7 +140,7 @@ Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión p
 | 3 | T100 · Aprobar H43 | `docs/T100-retencion-fotos` | `main` | nada |
 | 4 | T101 · H43 · Retención de fotos | `feature/H43-retencion-fotos` | `main` (T99 ya está ahí) | T100 y diseño aprobado |
 | — | T102 · Historias de E10 | `docs/T102-historias-e10` | `main` | nada |
-| — | T103 · Revisiones a 390 px | — | — | nada |
+| — | T103 · Revisiones a 390 px | `docs/T103-revisiones-390` | `main` | hecha |
 | — | T104 · Levantar desde cero | `docs/sprint-5-plan` | `main` | nada |
 | — | T105 · Subida más rápida | `feature/T105-subida-fotos` | `main` | T99 en producción |
 | — | T106 · SDK de AWS solo con S3 | `fix/T106-deploy-sdk-aws` | `main` | nada |
