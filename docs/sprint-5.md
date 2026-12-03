@@ -136,7 +136,11 @@ Sumada por el usuario el 2026-12-03, con las horas propuestas por Claude Code. C
 
 ### Historia de E10 sumada el 2026-12-03, al cerrar T113
 Sumada por el usuario el 2026-12-03, con las horas propuestas por Claude Code. Su diseño va al lienzo y se aprueba antes de construir. Quién: Claude Code.
-- [ ] **T114** · H50 · Reporte GPS del candado en la certificación. Cerrar los "por confirmar" de H50 y aprobar su diseño; construir la consulta del histórico a 24HM, el modelo y la migración, la consulta en segundo plano al retirar el candado, la sección del PDF y el estado con el botón en el detalle. 4 h. Empieza con T113 en `main`.
+- [x] **T114** · H50 · Reporte GPS del candado en la certificación. Cerrar los "por confirmar" de H50 y aprobar su diseño; construir la consulta del histórico a 24HM, el modelo y la migración, la consulta en segundo plano al retirar el candado, la sección del PDF y el estado con el botón en el detalle. 4 h. Empieza con T113 en `main`.
+  (Hecho el 2026-12-03 con Claude Code, PR #159.
+  - Tiempo: de la rama (15:02) al último commit de la construcción (15:47, hora de Lima), unas 0.75 h, con el diseño en el lienzo, la revisión en el navegador y los documentos. La evaluación de 24HM fue antes de la rama, y la prueba del usuario, después.
+  - Pruebas: pasan 801 de la suite completa (10 se saltan desde antes), con Pint y Larastan. Con 24HM real, un viaje simulado de HBR187 trajo 413 posiciones y 6 eventos. El usuario dio su visto bueno ese día.
+  - Al probar, el usuario instaló HBR187 42 minutos y salió «Sin datos»: el candado quieto reporta cada 62 minutos y no reportó en ese período, como comprobó en SoapUI. Decidió dejar el período de la instalación al retiro, sin puntos de antes ni de después, y sin repetir la consulta sola.)
 
 ## Total estimado
 | Bloque | Tareas | Horas |
@@ -177,7 +181,7 @@ Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión p
 | — | T111 · Sección «Candado satelital y sello» | `fix/T107-seccion-candado-satelital` | `main` | hecha (PR #152) |
 | — | T112 · H48 · Reasignación | `feature/H48-reasignar-candado` | `main` | hecha (PR #157) |
 | — | T113 · H49 · Consultar los candados | `feature/H49-consultar-candados` | `main` | hecha (PR #158) |
-| — | T114 · H50 · Reporte GPS del candado | `feature/H50-reporte-gps-certificacion` | `main` | confirmar H50 y su diseño |
+| — | T114 · H50 · Reporte GPS del candado | `feature/H50-reporte-gps-certificacion` | `main` | hecha (PR #159) |
 
 - **Orden de merge:** T99 antes de T101.
 - **Si T99 cambia** por la revisión, Claude Code lleva el cambio a la rama de T101 antes de pedir su visto bueno.
