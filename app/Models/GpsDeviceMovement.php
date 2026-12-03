@@ -97,12 +97,13 @@ class GpsDeviceMovement extends Model
      */
     public function removalSummary(): ?string
     {
-        $container = $this->certification->container ?? 'la unidad';
+        $container = $this->certification->container ?? $this->assignment?->kit->pouch_code ?? 'la unidad';
         $circumstance = match ($this->removalOrigin()) {
             GpsDeviceRemovalOrigin::CheckpointConfirmed => "en el checkpoint de {$container}",
             GpsDeviceRemovalOrigin::CheckpointAssumed => "al cerrar el checkpoint de {$container}, como asumido",
             GpsDeviceRemovalOrigin::Manual => "a mano, de {$container}",
             GpsDeviceRemovalOrigin::Annulment => "al anular la asignación de {$container}",
+            GpsDeviceRemovalOrigin::Reassignment => "al reasignar el candado de {$container}",
             null => null,
         };
 
@@ -123,21 +124,21 @@ class GpsDeviceMovement extends Model
 
     /**
      * Describe the installation or the removal on screen, in Lima time, as in "Instalado el 20/11/2026 09:50 por Nombre"
-     * or "Retirado al cerrar el checkpoint, el 21/11/2026 15:40 · asumido" (H45 and H46). Null for the other movements.
+     * or "Retirado al cerrar el checkpoint, el 21/11/2026 15:40 · asumido" (H45, H46 and H48). Null for the other movements.
      */
     public function description(): ?string
     {
-        $closed = match ($this->type) {
-            GpsDeviceMovementType::Installation => 'la certificación',
-            GpsDeviceMovementType::CheckpointRemoval => 'el checkpoint',
-            GpsDeviceMovementType::ManualRemoval => '',
+        $assumedWhen = match ($this->type) {
+            GpsDeviceMovementType::Installation => 'al cerrar la certificación',
+            GpsDeviceMovementType::CheckpointRemoval => 'al cerrar el checkpoint',
+            GpsDeviceMovementType::ReassignmentEntry => 'al reasignar',
             default => null,
         };
 
         return match (true) {
-            $closed === null => null,
-            $this->origin === GpsDeviceMovementOrigin::Assumed => "{$this->to_status->label()} al cerrar {$closed}, el {$this->happenedAt()} · asumido",
-            default => "{$this->to_status->label()} el {$this->happenedAt()} por {$this->user->name}",
+            $this->origin === GpsDeviceMovementOrigin::Assumed && $assumedWhen !== null => "{$this->to_status->label()} {$assumedWhen}, el {$this->happenedAt()} · asumido",
+            $this->origin !== null => "{$this->to_status->label()} el {$this->happenedAt()} por {$this->user->name}",
+            default => null,
         };
     }
 

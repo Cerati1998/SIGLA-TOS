@@ -1094,6 +1094,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   7. La asignación y los detalles muestran el candado nuevo; el cambio queda en los movimientos de los dos.
   8. Se guarda todo o nada.
   9. La pantalla se puede usar bien desde el celular.
+- Precisiones al construir (2026-12-03, confirmadas por el usuario): el PDF del despacho sigue mostrando el candado que se entregó. Si el que sale estaba Instalado con la certificación sin cerrar, el nuevo queda Despachado y el inspector puede confirmar su instalación. Un kit cuya certificación se anuló con «Reutilizar» admite reasignar. El que sale puede ser de otra sucursal. El detalle de la certificación muestra el nuevo («Instalado al reasignar, … · asumido»), sin el motivo, que sale en Retirados con el origen «Reasignación».
 - Fuera: la foto de la falla y asignar un candado a un kit que no tiene.
 - Depende de: H44 a H46.
 

@@ -157,6 +157,14 @@ class GpsDevice extends Model
     }
 
     /**
+     * Get whether the device is with a kit, where it can be replaced by another one (H48).
+     */
+    public function canBeReassigned(): bool
+    {
+        return in_array($this->status, [GpsDeviceStatus::Dispatched, GpsDeviceStatus::Installed], true);
+    }
+
+    /**
      * Get whether the device is available in the warehouse: only then it can be dispatched, deactivated or moved to
      * another branch (H44).
      */

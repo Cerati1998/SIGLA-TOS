@@ -5,8 +5,8 @@ namespace App\Enums;
 use App\Models\GpsDeviceMovement;
 
 /**
- * How a GPS lock became Retirado, worked out from its removal; it is not stored (H46, criterion 1). The reassignment
- * comes with H48.
+ * How a GPS lock became Retirado, worked out from its removal; it is not stored (H46, criterion 1), as
+ * with the reassignment of its kit to another lock (H48).
  */
 enum GpsDeviceRemovalOrigin: string
 {
@@ -14,6 +14,7 @@ enum GpsDeviceRemovalOrigin: string
     case CheckpointAssumed = 'checkpoint_assumed';
     case Manual = 'manual';
     case Annulment = 'annulment';
+    case Reassignment = 'reassignment';
 
     /**
      * Get the origin of a removal, or null for another movement.
@@ -24,6 +25,7 @@ enum GpsDeviceRemovalOrigin: string
             GpsDeviceMovementType::CheckpointRemoval => $movement->origin === GpsDeviceMovementOrigin::Assumed ? self::CheckpointAssumed : self::CheckpointConfirmed,
             GpsDeviceMovementType::ManualRemoval => self::Manual,
             GpsDeviceMovementType::AnnulmentRemoval => self::Annulment,
+            GpsDeviceMovementType::ReassignmentRemoval => self::Reassignment,
             default => null,
         };
     }
@@ -40,6 +42,7 @@ enum GpsDeviceRemovalOrigin: string
             self::CheckpointAssumed => ['type' => GpsDeviceMovementType::CheckpointRemoval, 'origin' => GpsDeviceMovementOrigin::Assumed],
             self::Manual => ['type' => GpsDeviceMovementType::ManualRemoval],
             self::Annulment => ['type' => GpsDeviceMovementType::AnnulmentRemoval],
+            self::Reassignment => ['type' => GpsDeviceMovementType::ReassignmentRemoval],
         };
     }
 
@@ -53,6 +56,7 @@ enum GpsDeviceRemovalOrigin: string
             self::CheckpointAssumed => 'Checkpoint · asumido',
             self::Manual => 'Manual',
             self::Annulment => 'Anulación',
+            self::Reassignment => 'Reasignación',
         };
     }
 
@@ -65,7 +69,7 @@ enum GpsDeviceRemovalOrigin: string
             self::CheckpointConfirmed => 'success',
             self::CheckpointAssumed => 'muted',
             self::Manual => 'info',
-            self::Annulment => 'warning',
+            self::Annulment, self::Reassignment => 'warning',
         };
     }
 

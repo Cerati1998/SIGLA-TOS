@@ -28,10 +28,16 @@
                 <flux:menu.item x-on:click="$dispatch('return-gps-device-from-maintenance', { gpsDeviceId: id })">
                     <i class="fa-solid fa-rotate-left fa-fw me-2.5 text-sm text-brand" aria-hidden="true"></i> Retorno de mantenimiento
                 </flux:menu.item>
-            @elseif ($gpsDevice->canBeRemovedManually())
-                <flux:menu.item x-on:click="$dispatch('remove-gps-device', { gpsDeviceId: id })">
-                    <i class="fa-solid fa-lock-open fa-fw me-2.5 text-sm text-brand" aria-hidden="true"></i> Registrar retiro
+            @elseif ($gpsDevice->canBeReassigned())
+                <flux:menu.item x-on:click="$dispatch('reassign-gps-device', { gpsDeviceId: id })">
+                    <i class="fa-solid fa-right-left fa-fw me-2.5 text-sm text-brand" aria-hidden="true"></i> Reasignar
                 </flux:menu.item>
+
+                @if ($gpsDevice->canBeRemovedManually())
+                    <flux:menu.item x-on:click="$dispatch('remove-gps-device', { gpsDeviceId: id })">
+                        <i class="fa-solid fa-lock-open fa-fw me-2.5 text-sm text-brand" aria-hidden="true"></i> Registrar retiro
+                    </flux:menu.item>
+                @endif
             @endif
         </flux:menu>
     </flux:dropdown>
