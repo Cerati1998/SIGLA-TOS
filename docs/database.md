@@ -1472,7 +1472,7 @@ Con qué salió cada dispositivo GPS (H44).
 | `gps_device_id` | bigint FK → `gps_devices.id` | El candado. |
 | `destination` | varchar(20) | Enum de PHP `GpsDeviceDestination`. Por ahora solo `kit`; otro destino suma su columna con su historia. |
 | `kit_id` | bigint FK → `kits.id` (null) | El kit con que salió. |
-| `kit_dispatch_id` | bigint FK → `kit_dispatches.id` (null) | El despacho que lo entregó. Con él, el PDF del despacho conserva el candado aunque después se libere. |
+| `kit_dispatch_id` | bigint FK → `kit_dispatches.id` (null) | El despacho que lo entregó. Con él, el PDF del despacho conserva el candado aunque después se libere. Null en la asignación del que entra por una reasignación (H48): el PDF sigue mostrando el que se entregó. |
 | `monitoring_asset_id` | bigint unsigned (null) | El ID de 24HM que el candado tenía al despacharse (H45): si después se edita en el dispositivo, los reportes del viaje siguen apuntando al activo correcto. |
 | `released_at` | timestamp (null) | Cuándo se soltó del kit, al pasar a Retirado (H45). Null: asignación activa. |
 | `timestamps` | | |
@@ -1487,11 +1487,11 @@ Cada cambio de estado de un dispositivo GPS (H44). No se editan ni se borran. Lo
 | `gps_device_id` | bigint FK → `gps_devices.id` | |
 | `gps_device_assignment_id` | bigint FK → `gps_device_assignments.id` (null) | La asignación a la que pertenece, si es de una. |
 | `gps_device_maintenance_id` | bigint FK → `gps_device_maintenances.id` (null) | El mantenimiento del que es la salida o el retorno (H47), o el que empieza al confirmar un retorno (H46). |
-| `type` | varchar(30) | Enum de PHP `GpsDeviceMovementType`. `dispatch` (H44), `installation`, `checkpoint_removal`, `annulment_reuse` y `annulment_removal` (H45), `maintenance_departure` y `maintenance_return` (H47), `manual_removal` y `warehouse_return` (H46). El `warehouse_return` pertenece a la asignación que termina, pero la certificación sigue mostrando su candado como Retirado. |
+| `type` | varchar(30) | Enum de PHP `GpsDeviceMovementType`. `dispatch` (H44), `installation`, `checkpoint_removal`, `annulment_reuse` y `annulment_removal` (H45), `maintenance_departure` y `maintenance_return` (H47), `manual_removal` y `warehouse_return` (H46), `reassignment_removal` (el que sale) y `reassignment_entry` (el que entra) (H48). El `warehouse_return` pertenece a la asignación que termina, pero la certificación sigue mostrando su candado como Retirado. |
 | `from_status`, `to_status` | varchar(20) | Enum de PHP `GpsDeviceStatus`. |
-| `origin` | varchar(20) (null) | Enum de PHP `GpsDeviceMovementOrigin`: `confirmed` (lo confirmó alguien) o `assumed` (asumido al cerrar), en la instalación y en el retiro del checkpoint (H45), y `manual`, en el retiro manual (H46). |
+| `origin` | varchar(20) (null) | Enum de PHP `GpsDeviceMovementOrigin`: `confirmed` (lo confirmó alguien) o `assumed` (asumido al cerrar), en la instalación y en el retiro del checkpoint (H45), `manual`, en el retiro manual (H46), y `assumed` en el que entra por una reasignación y queda Instalado (H48). |
 | `certification_id`, `checkpoint_id` | bigint FK (null) | Dónde ocurrió, si corresponde (H45). |
-| `reason` | varchar(500) (null) | El motivo: el de la anulación (H45), el de la salida a mantenimiento o la observación de su retorno (H47), el del retiro manual o la observación del retorno a bodega (H46). |
+| `reason` | varchar(500) (null) | El motivo: el de la anulación (H45), el de la salida a mantenimiento o la observación de su retorno (H47), el del retiro manual o la observación del retorno a bodega (H46), o el de la reasignación, en sus dos movimientos (H48). |
 | `user_id` | bigint FK → `users.id` | Quién lo hizo. |
 | `created_at` | timestamp (null), índice | Cuándo. Sin `updated_at`. |
 
