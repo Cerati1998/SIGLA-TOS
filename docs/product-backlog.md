@@ -1135,7 +1135,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Revisado con el servicio real el 2026-12-03 (solo consultas; HBR140, HBR202 y HBR187):
   - `ObtenerHistoricoReportePosicion` da las posiciones y `ObtenerHistoricoAlerta`, los eventos, por período. Piden el código del candado (`Alias`), no el `IdActivo` ni el `VID`: con esos responden que el vehículo no existe. El código de hoy se obtiene con `ConsultarActivoPorIdActivo` y el ID guardado en la asignación (H45, criterio 14).
   - Las fechas van y vuelven en UTC. Con `AAAA-MM-DD hh:mm:ss` el servicio cambia el día por el mes (pedir el 3 de diciembre devolvió el 12 de marzo) o falla; con `AAAA-MM-DDThh:mm:ss` y con `AAAAMMDD hh:mm:ss` responde bien.
-  - Más de 7 días por consulta da error (código 15), y el error llega dentro de la lista, sin la marca `Error`. Un día tarda de 15 a 31 segundos, tres días 47 y siete días más de 90: se pide de a un día.
+  - El límite es de 7 días por consulta, no de horas: con más da error (código 15, «El Intervalo de tiempo es mayor a 7»), que también sale con rangos cortos si la fecha va sin «T», porque el día y el mes se cruzan. El error llega dentro de la lista, sin la marca `Error`. Un día tarda de 15 a 31 segundos, tres días 47 y siete días más de 90: se pide de a un día.
   - Guarda al menos un año: el 2025-12-01 todavía responde.
   - Un viaje real (HBR187, del 2 al 3 de diciembre): 397 posiciones en un día, unos 135 km y 10 eventos en dos días. El odómetro viene en metros. Guardado sin lo que no sirve, un día con viaje ocupa unos 54 KB.
 - Por confirmar:
@@ -1144,7 +1144,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   - Todos los eventos de 24HM son importantes, con el nombre que les da, también «UNIDAD APROXIMANDOSE».
   - Un solo modelo, `GpsTripReport` (tabla `gps_trip_reports`), uno por asignación y certificación, con las posiciones y los eventos en columnas JSON. Siempre se lee entero y no se busca por posición; con una fila por posición serían miles de filas al día.
   - «Consultar reporte GPS» reemplaza lo guardado solo si la consulta nueva termina bien.
-- Diseño: «H50 · PDF · Trazabilidad y puntos recorridos», «H50 · PDF · Trazabilidad, hoja siguiente», «H50 · Estados del reporte GPS» y «H50 · Móvil · Reporte GPS en el detalle», página «E10 · Candados GPS» del lienzo, propuestos el 2026-12-03, por aprobar.
+- Diseño: «H50 · PDF · Trazabilidad y puntos recorridos», «H50 · PDF · Trazabilidad, hoja siguiente», «H50 · Estados del reporte GPS» y «H50 · Móvil · Reporte GPS en el detalle», página «E10 · Candados GPS» del lienzo, aprobados por el usuario el 2026-12-03.
 - Fuera: el mapa de calles de fondo (pide otro proveedor de mapas), el enlace público de seguimiento de 24HM, los reportes del candado fuera del viaje y los comandos al candado.
 - Depende de: H20, H42, H45, H46 y H48.
 
