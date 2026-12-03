@@ -15,9 +15,12 @@ use App\Models\User;
 
 class RecordGpsDeviceMovement
 {
+    public function __construct(private RequestGpsTripReport $requestGpsTripReport) {}
+
     /**
      * Change the status of a GPS device, alone or with its assignment, and leave its movement (H44 to H48). A
-     * removed device is released from its kit. It runs inside the transaction of what moves the device.
+     * removed device is released from its kit, and the GPS report of its trip is asked for (H50). It runs inside the
+     * transaction of what moves the device.
      */
     public function handle(
         GpsDeviceAssignment|GpsDevice $moved,
@@ -51,6 +54,7 @@ class RecordGpsDeviceMovement
 
         if ($status === GpsDeviceStatus::Removed) {
             $assignment?->update(['released_at' => now()]);
+            $this->requestGpsTripReport->handle($movement);
         }
 
         return $movement;
