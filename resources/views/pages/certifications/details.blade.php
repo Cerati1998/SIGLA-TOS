@@ -104,7 +104,7 @@
 
     {{-- An annulled certification does not show it: its kit, with its lock, may be in another one (H32). --}}
     @unless ($certification->isAnnulled())
-        @include('pages.certifications.partials.gps-device', ['kit' => $certification->kit])
+        <livewire:certifications.gps-trip-reports :certification="$certification" wire:key="gps-trips-{{ $certification->kit->lastGpsDeviceAssignment?->lastTripMovement?->id }}" />
     @endunless
 
     <flux:card class="flex flex-col gap-5.25 p-5.25! max-md:p-4!">

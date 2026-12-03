@@ -123,8 +123,8 @@ class GpsDeviceReassignmentTest extends TestCase
         $this->assertSame($certification->id, $this->lastMovement($this->incoming)->certification_id);
 
         Livewire::test(Details::class, ['certification' => $certification->refresh()])
-            ->assertSeeInOrder(['Candado instalado', 'HBR142', 'Despachado'])
-            ->assertDontSee(['HBR141', 'Dejó de reportar'])
+            ->assertSeeInOrder(['Candado instalado', 'HBR141', 'Retirado el 01/12/2026 09:15 · reasignación', 'HBR142', 'Despachado'])
+            ->assertDontSee('Dejó de reportar')
             ->call('confirmGpsDeviceInstalled')
             ->assertSee('Instalado el 01/12/2026 09:15 por Bodega Uno');
 
@@ -141,8 +141,8 @@ class GpsDeviceReassignmentTest extends TestCase
         $this->assertSame([GpsDeviceStatus::Installed, GpsDeviceMovementOrigin::Assumed], [$this->incoming->refresh()->status, $this->lastMovement($this->incoming)->origin]);
 
         Livewire::test(Details::class, ['certification' => $certification->refresh()])
-            ->assertSeeInOrder(['HBR142', 'Instalado al reasignar, el 01/12/2026 09:15 · asumido'])
-            ->assertDontSee(['HBR141', 'Dejó de reportar']);
+            ->assertSeeInOrder(['HBR141', 'Retirado el 01/12/2026 09:15 · reasignación', 'HBR142', 'Instalado al reasignar, el 01/12/2026 09:15 · asumido'])
+            ->assertDontSee('Dejó de reportar');
 
         $checkpoint = Checkpoint::factory()->create(['certification_id' => $certification->id]);
         Livewire::test(StepForm::class, ['checkpoint' => $checkpoint])->assertSee('Retira el candado HBR142')->call('finish')->assertHasNoErrors();
