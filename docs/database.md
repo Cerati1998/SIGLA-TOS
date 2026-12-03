@@ -1486,12 +1486,12 @@ Cada cambio de estado de un dispositivo GPS (H44). No se editan ni se borran. Lo
 | `id` | bigint PK | |
 | `gps_device_id` | bigint FK → `gps_devices.id` | |
 | `gps_device_assignment_id` | bigint FK → `gps_device_assignments.id` (null) | La asignación a la que pertenece, si es de una. |
-| `gps_device_maintenance_id` | bigint FK → `gps_device_maintenances.id` (null) | El mantenimiento del que es la salida o el retorno (H47). |
-| `type` | varchar(30) | Enum de PHP `GpsDeviceMovementType`. `dispatch` (H44), `installation`, `checkpoint_removal`, `annulment_reuse` y `annulment_removal` (H45), `maintenance_departure` y `maintenance_return` (H47). |
+| `gps_device_maintenance_id` | bigint FK → `gps_device_maintenances.id` (null) | El mantenimiento del que es la salida o el retorno (H47), o el que empieza al confirmar un retorno (H46). |
+| `type` | varchar(30) | Enum de PHP `GpsDeviceMovementType`. `dispatch` (H44), `installation`, `checkpoint_removal`, `annulment_reuse` y `annulment_removal` (H45), `maintenance_departure` y `maintenance_return` (H47), `manual_removal` y `warehouse_return` (H46). El `warehouse_return` pertenece a la asignación que termina, pero la certificación sigue mostrando su candado como Retirado. |
 | `from_status`, `to_status` | varchar(20) | Enum de PHP `GpsDeviceStatus`. |
-| `origin` | varchar(20) (null) | Enum de PHP `GpsDeviceMovementOrigin`: `confirmed` (lo confirmó alguien) o `assumed` (asumido al cerrar). Solo en la instalación y en el retiro del checkpoint (H45). |
+| `origin` | varchar(20) (null) | Enum de PHP `GpsDeviceMovementOrigin`: `confirmed` (lo confirmó alguien) o `assumed` (asumido al cerrar), en la instalación y en el retiro del checkpoint (H45), y `manual`, en el retiro manual (H46). |
 | `certification_id`, `checkpoint_id` | bigint FK (null) | Dónde ocurrió, si corresponde (H45). |
-| `reason` | varchar(500) (null) | El motivo: el de la anulación (H45), el de la salida a mantenimiento o la observación de su retorno (H47). |
+| `reason` | varchar(500) (null) | El motivo: el de la anulación (H45), el de la salida a mantenimiento o la observación de su retorno (H47), el del retiro manual o la observación del retorno a bodega (H46). |
 | `user_id` | bigint FK → `users.id` | Quién lo hizo. |
 | `created_at` | timestamp (null), índice | Cuándo. Sin `updated_at`. |
 
