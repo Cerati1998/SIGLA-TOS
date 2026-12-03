@@ -1125,6 +1125,8 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   3. Con una reasignación hay un reporte por cada candado que la unidad llevó instalado, en orden.
   4. El reporte guarda el candado, el período, las posiciones (fecha y hora, latitud, longitud, velocidad, rumbo, odómetro y dirección) y los eventos (por ejemplo «BARRA ABIERTA» y «BARRA COLOCADA»), con su estado: pendiente, listo, sin datos o con error, y cuándo se consultó. No se edita a mano.
   5. El PDF de la certificación lee lo guardado y no consulta 24HM. Si el reporte no está listo, el PDF sale igual y lo dice.
+  5b. Al final del PDF, en una hoja nueva, va «Trazabilidad» (decisión del usuario del 2026-12-03): una cabecera con el código del candado, la fecha y hora de instalación y de desinstalación, el odómetro inicial y el final, la distancia recorrida y la duración en días y horas.
+  5c. Sigue «Puntos recorridos» (decisión del usuario del 2026-12-03): una tabla con fecha y hora, latitud, longitud, velocidad (km/h), distancia recorrida, localización y estado, con un punto cada 10 minutos y, además, los eventos importantes.
   6. El detalle de la certificación (H20) muestra el estado del reporte y el botón «Consultar reporte GPS», para pedirlo si falló, si llegó incompleto o si el viaje es anterior a esta historia.
   7. Sin candado instalado, sin ID de 24HM o con la certificación anulada, no se pide reporte. El PDF y el detalle dicen por qué, salvo en las unidades sin candado.
   8. Los mensajes de 24HM no muestran la cuenta ni las credenciales, tampoco en la conectividad (H42).
@@ -1137,11 +1139,12 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   - Guarda al menos un año: el 2025-12-01 todavía responde.
   - Un viaje real (HBR187, del 2 al 3 de diciembre): 397 posiciones en un día, unos 135 km y 10 eventos en dos días. El odómetro viene en metros. Guardado sin lo que no sirve, un día con viaje ocupa unos 54 KB.
 - Por confirmar:
-  - Qué lleva la sección del PDF. Propuesto: resumen (candado, período, distancia, velocidad máxima, número de posiciones), los eventos y una posición cada 15 minutos, aunque se guarden todas. Con todas, un día de viaje serían unas 9 páginas; cada 15 minutos, una.
+  - 24HM no da el estado de cada punto, solo la velocidad, el encendido y, aparte, los eventos. Propuesto: «En movimiento» con más de 5 km/h, «Estacionado» hasta 5 km/h, e «Inicio parada prolongada» en el primer punto de 15 minutos o más sin moverse.
+  - «Distancia recorrida» de cada fila es la acumulada desde la instalación.
+  - Todos los eventos de 24HM son importantes, con el nombre que les da, también «UNIDAD APROXIMANDOSE».
   - Un solo modelo, `GpsTripReport` (tabla `gps_trip_reports`), uno por asignación y certificación, con las posiciones y los eventos en columnas JSON. Siempre se lee entero y no se busca por posición; con una fila por posición serían miles de filas al día.
-  - La sección va después del checkpoint, al final del PDF.
   - «Consultar reporte GPS» reemplaza lo guardado solo si la consulta nueva termina bien.
-- Diseño: pendiente. Van al lienzo, para aprobar antes de construir, la sección del PDF y el estado con el botón en el detalle de la certificación.
+- Diseño: «H50 · PDF · Trazabilidad y puntos recorridos», «H50 · PDF · Trazabilidad, hoja siguiente», «H50 · Estados del reporte GPS» y «H50 · Móvil · Reporte GPS en el detalle», página «E10 · Candados GPS» del lienzo, propuestos el 2026-12-03, por aprobar.
 - Fuera: el mapa de calles de fondo (pide otro proveedor de mapas), el enlace público de seguimiento de 24HM, los reportes del candado fuera del viaje y los comandos al candado.
 - Depende de: H20, H42, H45, H46 y H48.
 
