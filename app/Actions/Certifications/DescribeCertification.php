@@ -28,7 +28,7 @@ class DescribeCertification
     public function handle(Certification $certification): array
     {
         $certification->loadMissing([
-            'shippingLine', 'carrier', 'driver', 'tractor', 'semiTrailer', 'kit.kitType', 'kit.lastGpsDeviceAssignment.gpsDevice.gpsDeviceModel', 'kit.lastGpsDeviceAssignment.lastMovement.user', 'yardZone', 'certifier', 'closer', 'lastReopening.reopener',
+            'shippingLine', 'carrier', 'driver', 'tractor', 'semiTrailer', 'kit.kitType', 'kit.lastGpsDeviceAssignment.gpsDevice.gpsDeviceModel', 'kit.lastGpsDeviceAssignment.lastTripMovement.user', 'yardZone', 'certifier', 'closer', 'lastReopening.reopener',
         ]);
         $steps = $certification->steps()
             ->with(['section', 'devices.lot.securityDeviceType', 'photos.uploader', 'photos.supersedingReplacement'])

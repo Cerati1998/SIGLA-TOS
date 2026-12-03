@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\GpsDeviceMovementOrigin;
 use App\Enums\GpsDeviceMovementType;
+use App\Enums\GpsDeviceRemovalOrigin;
 use App\Enums\GpsDeviceStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -29,6 +30,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property-read GpsDevice $gpsDevice
  * @property-read GpsDeviceAssignment|null $assignment
+ * @property-read Certification|null $certification
  * @property-read User $user
  */
 #[Fillable(['gps_device_id', 'gps_device_assignment_id', 'gps_device_maintenance_id', 'type', 'from_status', 'to_status', 'origin', 'certification_id', 'checkpoint_id', 'reason', 'user_id'])]
@@ -72,22 +74,70 @@ class GpsDeviceMovement extends Model
     }
 
     /**
+     * Get the certification the movement happened in, if any.
+     *
+     * @return BelongsTo<Certification, $this>
+     */
+    public function certification(): BelongsTo
+    {
+        return $this->belongsTo(Certification::class);
+    }
+
+    /**
+     * Get how the lock became Retirado, or null when the movement is not a removal (H46).
+     */
+    public function removalOrigin(): ?GpsDeviceRemovalOrigin
+    {
+        return GpsDeviceRemovalOrigin::of($this);
+    }
+
+    /**
+     * Describe the removal on screen, as in "Retirado el 28/11/2026 15:20 por Nombre, en el checkpoint de ABCU7654321."
+     * (H46). Null when the movement is not a removal.
+     */
+    public function removalSummary(): ?string
+    {
+        $container = $this->certification->container ?? 'la unidad';
+        $circumstance = match ($this->removalOrigin()) {
+            GpsDeviceRemovalOrigin::CheckpointConfirmed => "en el checkpoint de {$container}",
+            GpsDeviceRemovalOrigin::CheckpointAssumed => "al cerrar el checkpoint de {$container}, como asumido",
+            GpsDeviceRemovalOrigin::Manual => "a mano, de {$container}",
+            GpsDeviceRemovalOrigin::Annulment => "al anular la asignación de {$container}",
+            null => null,
+        };
+
+        if ($circumstance === null) {
+            return null;
+        }
+
+        return "Retirado el {$this->happenedAt()} por {$this->user->name}, {$circumstance}.".($this->reason === null ? '' : " Motivo: {$this->reason}");
+    }
+
+    /**
+     * Get when it happened, in Lima time, as in "28/11/2026 15:20".
+     */
+    public function happenedAt(): string
+    {
+        return ($this->created_at ?? now())->copy()->timezone(config('app.display_timezone'))->format('d/m/Y H:i');
+    }
+
+    /**
      * Describe the installation or the removal on screen, in Lima time, as in "Instalado el 20/11/2026 09:50 por Nombre"
-     * or "Retirado al cerrar el checkpoint, el 21/11/2026 15:40 · asumido" (H45). Null for the other movements.
+     * or "Retirado al cerrar el checkpoint, el 21/11/2026 15:40 · asumido" (H45 and H46). Null for the other movements.
      */
     public function description(): ?string
     {
-        $at = ($this->created_at ?? now())->copy()->timezone(config('app.display_timezone'))->format('d/m/Y H:i');
         $closed = match ($this->type) {
             GpsDeviceMovementType::Installation => 'la certificación',
             GpsDeviceMovementType::CheckpointRemoval => 'el checkpoint',
+            GpsDeviceMovementType::ManualRemoval => '',
             default => null,
         };
 
         return match (true) {
             $closed === null => null,
-            $this->origin === GpsDeviceMovementOrigin::Assumed => "{$this->to_status->label()} al cerrar {$closed}, el {$at} · asumido",
-            default => "{$this->to_status->label()} el {$at} por {$this->user->name}",
+            $this->origin === GpsDeviceMovementOrigin::Assumed => "{$this->to_status->label()} al cerrar {$closed}, el {$this->happenedAt()} · asumido",
+            default => "{$this->to_status->label()} el {$this->happenedAt()} por {$this->user->name}",
         };
     }
 

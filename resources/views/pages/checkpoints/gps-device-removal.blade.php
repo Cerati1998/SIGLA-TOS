@@ -2,7 +2,7 @@
     @if ($assignment !== null && $assignment->released_at !== null)
         <p role="status" class="m-0 flex items-start gap-2.5 rounded-control bg-badge-success p-3.5 text-sm text-badge-success-ink">
             <x-feather name="check-circle" class="mt-0.5 size-4 shrink-0" />
-            <span><strong>{{ $assignment->gpsDevice->code }}</strong> · {{ $assignment->lastMovement?->description() ?? 'Retirado' }}</span>
+            <span><strong>{{ $assignment->gpsDevice->code }}</strong> · {{ $assignment->lastTripMovement?->description() ?? 'Retirado' }}</span>
         </p>
     @elseif ($assignment !== null && ! $readOnly)
         <div class="flex flex-col gap-3 rounded-card bg-badge-warning p-4 shadow-card">
