@@ -51,6 +51,8 @@ return [
         'user' => env('GPS_24HM_USER'),
         'password' => env('GPS_24HM_PASSWORD'),
         'timeout' => env('GPS_24HM_TIMEOUT', 15),
+        // A day of positions takes up to half a minute (H50).
+        'history_timeout' => env('GPS_24HM_HISTORY_TIMEOUT', 40),
     ],
 
     'sigla1' => [

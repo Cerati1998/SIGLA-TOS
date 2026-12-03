@@ -9,6 +9,7 @@ use App\Models\GpsDevice;
 use App\Models\User;
 use App\Services\Monitoring\MonitoringPlatform;
 use App\Services\Monitoring\MonitoringReport;
+use Carbon\CarbonInterface;
 use Database\Seeders\IdentitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\ConnectionException;
@@ -180,6 +181,16 @@ class GpsDeviceConnectivityTest extends TestCase
             public function asset(int $assetId): MonitoringReport
             {
                 return new MonitoringReport($assetId, 'OTRO-1', null, null, Carbon::parse('2026-11-27 20:50:00'), null, null, 'Plataforma de prueba', null, null, null);
+            }
+
+            public function positions(string $code, CarbonInterface $from, CarbonInterface $until): array
+            {
+                return [];
+            }
+
+            public function events(string $code, CarbonInterface $from, CarbonInterface $until): array
+            {
+                return [];
             }
         });
         $gpsDevice = GpsDevice::factory()->create(['monitoring_asset_id' => 777]);
