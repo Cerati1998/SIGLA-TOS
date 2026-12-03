@@ -59,7 +59,7 @@ class ReturnModal extends Component
     public function render(): View
     {
         return view('pages.gps-devices.return-modal', [
-            'gpsDevice' => GpsDevice::withTrashed()->with(['gpsDeviceModel.brand', 'removal.user', 'removal.certification'])->find($this->form->gpsDeviceId),
+            'gpsDevice' => GpsDevice::withTrashed()->with(['gpsDeviceModel.brand', 'removal.user', 'removal.certification', 'removal.assignment.kit'])->find($this->form->gpsDeviceId),
             'branchName' => $this->user()->branch->name,
         ]);
     }

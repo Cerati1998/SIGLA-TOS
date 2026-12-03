@@ -16,6 +16,7 @@
     <livewire:gps-devices.maintenance-modal />
     <livewire:gps-devices.maintenance-return-modal />
     <livewire:gps-devices.removal-modal />
+    <livewire:gps-devices.reassign-modal />
 
     {{-- After the device windows, so that they open on top of them from «Agregar». --}}
     <livewire:gps-device-models.create-modal />
