@@ -27,6 +27,8 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property-read GpsDevice $gpsDevice
  * @property-read Provider|null $provider
+ * @property-read User $departureUser
+ * @property-read User|null $returnUser
  */
 #[Fillable(['gps_device_id', 'provider_id', 'departed_on', 'expected_return_on', 'reason', 'departed_by', 'returned_on', 'return_notes', 'returned_by'])]
 class GpsDeviceMaintenance extends Model
@@ -66,6 +68,26 @@ class GpsDeviceMaintenance extends Model
     public function provider(): BelongsTo
     {
         return $this->belongsTo(Provider::class)->withTrashed();
+    }
+
+    /**
+     * Get the user who registered the departure, even if they were deactivated afterwards.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function departureUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'departed_by')->withTrashed();
+    }
+
+    /**
+     * Get the user who registered the return, even if they were deactivated afterwards.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function returnUser(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'returned_by')->withTrashed();
     }
 
     /**

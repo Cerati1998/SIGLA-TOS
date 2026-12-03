@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
@@ -123,6 +124,53 @@ class GpsDevice extends Model
     public function activeAssignment(): HasOne
     {
         return $this->hasOne(GpsDeviceAssignment::class)->whereNull('released_at');
+    }
+
+    /**
+     * Get the assignments of the device, one for each of its trips (H49).
+     *
+     * @return HasMany<GpsDeviceAssignment, $this>
+     */
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(GpsDeviceAssignment::class);
+    }
+
+    /**
+     * Get every maintenance of the device (H49).
+     *
+     * @return HasMany<GpsDeviceMaintenance, $this>
+     */
+    public function maintenances(): HasMany
+    {
+        return $this->hasMany(GpsDeviceMaintenance::class);
+    }
+
+    /**
+     * Load what kit() and certification() read.
+     *
+     * @param  Builder<$this>  $query
+     */
+    #[Scope]
+    protected function withLocation(Builder $query): void
+    {
+        $query->with(['activeAssignment.kit.certification', 'removal.assignment.kit', 'removal.certification', 'currentMaintenance.provider']);
+    }
+
+    /**
+     * Get the kit the device is with or, once removed, the one of its last trip (H49).
+     */
+    public function kit(): ?Kit
+    {
+        return $this->status === GpsDeviceStatus::Removed ? $this->removal?->assignment?->kit : $this->activeAssignment?->kit;
+    }
+
+    /**
+     * Get the certification of the unit the device is with or, once removed, the one it was removed from (H49).
+     */
+    public function certification(): ?Certification
+    {
+        return $this->status === GpsDeviceStatus::Removed ? $this->removal?->certification : $this->activeAssignment?->kit?->certification;
     }
 
     /**

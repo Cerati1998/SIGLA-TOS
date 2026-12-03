@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,8 @@ use Illuminate\Support\Facades\DB;
  * @property-read Collection<int, SecurityDeviceType> $securityDeviceTypes
  * @property-read Collection<int, SecurityDevice> $devices
  * @property-read Collection<int, KitDispatch> $dispatches
+ * @property-read Collection<int, Certification> $certifications
+ * @property-read Collection<int, GpsDeviceAssignment> $gpsDeviceAssignments
  * @property-read GpsDeviceAssignment|null $activeGpsDeviceAssignment
  * @property-read GpsDeviceAssignment|null $lastGpsDeviceAssignment
  */
@@ -132,6 +135,26 @@ class Kit extends Model
     public function certification(): HasOne
     {
         return $this->hasOne(Certification::class)->whereNull('annulled_at');
+    }
+
+    /**
+     * Get every certification the kit was assigned to, also the annulled ones (H49).
+     *
+     * @return HasMany<Certification, $this>
+     */
+    public function certifications(): HasMany
+    {
+        return $this->hasMany(Certification::class);
+    }
+
+    /**
+     * Get the assignments of the GPS locks the kit travelled with (H49).
+     *
+     * @return HasMany<GpsDeviceAssignment, $this>
+     */
+    public function gpsDeviceAssignments(): HasMany
+    {
+        return $this->hasMany(GpsDeviceAssignment::class);
     }
 
     /**
