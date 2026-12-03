@@ -104,7 +104,11 @@ Sumadas por el usuario el 2026-12-02, con las horas propuestas por Claude Code, 
   - Tiempo: de la rama (18:27) al último commit (18:47, hora de Lima), unas 0.35 h, con la revisión en el navegador y los documentos.
   - Pruebas: pasan 702 de la suite completa (10 se saltan desde antes), con Pint y Larastan. El usuario dio su visto bueno ese día.
   - Precisiones en H47 del backlog: «Atrasado» y la fecha prevista en la columna Estado hasta H49, «+ Agregar» en el proveedor y el menú desplegable de acciones (H49, criterio 2b).)
-- [ ] **T110** · H46 · Confirmar el retorno de un candado. Construir los criterios de H46: la vista Retirados, la confirmación del retorno a Disponible o En mantenimiento y el retiro manual. 1 h. Empieza con T109 en `main`.
+- [x] **T110** · H46 · Confirmar el retorno de un candado. Construir los criterios de H46: la vista Retirados, la confirmación del retorno a Disponible o En mantenimiento y el retiro manual. 1 h. Empieza con T109 en `main`.
+  (Hecho el 2026-12-03 con Claude Code, PR #155.
+  - Tiempo: de la rama (09:31) al último commit (09:49, hora de Lima), unas 0.3 h, con la revisión en el navegador y los documentos.
+  - Pruebas: pasan 725 de la suite completa (10 se saltan desde antes), con Pint y Larastan. El usuario dio su visto bueno ese día.
+  - Precisiones en H46 del backlog: las pestañas Inventario y Retirados ya van (H49 suma Movimientos), un solo movimiento por retorno y cuándo se puede retirar a mano.)
 
 ### Pedido del 2026-12-02, sección del catálogo
 Pedido por el usuario el 2026-12-02, al ver que en producción ya no estaba la sección «Candado satelital y sello», tal vez después de levantar la base desde cero. Las horas son una propuesta de Claude Code, aprobada por el usuario.
@@ -142,7 +146,7 @@ Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión p
 | — | T107 · H44 · Candado en el despacho | `feature/H44-despacho-candado` | `main` | hecha (PR #150) |
 | — | T108 · H45 · Instalar y retirar | `feature/H45-instalar-retirar-candado` | `main` | hecha (PR #153) |
 | — | T109 · H47 · Mantenimiento | `feature/H47-mantenimiento-candado` | `main` | hecha (PR #154) |
-| — | T110 · H46 · Retorno | `feature/H46-retorno-candado` | `main` | T109 |
+| — | T110 · H46 · Retorno | `feature/H46-retorno-candado` | `main` | hecha (PR #155) |
 | — | T111 · Sección «Candado satelital y sello» | `fix/T107-seccion-candado-satelital` | `main` | hecha (PR #152) |
 
 - **Orden de merge:** T99 antes de T101.
