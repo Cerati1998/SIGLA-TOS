@@ -142,6 +142,14 @@ Sumada por el usuario el 2026-12-03, con las horas propuestas por Claude Code. S
   - Pruebas: pasan 801 de la suite completa (10 se saltan desde antes), con Pint y Larastan. Con 24HM real, un viaje simulado de HBR187 trajo 413 posiciones y 6 eventos. El usuario dio su visto bueno ese día.
   - Al probar, el usuario instaló HBR187 42 minutos y salió «Sin datos»: el candado quieto reporta cada 62 minutos y no reportó en ese período, como comprobó en SoapUI. Decidió dejar el período de la instalación al retiro, sin puntos de antes ni de después, y sin repetir la consulta sola.)
 
+### Pedido del 2026-12-03, marcas al instante
+Pedido por el usuario el 2026-12-03, al notar que las marcas de las series tardan en verse en el checkpoint. Las horas son una propuesta de Claude Code.
+- [x] **T115** · H34 · Las marcas de verificación del checkpoint se ven al instante. Al tocar «Correcta» o «Incorrecta», el botón y el recuadro de la serie cambian de color hasta que el servidor guarda la marca y vuelve a pintar todo el checkpoint, y mientras tanto todos los botones de marcar quedan desactivados. Alpine muestra la marca al tocarla, con el contador, la etiqueta «Completo» o «Falta marcar» y el aviso de series incorrectas; el guardado sigue en el servidor, en segundo plano, y si el servidor no la guarda (checkpoint cerrado o en reinspección, o sin conexión) la marca vuelve a como estaba. Los botones ya no se bloquean mientras se guarda. La pantalla se ve igual. Solo las marcas de verificación: las demás acciones que llaman al servidor lo necesitan (decisión del usuario del 2026-12-03). Quién: Claude Code. 0.5 h.
+  (Hecho el 2026-12-03 con Claude Code.
+  - Tiempo: de la rama (17:09) al commit de la construcción (17:15, hora de Lima), unas 0.1 h; con las pruebas y la preparación del checkpoint de prueba, unas 0.5 h.
+  - Pruebas: pasan las 29 de checkpoint y reinspección, que ahora comprueban lo que responde la marca, con Pint y Larastan. En la suite completa pasan 799 de 811: fallan 2 de `GpsTripReportTest` (H50) porque al `vendor` local le falta `league/flysystem-aws-s3-v3`, que sí está en el `composer.lock`; se arregla con `composer install` y no tiene que ver con este cambio.
+  - El usuario la probó en el teléfono con un checkpoint de prueba en su base local (TGHU1150005) y dio su visto bueno ese día.)
+
 ## Total estimado
 | Bloque | Tareas | Horas |
 | --- | --- | --- |
@@ -156,9 +164,10 @@ Sumada por el usuario el 2026-12-03, con las horas propuestas por Claude Code. S
 | Historia de E10 sumada el 2026-12-03 | T112 | 1 h |
 | Historia de E10 sumada el 2026-12-03, al cerrar T112 | T113 | 2 h |
 | Historia de E10 sumada el 2026-12-03, al cerrar T113 | T114 | 4 h |
-| **Total** | | **26.25 h** |
+| Pedido del 2026-12-03 | T115 | 0.5 h |
+| **Total** | | **26.75 h** |
 
-Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, 19 h con T105 y 18.75 h con T106, agregadas el 2026-12-01; 17.75 h desde que T101 subió a 2.5 h y 15.75 h desde que T98 subió a 2.75 h; 12.75 h con T107, 9.25 h con T108 a T110 y 8.75 h con T111, agregadas el 2026-12-02; 7.75 h con T112, 5.75 h con T113 y 1.75 h con T114, agregadas el 2026-12-03), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
+Capacidad para tareas: unas 28 h. El plan deja unas 20.75 h de margen (20.5 h con T104, 19 h con T105 y 18.75 h con T106, agregadas el 2026-12-01; 17.75 h desde que T101 subió a 2.5 h y 15.75 h desde que T98 subió a 2.75 h; 12.75 h con T107, 9.25 h con T108 a T110 y 8.75 h con T111, agregadas el 2026-12-02; 7.75 h con T112, 5.75 h con T113, 1.75 h con T114 y 1.25 h con T115, agregadas el 2026-12-03), que quedan para lo que salga de T102 y T103 y para pedidos del sprint; H24 es la candidata natural si el usuario decide sumarla (aprobado por el usuario el 2026-12-01).
 
 ## Orden de trabajo
 Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión pendiente (T100), un diseño sin aprobar (T98) o las credenciales de SILO en el `.env` (T99).
@@ -182,6 +191,7 @@ Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión p
 | — | T112 · H48 · Reasignación | `feature/H48-reasignar-candado` | `main` | hecha (PR #157) |
 | — | T113 · H49 · Consultar los candados | `feature/H49-consultar-candados` | `main` | hecha (PR #158) |
 | — | T114 · H50 · Reporte GPS del candado | `feature/H50-reporte-gps-certificacion` | `main` | hecha (PR #159) |
+| — | T115 · Marcas al instante | `fix/T115-marcas-al-instante` | `main` | hecha |
 
 - **Orden de merge:** T99 antes de T101.
 - **Si T99 cambia** por la revisión, Claude Code lleva el cambio a la rama de T101 antes de pedir su visto bueno.

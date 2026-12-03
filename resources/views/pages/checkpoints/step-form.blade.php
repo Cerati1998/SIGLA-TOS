@@ -304,5 +304,82 @@
             });
         },
     }));
+
+    /**
+     * The marks of a verification step (T115): a touched mark shows at once, with the count, the badge and the
+     * warning, and the server saves it in the background. When the server does not save it (a closed checkpoint, one
+     * in reinspection or no connection), the mark goes back to what it was.
+     */
+    Alpine.data('checkpointMarks', (marks) => ({
+        marks,
+
+        get total() {
+            return Object.keys(this.marks).length;
+        },
+
+        get marked() {
+            return Object.values(this.marks).filter((value) => value !== null).length;
+        },
+
+        get wrong() {
+            return Object.values(this.marks).filter((value) => value === false).length;
+        },
+
+        get complete() {
+            return this.marked === this.total;
+        },
+
+        get count() {
+            return `${this.marked} de ${this.total} marcadas`;
+        },
+
+        get wrongText() {
+            return this.wrong === 1 ? 'Hay 1 serie incorrecta.' : `Hay ${this.wrong} series incorrectas.`;
+        },
+
+        pressed(markId, value) {
+            return this.marks[markId] === value ? 'true' : 'false';
+        },
+
+        cardClasses(markId) {
+            const value = this.marks[markId];
+
+            return {
+                'border border-line bg-white': value === null,
+                'border-2 border-status-green bg-badge-success': value === true,
+                'border-2 border-danger bg-badge-danger': value === false,
+            };
+        },
+
+        buttonClasses(markId, value) {
+            const chosen = this.marks[markId] === value;
+
+            return {
+                'bg-status-green text-white': chosen && value,
+                'bg-danger text-white': chosen && ! value,
+                'border border-control bg-white text-ink': ! chosen,
+            };
+        },
+
+        async mark(markId, value) {
+            const previous = this.marks[markId];
+
+            if (previous === value) {
+                return;
+            }
+
+            this.marks[markId] = value;
+
+            try {
+                if (await this.$wire.mark(markId, value) !== true) {
+                    throw new Error('not saved');
+                }
+            } catch {
+                if (this.marks[markId] === value) {
+                    this.marks[markId] = previous;
+                }
+            }
+        },
+    }));
 </script>
 @endscript

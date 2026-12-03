@@ -200,6 +200,7 @@ class CheckpointTest extends TestCase
             ->assertSeeText('WXG001')
             ->assertSeeText('Evaporadores cerrados (externa)')
             ->call('mark', $mark->id, false)
+            ->assertReturned(true)
             ->assertSeeText('Hay 1 serie incorrecta.');
 
         $mark->refresh();
@@ -277,6 +278,7 @@ class CheckpointTest extends TestCase
         $this->stepForm($checkpoint)
             ->assertSeeText('solo lectura')
             ->call('mark', $mark->id, true)
+            ->assertReturned(false)
             ->assertDispatched('toast', icon: 'warning', title: 'Checkpoint cerrado');
 
         $this->assertNull($mark->refresh()->is_correct);

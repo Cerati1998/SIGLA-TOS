@@ -224,12 +224,13 @@ class StepForm extends Component
     }
 
     /**
-     * Mark a series of a verification step as correct or incorrect (criterion 6).
+     * Mark a series of a verification step as correct or incorrect (criterion 6). The browser shows the mark as soon
+     * as it is touched and puts it back when this answers false, because the mark was not saved (T115).
      */
-    public function mark(int $markId, bool $isCorrect, MarkCheckpointSeries $markSeries): void
+    public function mark(int $markId, bool $isCorrect, MarkCheckpointSeries $markSeries): bool
     {
         if ($this->refusedBecauseClosed()) {
-            return;
+            return false;
         }
 
         /** @var User $user */
@@ -241,6 +242,8 @@ class StepForm extends Component
         $markSeries->handle($mark, $isCorrect, $user);
 
         unset($this->steps);
+
+        return true;
     }
 
     /**
