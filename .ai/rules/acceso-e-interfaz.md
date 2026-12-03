@@ -104,3 +104,6 @@ Toda vista nueva tiene su diseño en el lienzo, aprobado por el usuario antes de
 
 ## Cuatro o más acciones de fila
 Excepción a «Acciones de fila»: si una tabla tiene filas con cuatro o más acciones, van en un menú desplegable con el icono y el nombre de cada una. Razón: que la columna no ocupe de más y cada acción se lea.
+
+## Tablas que crecen con el tiempo
+Toda tabla que lleve bitácora, histórico o un volumen de registros que crece con el tiempo se filtra por «Desde» y «Hasta», en hora de Lima, y al abrirla muestra los últimos 30 días, contando hoy. Es un filtro como los demás: se ve como etiqueta y, sin «Desde», muestra todo. Razón: no cargar todo el histórico al abrir.
