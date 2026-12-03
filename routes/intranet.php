@@ -47,6 +47,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     Route::view('gps-devices', 'pages.gps-devices.index')->name('gps-devices.index');
 
+    Route::view('gps-devices/removed', 'pages.gps-devices.removed')->name('gps-devices.removed');
+
     Route::post('gps-devices/available-options', AvailableGpsDeviceOptionsController::class)->name('gps-devices.available-options');
 
     Route::get('gps-devices/{gpsDevice}/photo', [GpsDevicePhotoController::class, 'show'])->withTrashed()->name('gps-devices.photo');
