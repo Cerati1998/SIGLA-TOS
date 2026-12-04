@@ -1,5 +1,5 @@
 <div>
-    <x-wire-modal-card :title="$gpsDeviceAssignmentId === null ? 'Ubicación' : 'Ubicación de '.$this->assignment->gpsDevice->code" width="sm:max-w-4xl" wire:model="openModal">
+    <x-wire-modal-card :title="$gpsDeviceAssignmentId === null ? 'Ubicación' : 'Ubicación de '.$this->assignment->gpsDevice->code" width="sm:max-w-4xl xl:max-w-5xl" wire:model="openModal">
         @if ($gpsDeviceAssignmentId !== null)
             @php
                 $assignment = $this->assignment;
@@ -56,7 +56,7 @@
                 @endif
 
                 <div x-show="hasPoint" x-cloak>
-                    <div wire:ignore x-ref="map" class="z-0 h-[60vh] max-h-117.5 overflow-hidden rounded-control border border-line md:h-115" role="img" aria-label="Mapa con la posición del candado {{ $gpsDevice->code }}"></div>
+                    <div wire:ignore x-ref="map" class="z-0 h-[60vh] max-h-117.5 overflow-hidden rounded-control border border-line md:h-115 md:max-h-none xl:h-135" role="img" aria-label="Mapa con la posición del candado {{ $gpsDevice->code }}"></div>
                 </div>
 
                 @if ($point !== null)
