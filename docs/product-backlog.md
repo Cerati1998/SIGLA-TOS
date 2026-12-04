@@ -1165,6 +1165,8 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   7. Por ahora, cualquier usuario con sesión lo usa. Los roles llegan con H24.
   8. Se usa bien desde el celular.
 - Paquete nuevo: `leaflet` (npm), propuesto y aprobado por el usuario el 2026-12-04.
+- Diseño: «H51 · Ver en mapa el candado de una asignación», «H51 · Estados del mapa del candado» y «H51 · Móvil · Ver en mapa el candado», página «E10 · Candados GPS» del lienzo, aprobados por el usuario el 2026-12-04.
+- Precisiones al construir (2026-12-04): `ConsultarActivoPorIdActivo` no da la velocidad, así que el globo del marcador muestra el código, la dirección y la hora, sin velocidad. Cada consulta también guarda el último reporte del candado, el mismo que muestra la conectividad (H42). El mapa de calles se configura con `MAP_TILE_URL`, y por defecto es OpenStreetMap. En la nueva asignación (H17), el candado no lleva el botón: todavía no está en la asignación.
 - Fuera: el recorrido de una asignación culminada (otra historia, sobre la misma clase del mapa), el mapa en el inventario de candados y en la conectividad (H42), y los comandos al candado.
 - Depende de: H20, H42, H44 y H45.
 
