@@ -69,7 +69,7 @@ export default class MapView {
             return;
         }
 
-        this.route = this.leaflet.polyline(points.map(({ lat, lng }) => [lat, lng]), { color: '#002f7f', weight: 4 }).addTo(this.map);
+        this.route = this.leaflet.polyline(points.map(({ lat, lng }) => [lat, lng]), { color: getComputedStyle(document.documentElement).getPropertyValue('--color-brand').trim(), weight: 4 }).addTo(this.map);
         this.refreshSize();
         this.map.fitBounds(this.route.getBounds(), { padding: [24, 24] });
     }
@@ -93,14 +93,14 @@ export default class MapView {
     }
 
     #pin(muted) {
-        const color = muted ? '#6b7280' : '#002f7f';
+        const color = muted ? 'var(--color-ink-muted)' : 'var(--color-brand)';
 
         return this.leaflet.divIcon({
             className: '',
             iconSize: [34, 44],
             iconAnchor: [17, 44],
             popupAnchor: [0, -40],
-            html: `<svg width="34" height="44" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 0C7.6 0 0 7.4 0 16.6 0 29 17 44 17 44s17-15 17-27.4C34 7.4 26.4 0 17 0Z" fill="${color}"/><circle cx="17" cy="16" r="9" fill="#ffffff"/><rect x="12.5" y="15" width="9" height="7" rx="1.5" fill="${color}"/><path d="M14.3 15v-2.2a2.7 2.7 0 0 1 5.4 0V15" fill="none" stroke="${color}" stroke-width="1.6"/></svg>`,
+            html: `<svg width="34" height="44" viewBox="0 0 34 44" style="color: ${color}" aria-hidden="true"><path d="M17 0C7.6 0 0 7.4 0 16.6 0 29 17 44 17 44s17-15 17-27.4C34 7.4 26.4 0 17 0Z" fill="currentColor"/><circle cx="17" cy="16" r="9" fill="white"/><rect x="12.5" y="15" width="9" height="7" rx="1.5" fill="currentColor"/><path d="M14.3 15v-2.2a2.7 2.7 0 0 1 5.4 0V15" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`,
         });
     }
 
