@@ -153,7 +153,12 @@ Pedido por el usuario el 2026-12-03, al notar que las marcas de las series tarda
 
 ### Historia de E10 sumada el 2026-12-04, urgente
 Pedida por el usuario el 2026-12-04, último día del sprint, y marcada urgente por el Scrum Master (acuerdo 4). Las horas son una propuesta de Claude Code. Su diseño va al lienzo y se aprueba antes de construir. Quién: Claude Code.
-- [ ] **T116** · H51 · Ver en el mapa el candado de una asignación. Construir los criterios de H51: el botón «Ver en mapa» en el detalle de la asignación (H20), solo con el candado en uso; el mapa de Leaflet con OpenStreetMap y la posición que el servidor pide a 24HM cada 60 segundos; los avisos sin señal, sin posición y con error, y la clase reutilizable `resources/js/map-view.js`. Instala `leaflet`, aprobado por el usuario el 2026-12-04. 2 h. Parte de `main`, con T115 fusionada (PR #160).
+- [x] **T116** · H51 · Ver en el mapa el candado de una asignación. Construir los criterios de H51: el botón «Ver en mapa» en el detalle de la asignación (H20), solo con el candado en uso; el mapa de Leaflet con OpenStreetMap y la posición que el servidor pide a 24HM cada 60 segundos; los avisos sin señal, sin posición y con error, y la clase reutilizable `resources/js/map-view.js`. Instala `leaflet`, aprobado por el usuario el 2026-12-04. 2 h. Parte de `main`, con T115 fusionada (PR #160).
+  (Hecho el 2026-12-04 con Claude Code, PR #161.
+  - Tiempo: de la rama (15:07) al último commit de la construcción (15:47, hora de Lima), unas 0.7 h, con el diseño en el lienzo, la revisión en el navegador, el ajuste del modal en pantallas xl y los documentos.
+  - Pruebas: pasan 809 de la suite completa (10 se saltan desde antes), con Pint y Larastan; las 8 de H51 cubren el botón, la consulta cada minuto, la falla de 24HM, «Sin señal», sin ID y sin posición.
+  - El usuario lo probó en local con HBR213, instalado ese día a las 13:00 en una asignación de prueba, y dio su visto bueno ese día.
+  - Pedido por el usuario al probar: en pantallas xl el modal pasa a 1024 px y el mapa a 540 px de alto. Decidió guardar la última posición y seguir con la consulta por HTTP, sin WebSocket.)
 
 ## Total estimado
 | Bloque | Tareas | Horas |
@@ -198,7 +203,7 @@ Ninguna tarea espera un merge. Lo único que frena el trabajo es una decisión p
 | — | T113 · H49 · Consultar los candados | `feature/H49-consultar-candados` | `main` | hecha (PR #158) |
 | — | T114 · H50 · Reporte GPS del candado | `feature/H50-reporte-gps-certificacion` | `main` | hecha (PR #159) |
 | — | T115 · Marcas al instante | `fix/T115-marcas-al-instante` | `main` | hecha |
-| — | T116 · H51 · Candado en el mapa | `feature/H51-mapa-candado` | `main` | diseño aprobado |
+| — | T116 · H51 · Candado en el mapa | `feature/H51-mapa-candado` | `main` | hecha (PR #161) |
 
 - **Orden de merge:** T99 antes de T101.
 - **Si T99 cambia** por la revisión, Claude Code lleva el cambio a la rama de T101 antes de pedir su visto bueno.
