@@ -5,4 +5,5 @@
     ['name' => $certification->container],
 ]">
     <livewire:certifications.details :certification="$certification" />
+    <livewire:certifications.gps-device-location-modal />
 </x-layouts::app>

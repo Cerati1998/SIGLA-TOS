@@ -55,6 +55,12 @@ return [
         'history_timeout' => env('GPS_24HM_HISTORY_TIMEOUT', 40),
     ],
 
+    // The streets of the maps (H51): OpenStreetMap, without a key, with the credit its licence asks for.
+    'map_tiles' => [
+        'url' => env('MAP_TILE_URL', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
+        'attribution' => env('MAP_TILE_ATTRIBUTION', '&copy; <a href="https://www.openstreetmap.org/copyright">colaboradores de OpenStreetMap</a>'),
+    ],
+
     'sigla1' => [
         'url' => env('SIGLA1_API_URL'),
         'token' => env('SIGLA1_API_TOKEN'),

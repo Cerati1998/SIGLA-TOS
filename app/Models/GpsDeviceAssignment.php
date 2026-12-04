@@ -105,6 +105,15 @@ class GpsDeviceAssignment extends Model
     }
 
     /**
+     * Get whether the lock is in use in this assignment, dispatched or installed with its kit: only then it is seen on
+     * the map (H51). A lock in the warehouse is not.
+     */
+    public function isInUse(): bool
+    {
+        return $this->released_at === null && $this->gpsDevice->canBeReassigned() && ! $this->gpsDevice->trashed();
+    }
+
+    /**
      * Limit to the active assignment of the given kit.
      *
      * @param  Builder<$this>  $query

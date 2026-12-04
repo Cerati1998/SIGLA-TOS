@@ -24,6 +24,8 @@
 
 **Pedida por el usuario el 2026-12-03:** H50 (reporte GPS del candado en la certificación, E10), que desarrolla la idea del 2026-12-02. El usuario confirmó sus suposiciones y aprobó su diseño ese día. Se construye en el Sprint 5 (T114). Cambia H20, H44 y H48.
 
+**Pedida por el usuario el 2026-12-04, como urgente (acuerdo 4 del Sprint 4):** H51 (ver en el mapa el candado de una asignación, E10). El usuario confirmó sus suposiciones ese día; su diseño se aprueba en el lienzo antes de construir. Se construye en el Sprint 5 (T116). Cambia H20.
+
 Product Goal: ver `docs/product-goal.md`.
 
 ## Orden de las épicas (aprobado)
@@ -1150,6 +1152,24 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Diseño: «H50 · PDF · Trazabilidad y puntos recorridos», «H50 · PDF · Trazabilidad, hoja siguiente», «H50 · Estados del reporte GPS» y «H50 · Móvil · Reporte GPS en el detalle», página «E10 · Candados GPS» del lienzo, aprobados por el usuario el 2026-12-03.
 - Fuera: el mapa de calles de fondo (pide otro proveedor de mapas), el enlace público de seguimiento de 24HM, los reportes del candado fuera del viaje y los comandos al candado.
 - Depende de: H20, H42, H45, H46 y H48.
+
+**H51 · Ver en el mapa el candado de una asignación** (pedida por el usuario el 2026-12-04, como urgente; suposiciones confirmadas por el usuario ese día; cambia H20)
+- Como usuario de la intranet, quiero ver en un mapa dónde está el candado de una asignación en curso, y que su posición se actualice mientras lo miro, para seguir la unidad sin salir de SIGLA.
+- Criterios de aceptación:
+  1. En el detalle de la asignación (H20), la sección del candado tiene el botón «Ver en mapa». Aparece solo si el candado está en uso en esa asignación: Instalado, o Despachado con el kit de esa asignación. Un candado en bodega (Disponible, En mantenimiento, Retirado o desactivado) no se ve en el mapa.
+  2. El botón abre un mapa de calles (Leaflet con OpenStreetMap, con su crédito) con un marcador en la última posición del candado, su dirección, la hora del reporte y hace cuánto fue.
+  3. Mientras el mapa está abierto, SIGLA consulta 24HM cada 60 segundos y mueve el marcador. La consulta la hace el servidor: las credenciales de 24HM no llegan al navegador.
+  4. Si el candado está «Sin señal» (su último reporte tiene más de 24 horas, H42), el mapa se abre igual con la última posición y el aviso «Sin señal».
+  5. Si 24HM falla, se avisa el motivo y el mapa conserva la última posición. Sin ID de 24HM o sin posición, se avisa en lugar del mapa.
+  6. El mapa es una clase JavaScript reutilizable (`resources/js/map-view.js`), que muestra un punto o un recorrido, para usarla en otros módulos. Leaflet se descarga solo al abrir un mapa.
+  7. Por ahora, cualquier usuario con sesión lo usa. Los roles llegan con H24.
+  8. Se usa bien desde el celular.
+- Paquete nuevo: `leaflet` (npm), propuesto y aprobado por el usuario el 2026-12-04.
+- Diseño: «H51 · Ver en mapa el candado de una asignación», «H51 · Estados del mapa del candado» y «H51 · Móvil · Ver en mapa el candado», página «E10 · Candados GPS» del lienzo, aprobados por el usuario el 2026-12-04.
+- Precisiones al construir (2026-12-04): `ConsultarActivoPorIdActivo` no da la velocidad, así que el globo del marcador muestra el código, la dirección y la hora, sin velocidad. Cada consulta también guarda el último reporte del candado, el mismo que muestra la conectividad (H42). El mapa de calles se configura con `MAP_TILE_URL`, y por defecto es OpenStreetMap. En la nueva asignación (H17), el candado no lleva el botón: todavía no está en la asignación.
+- Decisiones del usuario del 2026-12-04, al probar: el mapa sigue guardando la última posición en el candado, y se actualiza con una petición HTTP cada minuto, sin WebSocket ni Reverb, porque 24HM no avisa cuando el candado reporta y serán unos 4 usuarios a la vez como mucho.
+- Fuera: el recorrido de una asignación culminada (otra historia, sobre la misma clase del mapa), el mapa en el inventario de candados y en la conectividad (H42), y los comandos al candado.
+- Depende de: H20, H42, H44 y H45.
 
 ## Fuera del Product Goal (ideas para después, sin historias)
 - Estimaciones.

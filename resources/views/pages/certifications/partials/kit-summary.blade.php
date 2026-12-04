@@ -29,7 +29,7 @@
         </div>
     </dl>
 
-    @include('pages.certifications.partials.gps-device', ['kit' => $kit, 'withStatus' => false])
+    @include('pages.certifications.partials.gps-device', ['kit' => $kit, 'withStatus' => false, 'withMap' => false])
 
     <div>
         <button type="button" x-on:click="showContents = ! showContents" x-bind:aria-expanded="showContents" class="flex min-h-12 w-full items-center justify-between border-t border-line pt-1 text-base font-medium text-brand">
