@@ -14,6 +14,13 @@
         @if (($withStatus ?? true) && $movement !== null)
             <x-status-badge :variant="$movement->to_status->badgeVariant()">{{ $movement->to_status->label() }}</x-status-badge>
         @endif
+        {{-- Only a lock in use is seen on the map; one in the warehouse is not (H51). --}}
+        @if (($withMap ?? true) && $assignment->isInUse())
+            <flux:button x-on:click="$dispatch('show-gps-device-location', { gpsDeviceAssignmentId: {{ $assignment->id }} })" class="border-brand! text-brand! max-md:h-13 max-md:w-full">
+                <i class="fa-solid fa-location-dot text-sm" aria-hidden="true"></i>
+                Ver en mapa
+            </flux:button>
+        @endif
     </div>
 
     @isset($trip)
