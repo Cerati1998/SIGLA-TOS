@@ -2,7 +2,7 @@
 
 **Estado:** propuesta del 2026-12-07, por aprobar por el Scrum Master.
 **Fechas:** lunes 7 al viernes 11 de diciembre de 2026 (1 semana; la planificación es el lunes 7).
-**Capacidad:** 30 horas en total (10 del Scrum Master, 10 del asistente desarrollador y 10 del colega), como en el Sprint 5. Suposición por confirmar. Unas 2 horas se reservan para los eventos del sprint; quedan unas 28 para tareas.
+**Capacidad:** 30 horas en total (10 del Scrum Master, 10 del asistente desarrollador y 10 del colega), como en el Sprint 5 (confirmada por el usuario el 2026-12-07). Unas 2 horas se reservan para los eventos del sprint; quedan unas 28 para tareas.
 **Unidad de estimación:** horas.
 **Repositorio:** https://github.com/Cerati1998/SIGLA-TOS.git
 **Lienzo de Claude Design:** https://claude.ai/artifact/3zgDe8hgTDesp32V3Shhca
@@ -113,7 +113,7 @@ Ninguna tarea espera un merge. Lo que frena el trabajo son las decisiones de T11
 - El documento «Proceso de certificación de contenedores»: falta decidir la cantidad de fotos por ítem, las fotos extra al final de cada inspección, las cintas numeradas y los tipos de dispositivo que nombra y aún no existen (bolsa de seguridad, precinto GPS y precintos de vacío).
 
 ## Temas a resolver durante el sprint
-- Aprobar este plan, la capacidad y los acuerdos de la retrospectiva del Sprint 5.
+- Aprobar este plan y los acuerdos de la retrospectiva del Sprint 5. (La capacidad la confirmó el usuario el 2026-12-07.)
 - **Definition of Done.** Su punto 1.3 dice que hasta culminar E6 no se validan roles. Con H24 en `main`, toda historia nueva tendría que validar el rol de cada pantalla y acción. Propuesta: actualizar ese punto al cerrar T118; lo decide el usuario.
 - Confirmar si el usuario probó H44 (T107 en `docs/sprint-5.md` dice que sí, sin confirmar).
 - Registrar las horas reales de cada tarea, también el trabajo previo a la rama (acuerdo 1 propuesto).
