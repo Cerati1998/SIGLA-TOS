@@ -2,7 +2,7 @@
 
 **Estado:** propuesta del 2026-12-07, por aprobar por el Scrum Master.
 **Fechas:** lunes 7 al viernes 11 de diciembre de 2026 (1 semana; la planificación es el lunes 7). El martes 8 y el miércoles 9 son feriados y no se trabaja: quedan 3 días hábiles, el lunes 7, el jueves 10 y el viernes 11 (dicho por el usuario el 2026-12-07).
-**Capacidad:** 30 horas en total (10 del Scrum Master, 10 del asistente desarrollador y 10 del colega), como en el Sprint 5 (confirmada por el usuario el 2026-12-07). Unas 2 horas se reservan para los eventos del sprint; quedan unas 28 para tareas. Suposición por confirmar: con los dos feriados, la capacidad baja a 3 de 5 días, unas 18 horas, y unas 16 para tareas.
+**Capacidad:** 24 horas en total, 8 por cada día hábil (lunes 7, jueves 10 y viernes 11), por los feriados del martes 8 y el miércoles 9 (decisión del usuario del 2026-12-07; antes de los feriados se había confirmado 30 h, como en el Sprint 5). Unas 2 horas se reservan para los eventos del sprint; quedan unas 22 para tareas.
 **Unidad de estimación:** horas.
 **Repositorio:** https://github.com/Cerati1998/SIGLA-TOS.git
 **Lienzo de Claude Design:** https://claude.ai/artifact/3zgDe8hgTDesp32V3Shhca
@@ -123,7 +123,7 @@ Sumados por el usuario el 2026-12-07. Las horas son una propuesta de Claude Code
 | Módulo de reportes | T129 | 2 h |
 | **Total** | | **21 h** |
 
-Capacidad para tareas: unas 28 h, y el plan deja unas 7 h de margen. Con los feriados del martes 8 y el miércoles 9, si la capacidad baja a unas 16 h para tareas (suposición por confirmar), el plan se pasa unas 5 h. En ese caso, propuesta de Claude Code: el manual (T120 y T121) se arma en este sprint y se escribe en el siguiente, y T123 pasa al Sprint 7. Así el plan queda en unas 15 h. Lo decide el usuario.
+Capacidad para tareas: unas 22 h. El plan deja 1 h de margen, así que lo que salga de la Review del Sprint 5, de la prueba de los roles o de los pedidos del sprint entra solo si sale otra tarea; lo decide el usuario. Si el plan se atrasa, propuesta de Claude Code: el manual se arma en este sprint (T120) y se escribe en el siguiente (T121), y T123 pasa al Sprint 7.
 
 ## Orden de trabajo
 Ninguna tarea espera un merge. Lo que frena el trabajo son las decisiones de T117, T120, T123, T124 y T127, y la revisión de 24HM (T126).
@@ -164,7 +164,7 @@ Por los feriados, el lunes 7 se avanza lo que no espera al jueves: T126, T124 y 
 - El documento «Proceso de certificación de contenedores»: falta decidir la cantidad de fotos por ítem, las fotos extra al final de cada inspección, las cintas numeradas y los tipos de dispositivo que nombra y aún no existen (bolsa de seguridad, precinto GPS y precintos de vacío).
 
 ## Temas a resolver durante el sprint
-- Aprobar este plan y los acuerdos de la retrospectiva del Sprint 5. La capacidad de 30 h la confirmó el usuario el 2026-12-07; falta confirmar si baja por los feriados del martes 8 y el miércoles 9.
+- Aprobar este plan y los acuerdos de la retrospectiva del Sprint 5. (La capacidad de 24 h la decidió el usuario el 2026-12-07.)
 - **Definition of Done.** Su punto 1.3 dice que hasta culminar E6 no se validan roles. Con H24 en `main`, toda historia nueva tendría que validar el rol de cada pantalla y acción. Propuesta: actualizar ese punto al cerrar T118; lo decide el usuario.
 - Confirmar si el usuario probó H44 (T107 en `docs/sprint-5.md` dice que sí, sin confirmar).
 - Registrar las horas reales de cada tarea, también el trabajo previo a la rama (acuerdo 1 propuesto).
