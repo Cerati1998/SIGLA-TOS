@@ -26,7 +26,7 @@
 
 **Pedida por el usuario el 2026-12-04, como urgente (acuerdo 4 del Sprint 4):** H51 (ver en el mapa el candado de una asignación, E10). El usuario confirmó sus suposiciones ese día; su diseño se aprueba en el lienzo antes de construir. Se construye en el Sprint 5 (T116). Cambia H20.
 
-**Pedida por el usuario el 2026-12-07, al planificar el Sprint 6:** H53 (reservar un candado, E10). El usuario confirmó sus suposiciones ese día (T124); su diseño se aprueba en el lienzo antes de construir. Se construye en el Sprint 6 (T125), a cargo de un colega del equipo. Cambia H40, H44, H47, H48 y H49.
+**Pedida por el usuario el 2026-12-07, al planificar el Sprint 6:** H53 (reservar un candado, E10). El usuario confirmó sus suposiciones y aprobó su diseño en el lienzo ese día (T124). Se construye en el Sprint 6 (T125), a cargo de un colega del equipo. Cambia H40, H44, H47, H48 y H49.
 
 Product Goal: ver `docs/product-goal.md`.
 
@@ -1187,7 +1187,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   8. Se usa bien desde el celular.
 - Decisiones del usuario del 2026-12-07 (T124): solo el motivo escrito; se libera con una acción propia, con motivo, que lo devuelve a Disponible; la reserva no vence.
 - Precisión de Claude Code (2026-12-07): hoy el despacho de kits, la reasignación y el envío a mantenimiento solo aceptan candados Disponibles, así que el estado Reservado ya los bloquea; desactivar y cambiar de sucursal se revisan al construir.
-- Diseño: por hacer en la página «E10 · Candados GPS» del lienzo (las acciones, sus modales con el motivo, la etiqueta, el contador y la versión móvil); el usuario lo aprueba antes de construir.
+- Diseño: «H53 · Inventario con la reserva (cambia H49)», «H53 · Reservar un candado», «H53 · Liberar la reserva», «H53 · Estados de la reserva», «H53 · Móvil · Inventario y menú de un Reservado» y «H53 · Móvil · Reservar un candado», página «E10 · Candados GPS» del lienzo, aprobados por el usuario el 2026-12-07. La etiqueta «Reservado» es azul de la marca, llena, y su contador va justo después de Disponible. En el menú de un Reservado, «Enviar a mantenimiento» y «Desactivar» se ven desactivados con la nota «Libera la reserva primero» (decisión del usuario del 2026-12-07); en «Editar», la sucursal queda bloqueada con la misma nota. En la ficha, cada reserva es un bloque propio del recorrido. El despacho de kits y la reasignación no llevan aviso nuevo: un Reservado no aparece en sus selectores.
 - Fuera: la reserva para alguien en particular, su vencimiento y despachar un candado reservado sin liberarlo.
 - Depende de: H40, H44, H47, H48 y H49.
 

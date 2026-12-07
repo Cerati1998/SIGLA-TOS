@@ -51,15 +51,15 @@ Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas siguen desde T117.
 Sumados por el usuario el 2026-12-07. Las horas son una propuesta de Claude Code. Van al inicio del sprint, antes que H24 y el manual (decisión del usuario del 2026-12-07).
 
 **Reservar un candado (H53, E10)**
-- [ ] **T124** · Armar y aprobar H53 · Reservar un candado. Lo pedido: un dispositivo GPS se reserva con un motivo obligatorio; solo se reserva uno Disponible, y uno Reservado no se puede despachar. Quedan por cerrar con el usuario:
+- [x] **T124** · Armar y aprobar H53 · Reservar un candado. Lo pedido: un dispositivo GPS se reserva con un motivo obligatorio; solo se reserva uno Disponible, y uno Reservado no se puede despachar. Quedan por cerrar con el usuario:
   - si la reserva es para algo (una naviera, un cliente o una certificación) o solo lleva el motivo;
   - cómo se libera, y a qué estado vuelve;
   - si tiene fecha de vencimiento;
   - qué movimientos deja (H44) y cómo se ve en Inventario, sus contadores y la ficha (H49);
   - qué más impide la reserva: desactivar, cambiar de sucursal o ir a mantenimiento.
 
-  Sus pantallas van al lienzo y se aprueban antes de construir. Quién: Scrum Master con Claude Code. 0.5 h. Frena a T125.
-  (Avance del 2026-12-07: el usuario cerró las suposiciones y H53 quedó escrita en el backlog. Falta su diseño en el lienzo, que pasa al colega junto con T125, por decisión del usuario del 2026-12-07.)
+  Sus pantallas van al lienzo y se aprueban antes de construir. Quién: Scrum Master con Claude Code. 0.5 h. Frena a T125. (Hecho el 2026-12-07, PR #___)
+  (Avance del 2026-12-07: el usuario cerró las suposiciones y H53 quedó escrita en el backlog. Al final el diseño se hizo ese mismo día en el lienzo y el usuario lo aprobó, así que T125 recibe H53 con su diseño listo.)
 - [ ] **T125** · H53 · Reservar un candado. Construir lo aprobado en T124: el estado Reservado, la acción de reservar con su motivo, la liberación, sus movimientos y el bloqueo en el despacho masivo de kits (H44) y en la reasignación (H48). Quién: un colega del equipo, no el usuario (decisión del usuario del 2026-12-07). 1.5 h. Empieza con H53 en `main` y su diseño aprobado.
 
 **Alerta de batería baja (H54, E10)**
