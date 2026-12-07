@@ -1,6 +1,6 @@
 # Sprint 6 · SIGLA 2.0 (TOS)
 
-**Estado:** propuesta del 2026-12-07, por aprobar por el Scrum Master.
+**Estado:** aprobado por el Scrum Master el 2026-12-07.
 **Fechas:** lunes 7 al viernes 11 de diciembre de 2026 (1 semana; la planificación es el lunes 7). El martes 8 y el miércoles 9 son feriados y no se trabaja: quedan 3 días hábiles, el lunes 7, el jueves 10 y el viernes 11 (dicho por el usuario el 2026-12-07).
 **Capacidad:** 24 horas en total, 8 por cada día hábil (lunes 7, jueves 10 y viernes 11), por los feriados del martes 8 y el miércoles 9 (decisión del usuario del 2026-12-07; antes de los feriados se había confirmado 30 h, como en el Sprint 5). Unas 2 horas se reservan para los eventos del sprint; quedan unas 22 para tareas.
 **Unidad de estimación:** horas.
@@ -21,7 +21,7 @@ El 2026-12-07, al planificar, el usuario sumó:
 - **Alerta de batería baja.** Revisar en el xservice de 24HM si hay una operación o un indicador de batería baja. Con eso, una tarea programada revisa cada cierto tiempo los dispositivos GPS y avisa los de batería baja por correo y en un componente de notificaciones junto al ícono del perfil.
 - **Módulo de reportes.** Se revisa con el usuario el jueves 10 y el viernes 11.
 
-## Sprint Goal (propuesto)
+## Sprint Goal
 Que cada usuario vea y use solo lo que le corresponde a su rol, con lo que se cierra el Product Goal; cuidar mejor los candados GPS, con su reserva y el aviso de batería baja; tener el manual de SIGLA 2.0 para quienes lo usan, y cerrar los ajustes que dejó el Sprint 5.
 
 ## Historias y trabajo del sprint
@@ -34,7 +34,7 @@ Que cada usuario vea y use solo lo que le corresponde a su rol, con lo que se ci
 - **Módulo de reportes:** revisarlo con el usuario y armar sus historias (T129).
 
 ## Acuerdos de la retrospectiva del Sprint 5
-Propuestos en `docs/sprint-5-report.md` (sección 9.2). Por confirmar con el Scrum Master al aprobar este plan.
+Propuestos en `docs/sprint-5-report.md` (sección 9.2). Confirmados por el usuario el 2026-12-07.
 1. **Medir el trabajo previo.** Anotar la hora de inicio cuando empiezan las preguntas de una historia, no solo cuando se crea la rama.
 2. **Seguir bajando las estimaciones de construcción.** Para una historia ya aprobada y con diseño, estimar la construcción en la mitad de lo que se venía estimando, y estimar aparte el armado y el diseño.
 3. **Lo que sale al probar, siempre como tarea.** También los cambios chicos de la prueba: una línea en el sprint, en la misma rama, con sus horas.
@@ -44,7 +44,7 @@ Propuestos en `docs/sprint-5-report.md` (sección 9.2). Por confirmar con el Scr
 Siguen vigentes los acuerdos del Sprint 4 (tareas sumadas en `main` primero, la marca en el mismo PR y nada de épicas nuevas el último día).
 
 ## Tareas
-Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas siguen desde T117. Las horas son una propuesta de Claude Code, ya con el acuerdo 2 propuesto.
+Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas siguen desde T117. Las horas son una propuesta de Claude Code, ya con el acuerdo 2.
 
 ### Roles y permisos (H24)
 - [ ] **T117** · Armar y aprobar H24 · Roles y permisos. Cerrar con el usuario las suposiciones de H24 en el backlog:
@@ -164,8 +164,8 @@ Por los feriados, el lunes 7 se avanza lo que no espera al jueves: T126, T124 y 
 - El documento «Proceso de certificación de contenedores»: falta decidir la cantidad de fotos por ítem, las fotos extra al final de cada inspección, las cintas numeradas y los tipos de dispositivo que nombra y aún no existen (bolsa de seguridad, precinto GPS y precintos de vacío).
 
 ## Temas a resolver durante el sprint
-- Aprobar este plan y los acuerdos de la retrospectiva del Sprint 5. (La capacidad de 24 h la decidió el usuario el 2026-12-07.)
+- Aprobar este plan y los acuerdos de la retrospectiva del Sprint 5. (Resuelto el 2026-12-07: el usuario aprobó el plan, la capacidad de 24 h y los cinco acuerdos.)
 - **Definition of Done.** Su punto 1.3 dice que hasta culminar E6 no se validan roles. Con H24 en `main`, toda historia nueva tendría que validar el rol de cada pantalla y acción. Propuesta: actualizar ese punto al cerrar T118; lo decide el usuario.
 - Confirmar si el usuario probó H44 (T107 en `docs/sprint-5.md` dice que sí, sin confirmar).
-- Registrar las horas reales de cada tarea, también el trabajo previo a la rama (acuerdo 1 propuesto).
+- Registrar las horas reales de cada tarea, también el trabajo previo a la rama (acuerdo 1).
 - Pendientes que no entran como tarea: si las dos correcciones que salieron al probar T93 se anotan aparte; el recorrido de una asignación terminada en el mapa (idea de H51); el módulo de solicitudes de SIGLA 2.0, para pasar el origen a `web` (T81); los filtros de naviera de las tablas de kits, anuncios y certificaciones, que muestran solo el código, y las horas estimadas de T78 a T92, T94 y T95.
