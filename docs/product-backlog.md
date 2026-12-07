@@ -26,6 +26,8 @@
 
 **Pedida por el usuario el 2026-12-04, como urgente (acuerdo 4 del Sprint 4):** H51 (ver en el mapa el candado de una asignación, E10). El usuario confirmó sus suposiciones ese día; su diseño se aprueba en el lienzo antes de construir. Se construye en el Sprint 5 (T116). Cambia H20.
 
+**Pedida por el usuario el 2026-12-07, al planificar el Sprint 6:** H53 (reservar un candado, E10). El usuario confirmó sus suposiciones ese día (T124); su diseño se aprueba en el lienzo antes de construir. Se construye en el Sprint 6 (T125), a cargo de un colega del equipo. Cambia H40, H44, H47, H48 y H49.
+
 Product Goal: ver `docs/product-goal.md`.
 
 ## Orden de las épicas (aprobado)
@@ -1169,7 +1171,25 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Precisiones al construir (2026-12-04): `ConsultarActivoPorIdActivo` no da la velocidad, así que el globo del marcador muestra el código, la dirección y la hora, sin velocidad. Cada consulta también guarda el último reporte del candado, el mismo que muestra la conectividad (H42). El mapa de calles se configura con `MAP_TILE_URL`, y por defecto es OpenStreetMap. En la nueva asignación (H17), el candado no lleva el botón: todavía no está en la asignación.
 - Decisiones del usuario del 2026-12-04, al probar: el mapa sigue guardando la última posición en el candado, y se actualiza con una petición HTTP cada minuto, sin WebSocket ni Reverb, porque 24HM no avisa cuando el candado reporta y serán unos 4 usuarios a la vez como mucho.
 - Fuera: el recorrido de una asignación culminada (otra historia, sobre la misma clase del mapa), el mapa en el inventario de candados y en la conectividad (H42), y los comandos al candado.
+- Corrección del 2026-12-07 (T126): `ConsultarActivoPorIdActivo` sí trae `Velocidad` y `Rumbo`. El globo sigue sin velocidad; sumarla sería un cambio aparte.
 - Depende de: H20, H42, H44 y H45.
+
+**H53 · Reservar un candado** (pedida por el usuario el 2026-12-07; suposiciones confirmadas por el usuario ese día; cambia H40, H44, H47, H48 y H49)
+- Como usuario de la intranet, quiero reservar un candado disponible con un motivo, para que no salga en un despacho mientras lo guardo para otra cosa.
+- Criterios de aceptación:
+  1. En la lista de candados (Inventario), uno **Disponible** tiene la acción «Reservar». Pide un motivo obligatorio y lo pasa al estado nuevo **Reservado**. Solo se reserva un candado Disponible.
+  2. La reserva lleva solo el motivo escrito: no se enlaza a una naviera, un cliente, una sucursal ni una certificación.
+  3. Un candado Reservado tiene la acción «Liberar reserva». Pide un motivo obligatorio y lo devuelve a **Disponible**. La reserva no vence: sigue hasta que alguien la libera.
+  4. Cada acción deja su movimiento, «Reserva» (Disponible → Reservado) y «Liberación de reserva» (Reservado → Disponible), con quién, cuándo y el motivo. Se ven en Movimientos y en la ficha del candado (H49).
+  5. En Inventario, el candado lleva la etiqueta «Reservado», hay un contador de Reservados, el filtro de estado suma Reservado y «Dónde está» dice «En bodega · reservado», con el motivo de la reserva.
+  6. Mientras está Reservado, el candado no se puede despachar con un kit (H44), entrar en una reasignación (H48), ir a mantenimiento (H47), desactivarse ni cambiar de sucursal (H40). Para eso, primero se libera la reserva.
+  7. Por ahora, cualquier usuario con sesión reserva y libera. El permiso llega con H24 (T118).
+  8. Se usa bien desde el celular.
+- Decisiones del usuario del 2026-12-07 (T124): solo el motivo escrito; se libera con una acción propia, con motivo, que lo devuelve a Disponible; la reserva no vence.
+- Precisión de Claude Code (2026-12-07): hoy el despacho de kits, la reasignación y el envío a mantenimiento solo aceptan candados Disponibles, así que el estado Reservado ya los bloquea; desactivar y cambiar de sucursal se revisan al construir.
+- Diseño: por hacer en la página «E10 · Candados GPS» del lienzo (las acciones, sus modales con el motivo, la etiqueta, el contador y la versión móvil); el usuario lo aprueba antes de construir.
+- Fuera: la reserva para alguien en particular, su vencimiento y despachar un candado reservado sin liberarlo.
+- Depende de: H40, H44, H47, H48 y H49.
 
 ## Fuera del Product Goal (ideas para después, sin historias)
 - Estimaciones.
