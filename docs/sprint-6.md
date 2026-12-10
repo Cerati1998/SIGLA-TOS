@@ -60,7 +60,7 @@ Sumados por el usuario el 2026-12-07. Las horas son una propuesta de Claude Code
 
   Sus pantallas van al lienzo y se aprueban antes de construir. Quién: Scrum Master con Claude Code. 0.5 h. Frena a T125. (Hecho el 2026-12-07, PR #164)
   (Avance del 2026-12-07: el usuario cerró las suposiciones y H53 quedó escrita en el backlog. Al final el diseño se hizo ese mismo día en el lienzo y el usuario lo aprobó, así que T125 recibe H53 con su diseño listo.)
-- [ ] **T125** · H53 · Reservar un candado. Construir lo aprobado en T124: el estado Reservado, la acción de reservar con su motivo, la liberación, sus movimientos y el bloqueo en el despacho masivo de kits (H44) y en la reasignación (H48). Quién: un colega del equipo, no el usuario (decisión del usuario del 2026-12-07). 1.5 h. Empieza con H53 en `main` y su diseño aprobado.
+- [x] **T125** · H53 · Reservar un candado. Construir lo aprobado en T124: el estado Reservado, la acción de reservar con su motivo, la liberación, sus movimientos y el bloqueo en el despacho masivo de kits (H44) y en la reasignación (H48). Quién: el usuario con Claude Code (cambio del usuario del 2026-12-07; antes, un colega del equipo). 1.5 h. Empieza con H53 en `main` y su diseño aprobado. (Hecho el 2026-12-10, PR #166)
 
 **Módulo de reportes**
 - [ ] **T129** · Revisar el módulo de reportes con el usuario el jueves 10 y el viernes 11: qué reportes lleva, para quién, con qué filtros y en qué formato. Lo revisado queda como épica e historias en el backlog, con sus suposiciones; su construcción se planifica en el sprint siguiente, salvo que el usuario decida otra cosa. Incluye lo pendiente del diseño del dashboard y de los reportes gerenciales (daily del 2026-11-27). Quién: Scrum Master con Claude Code. 2 h.
@@ -126,7 +126,7 @@ El lunes 7 se avanza T124 y T125. El jueves 10 empieza la revisión del módulo 
 | Orden | Tarea | Rama | Parte de | Espera |
 | --- | --- | --- | --- | --- |
 | 1 | T124 · Aprobar H53 | `docs/T124-reservar-candado` | `main` | nada |
-| 2 | T125 · H53 · Reservar un candado (colega) | `feature/H53-reservar-candado` | `main` | H53 en `main` y diseño aprobado |
+| 2 | T125 · H53 · Reservar un candado | `feature/H53-reservar-candado` | `main` | H53 en `main` y diseño aprobado |
 | 3 | T129 · Módulo de reportes | `docs/T129-modulo-reportes` | `main` | jueves 10 y viernes 11 |
 | 4 | T122 · Cron en el cPanel | — | — | nada |
 | 5 | T123 · Tablas con Desde y Hasta | `fix/T123-tablas-desde-hasta` | `main` | decisión del usuario |

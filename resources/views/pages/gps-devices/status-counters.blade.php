@@ -1,7 +1,7 @@
 <div
     x-data="gpsDeviceStatusCounters"
     x-on:filter-was-set.window="followFilter"
-    class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6"
+    class="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-7"
 >
     @foreach ($counters as $counter)
         <button

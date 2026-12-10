@@ -15,6 +15,8 @@
     <livewire:gps-devices.create-modal />
     <livewire:gps-devices.edit-modal />
     <livewire:gps-devices.connectivity-modal />
+    <livewire:gps-devices.reservation-modal />
+    <livewire:gps-devices.reservation-release-modal />
     <livewire:gps-devices.maintenance-modal />
     <livewire:gps-devices.maintenance-return-modal />
     <livewire:gps-devices.removal-modal />

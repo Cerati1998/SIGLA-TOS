@@ -43,6 +43,12 @@ class GpsDeviceForm extends Form
     public ?string $branchLockedBy = null;
 
     /**
+     * The note under the branch of a reserved device, which says what to do to change it (H53). Null for the others.
+     */
+    #[Locked]
+    public ?string $branchNote = null;
+
+    /**
      * The addresses of the photo the device already has, to show it when editing.
      */
     #[Locked]
@@ -87,6 +93,7 @@ class GpsDeviceForm extends Form
         $this->savedRentalProviderId = $gpsDevice->rental_provider_id;
         $this->savedBranchId = $gpsDevice->branch_id;
         $this->branchLockedBy = $gpsDevice->isAvailable() ? null : $gpsDevice->status->label();
+        $this->branchNote = $gpsDevice->isReserved() ? 'Libera la reserva primero para cambiar de sucursal.' : null;
         $this->code = $gpsDevice->code;
         $this->monitoringAssetId = (string) $gpsDevice->monitoring_asset_id;
         $this->gpsDeviceModelId = $gpsDevice->gps_device_model_id;
@@ -230,9 +237,13 @@ class GpsDeviceForm extends Form
     {
         $gpsDevice = $this->gpsDeviceId === null ? null : GpsDevice::withTrashed()->findOrFail($this->gpsDeviceId);
 
-        if ($gpsDevice !== null && ! $gpsDevice->isAvailable() && (int) $value !== $gpsDevice->branch_id) {
-            $fail("{$gpsDevice->code} está {$gpsDevice->status->label()}: no se cambia de sucursal hasta que vuelva a estar Disponible.");
+        if ($gpsDevice === null || $gpsDevice->isAvailable() || (int) $value === $gpsDevice->branch_id) {
+            return;
         }
+
+        $fail($gpsDevice->isReserved()
+            ? "{$gpsDevice->code} está Reservado: libera la reserva primero para cambiar de sucursal."
+            : "{$gpsDevice->code} está {$gpsDevice->status->label()}: no se cambia de sucursal hasta que vuelva a estar Disponible.");
     }
 
     /**

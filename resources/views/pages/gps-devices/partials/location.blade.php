@@ -1,4 +1,4 @@
-{{-- Where a lock is: the kit and the container it is with, or was with until it was removed, or its maintenance (H49). --}}
+{{-- Where a lock is: the kit and the container it is with, or was with until it was removed, its maintenance (H49) or its reservation in the warehouse (H53). --}}
 @php
     $kit = $gpsDevice->kit();
     $certification = $gpsDevice->certification();
@@ -7,6 +7,13 @@
 
 @if ($gpsDevice->trashed())
     <span class="text-ink-muted">—</span>
+@elseif ($gpsDevice->isReserved())
+    <span class="flex flex-col">
+        <span>En bodega · reservado</span>
+        @if ($gpsDevice->reservation !== null)
+            <small class="max-w-64 truncate text-[0.8125rem] text-ink-muted" title="{{ $gpsDevice->reservation->reason }}">{{ $gpsDevice->reservation->reason }}</small>
+        @endif
+    </span>
 @elseif ($maintenance !== null)
     <span class="flex flex-col">
         <span>{{ $maintenance->expected_return_on === null ? 'Sin retorno previsto' : 'Vuelve '.$maintenance->expected_return_on->format('d/m/Y') }}</span>

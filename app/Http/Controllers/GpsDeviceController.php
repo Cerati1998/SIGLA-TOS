@@ -13,7 +13,7 @@ class GpsDeviceController extends Controller
      */
     public function show(GpsDevice $gpsDevice, DescribeGpsDeviceHistory $describeGpsDeviceHistory): View
     {
-        $gpsDevice->load(['gpsDeviceModel.brand', 'rentalProvider', 'branch', 'activeAssignment.kit.certification', 'removal.assignment.kit', 'removal.certification', 'currentMaintenance.provider']);
+        $gpsDevice->load(['gpsDeviceModel.brand', 'rentalProvider', 'branch', 'activeAssignment.kit.certification', 'removal.assignment.kit', 'removal.certification', 'currentMaintenance.provider', 'reservation.user']);
 
         return view('pages.gps-devices.show', [
             'gpsDevice' => $gpsDevice,

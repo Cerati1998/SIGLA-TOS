@@ -17,7 +17,7 @@ use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Describe where a GPS lock has been (H49): its trips, one for each assignment to a kit, with their milestones, and its
- * maintenances between them, the last one first. The milestones are in order; the certification, the checkpoint and the
+ * maintenances and reservations (H53) between them, the last one first. The milestones are in order; the certification, the checkpoint and the
  * reinspection are of the unit and come from their own records, and the others are movements of the lock.
  *
  * @phpstan-type Milestone array{at: CarbonInterface, title: string, url: string|null, badge: array{label: string, variant: string}|null, detail: string, isMovement: bool}
@@ -50,6 +50,7 @@ class DescribeGpsDeviceHistory
         $entries = [
             ...$assignments->values()->map(fn (GpsDeviceAssignment $assignment, int $index): array => $this->trip($assignment, $index + 1))->all(),
             ...$maintenances->map(fn (GpsDeviceMaintenance $maintenance): array => $this->maintenance($maintenance))->all(),
+            ...$this->reservations($gpsDevice->reservationMovements()->with('user')->get()),
         ];
         usort($entries, fn (array $first, array $second): int => $second['startedAt'] <=> $first['startedAt']);
 
@@ -296,6 +297,70 @@ class DescribeGpsDeviceHistory
             'isOverdue' => $maintenance->isOverdue(),
             'milestones' => $milestones,
         ];
+    }
+
+    /**
+     * Get one entry for each reservation, with its release when it was released (H53).
+     *
+     * @param  Collection<int, GpsDeviceMovement>  $movements
+     * @return list<Entry>
+     */
+    private function reservations(Collection $movements): array
+    {
+        $entries = [];
+        $reservation = null;
+
+        foreach ($movements as $movement) {
+            if ($movement->type === GpsDeviceMovementType::Reservation) {
+                $reservation = $movement;
+                $entries[] = $this->reservation($movement, null);
+            } elseif ($reservation !== null) {
+                $entries[array_key_last($entries)] = $this->reservation($reservation, $movement);
+                $reservation = null;
+            }
+        }
+
+        return $entries;
+    }
+
+    /**
+     * @return Entry
+     */
+    private function reservation(GpsDeviceMovement $reservation, ?GpsDeviceMovement $release): array
+    {
+        $startedAt = $reservation->created_at ?? now();
+        $milestones = array_map(fn (GpsDeviceMovement $movement): array => [
+            'at' => $movement->created_at ?? now(),
+            'title' => $movement->title(),
+            'url' => null,
+            'badge' => null,
+            'detail' => $this->join([$movement->happenedAt(), $movement->user->name, $this->reason($movement)]),
+            'isMovement' => true,
+        ], $release === null ? [$reservation] : [$reservation, $release]);
+
+        if ($release === null) {
+            $period = "Desde el {$this->day($startedAt)}";
+        } else {
+            $releasedAt = $release->created_at ?? now();
+            $days = (int) $this->localDay($startedAt)->diffInDays($this->localDay($releasedAt));
+            $period = "{$this->day($startedAt)} a {$this->day($releasedAt)} · ".trans_choice('{1} :count día|[0,*] :count días', $days);
+        }
+
+        return [
+            'startedAt' => $startedAt,
+            'title' => 'Reserva',
+            'period' => $period,
+            'isOverdue' => false,
+            'milestones' => $milestones,
+        ];
+    }
+
+    /**
+     * Get the start of the day in Lima of a moment, to count whole days.
+     */
+    private function localDay(CarbonInterface $at): CarbonInterface
+    {
+        return $at->copy()->timezone(config('app.display_timezone'))->startOfDay();
     }
 
     private function day(CarbonInterface $at): string
