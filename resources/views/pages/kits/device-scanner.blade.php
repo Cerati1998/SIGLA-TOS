@@ -99,7 +99,7 @@
                             @include('pages.kits.partials.scan-icon')
                             <span class="flex min-w-0 flex-1 flex-col gap-0.5">
                                 <strong class="font-semibold break-all" x-text="scan.serialNumber"></strong>
-                                <small class="text-[0.8125rem]" :class="scan.state === 'added' || scan.state === 'pending' ? 'text-ink-muted' : 'text-badge-danger-ink'" x-text="scan.message"></small>
+                                <small class="text-caption" :class="scan.state === 'added' || scan.state === 'pending' ? 'text-ink-muted' : 'text-badge-danger-ink'" x-text="scan.message"></small>
                             </span>
                             <flux:button size="sm" x-show="scan.state === 'failed'" x-on:click="retry(scan)" class="max-md:h-11">
                                 <i class="fa-solid fa-rotate-right text-sm" aria-hidden="true"></i>

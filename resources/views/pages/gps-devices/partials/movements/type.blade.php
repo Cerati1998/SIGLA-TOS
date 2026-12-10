@@ -11,6 +11,6 @@
 <span class="flex max-w-64 flex-col">
     <span>{{ $movement->title() }}</span>
     @foreach ($details as $detail)
-        <small class="truncate text-[0.8125rem] text-ink-muted" title="{{ $detail }}">{{ $detail }}</small>
+        <small class="truncate text-caption text-ink-muted" title="{{ $detail }}">{{ $detail }}</small>
     @endforeach
 </span>

@@ -17,7 +17,7 @@
                 class="inline-flex h-13 w-full items-center justify-center rounded-control bg-brand px-4 text-base font-medium text-white disabled:opacity-50 md:h-10.25">
                 Candado retirado
             </button>
-            <p class="m-0 text-[13px] text-ink-muted">Opcional: si no lo confirmas, queda Retirado al cerrar el checkpoint, como asumido.</p>
+            <p class="m-0 text-caption text-ink-muted">Opcional: si no lo confirmas, queda Retirado al cerrar el checkpoint, como asumido.</p>
         </div>
     @endif
 </div>

@@ -10,12 +10,12 @@
 @elseif ($maintenance !== null)
     <span class="flex flex-col">
         <span>{{ $maintenance->expected_return_on === null ? 'Sin retorno previsto' : 'Vuelve '.$maintenance->expected_return_on->format('d/m/Y') }}</span>
-        <small class="text-[0.8125rem] text-ink-muted">Salió {{ $maintenance->departed_on->format('d/m/Y') }}</small>
+        <small class="text-caption text-ink-muted">Salió {{ $maintenance->departed_on->format('d/m/Y') }}</small>
     </span>
 @elseif ($kit !== null)
     <span class="flex flex-col">
         <span>{{ $kit->pouch_code }}</span>
-        <small class="text-[0.8125rem] text-ink-muted">
+        <small class="text-caption text-ink-muted">
             @if ($certification === null)
                 <em>Sin contenedor</em>
             @elseif ($withLink ?? false)
