@@ -60,7 +60,7 @@ Sumados por el usuario el 2026-12-07. Las horas son una propuesta de Claude Code
 
   Sus pantallas van al lienzo y se aprueban antes de construir. Quién: Scrum Master con Claude Code. 0.5 h. Frena a T125. (Hecho el 2026-12-07, PR #164)
   (Avance del 2026-12-07: el usuario cerró las suposiciones y H53 quedó escrita en el backlog. Al final el diseño se hizo ese mismo día en el lienzo y el usuario lo aprobó, así que T125 recibe H53 con su diseño listo.)
-- [ ] **T125** · H53 · Reservar un candado. Construir lo aprobado en T124: el estado Reservado, la acción de reservar con su motivo, la liberación, sus movimientos y el bloqueo en el despacho masivo de kits (H44) y en la reasignación (H48). Quién: el usuario con Claude Code (cambio del usuario del 2026-12-07; antes, un colega del equipo). 1.5 h. Empieza con H53 en `main` y su diseño aprobado.
+- [x] **T125** · H53 · Reservar un candado. Construir lo aprobado en T124: el estado Reservado, la acción de reservar con su motivo, la liberación, sus movimientos y el bloqueo en el despacho masivo de kits (H44) y en la reasignación (H48). Quién: el usuario con Claude Code (cambio del usuario del 2026-12-07; antes, un colega del equipo). 1.5 h. Empieza con H53 en `main` y su diseño aprobado. (Hecho el 2026-12-10, PR #166)
 
 **Alerta de batería baja (H54, E10)**
 - [x] **T126** · 24HM · Batería baja. Revisar en el WSDL del xservice de 24HM si hay una operación, un campo o una alerta de batería baja (hoy SIGLA ya guarda el voltaje de alimentación, `VoltajeAlimentacion`, del último reporte), y probarlo con un candado real. Lo encontrado se anota en H54 y define cómo se arma. Quién: Claude Code. 0.5 h. Frena a T127.
