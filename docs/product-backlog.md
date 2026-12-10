@@ -131,17 +131,107 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   11. La lista muestra la sucursal de cada usuario y se filtra por ella, también por una desactivada (pedido por el usuario el 2026-11-04).
   12. Al crear un usuario con DNI, el sistema consulta el servicio externo como en H10 (al completar los 8 dígitos o con el botón de la lupa) y completa el nombre. Se puede corregir y, si el servicio falla, se llena a mano. No se consulta al editar ni con otros tipos de documento (decidido por el usuario el 2026-11-04). El nombre se completa como "Nombres Apellidos", con mayúscula inicial en cada palabra, y en el modal de usuario el tipo y el número de documento van antes del nombre (confirmado por el usuario el 2026-11-09; T31 del Sprint 2).
 
-**H24 · Roles y permisos** (propuesta del 2026-11-03, sin aprobar; se construye al culminar E6)
-- Como admin, quiero asignar un rol a cada usuario, para que cada persona vea y use solo lo que le corresponde.
+**H24 · Roles y permisos** (propuesta del 2026-11-03; decisiones del usuario del 2026-12-10 en T117, sobre la planilla de permisos que llenó la jefatura el 2026-12-07; diseño pendiente en el lienzo)
+- Como admin, quiero asignar un rol a cada usuario y decidir qué puede hacer cada rol, para que cada persona vea y use solo lo que le corresponde.
 - Criterios de aceptación:
-  1. El admin asigna y cambia el rol de un usuario (admin, supervisor, usuario de bodega, inspector certificado, inspector checkpoint).
-  2. Solo el admin ve y usa la pantalla de usuarios.
-  3. Cada pantalla y cada acción validan el rol en el servidor.
-  4. Las pantallas de empresa y sucursales (H27) se protegen con un permiso de acceso (indicado por el usuario el 2026-11-04).
-  5. Las pantallas de líneas navieras y proveedores (H09, H10) quedan solo para el admin. La de tipos de dispositivo (H06) queda para el admin y el usuario de bodega, y solo el admin desactiva (T21, 2026-11-04).
-  6. Por definir: qué rol puede anular la asignación de un kit (H32) y qué rol puede descartar dispositivos de un lote (T65). Pedido por el usuario el 2026-11-20.
+  1. Cada usuario tiene un solo rol. El Administrador lo asigna y lo cambia en la pantalla de usuarios (H04). Los roles iniciales son Administrador, Supervisor, Usuario de bodega, Inspector certificado e Inspector checkpoint.
+  2. Los permisos iniciales de cada rol son los de la tabla de abajo.
+  3. Hay una pantalla de roles, con el permiso «Gestionar roles», que tiene solo el Administrador (decisión del usuario del 2026-12-10). En ella:
+     - se ve la lista de roles, cada uno con cuántos usuarios lo tienen;
+     - se editan los permisos de un rol con casillas agrupadas por módulo, con el mismo texto de «Qué puede hacer» de la tabla;
+     - se crea un rol nuevo, con su nombre y sus permisos;
+     - se cambia el nombre de un rol;
+     - se elimina un rol solo si ningún usuario lo tiene. El rol Administrador no se elimina.
+  4. Los permisos no se crean desde la pantalla: los define el sistema, porque cada uno está programado en su pantalla y su acción.
+  5. El Administrador no tiene todos los permisos por defecto: arranca con los de la tabla, y puede marcarse otros en la pantalla de roles. En el rol Administrador, «Gestionar roles» y «Gestionar usuarios» vienen marcados y no se pueden desmarcar, para que nadie quede fuera (decisión del usuario del 2026-12-10).
+  6. El Inspector certificado ve solo las certificaciones que hizo él, y el Inspector checkpoint solo los checkpoints que hizo él. El Administrador y el Supervisor ven los de todos (decisión del usuario del 2026-12-10).
+  7. Menú: se ocultan las opciones sin permiso, y un grupo que se queda vacío se oculta entero. Botones de acción: se ocultan los que el usuario no puede usar, no se muestran desactivados. Se hace con `@can` en las vistas (decisión del usuario del 2026-12-10).
+  8. Cada ruta y cada acción de Livewire validan el permiso en el servidor, porque `@can` solo oculta.
+  9. Quien entra por la dirección a una pantalla que no le toca ve una página propia en español, con el diseño de SIGLA, el mensaje «No tienes permiso para ver esta página» y el botón «Ir al inicio» (decisión del usuario del 2026-12-10).
+  10. Los atajos para crear un registro de otro maestro sin salir de la pantalla (un proveedor desde Trabajadores, Modelos de GPS o Dispositivos GPS; un modelo de GPS desde Dispositivos GPS; un cliente desde el despacho a granel) aparecen solo si el usuario tiene también el permiso de registrar ese maestro (decisión del usuario del 2026-12-10).
+  11. Sin el permiso de datos personales, el DNI y el brevete del conductor y el documento del trabajador se ven ocultos.
+  12. Quien puede consultar una pantalla ve también sus fotos.
+  13. Sin permiso, cualquier usuario con sesión inicia y cierra sesión, recupera su contraseña, usa su perfil y su seguridad, y ve el Inicio.
+  14. Los roles y permisos los carga el seeder `RolesAndPermissionsSeeder`, que usa `DatabaseSeeder` y que también llama una migración, para que lleguen a producción con el despliegue. La migración da el rol Administrador al usuario admin actual. El seeder crea lo que falta, pero los permisos de un rol los asigna solo al crear ese rol, para no pisar lo que el Administrador cambie en pantalla. Un permiso nuevo en una historia futura llega con su propia migración (decisión del usuario del 2026-12-10).
+  15. Al desplegar, los demás usuarios no tienen rol y solo ven el Inicio, hasta que el Administrador les asigne uno (T119).
+  16. Las pantallas se usan bien desde el celular.
 - Usa `laravel-permission`, que se instala recién en esta historia (indicado por el usuario el 2026-11-03).
-- Supuesto: un rol por usuario.
+- Resuelve los pendientes de los criterios anteriores: la empresa y las sucursales quedan solo para el Administrador (antes criterio 4); el Supervisor también registra y modifica proveedores y tipos de dispositivo, y desactivarlos sigue siendo solo del Administrador (antes criterio 5, cambiado por la jefatura y confirmado por el usuario el 2026-12-10); anulan asignaciones (H32) el Administrador, el Supervisor y el Inspector certificado, y descartan dispositivos (T65) el Administrador, el Supervisor y el Usuario de bodega (antes criterio 6).
+- Resuelve también: reabrir una certificación (daily del 2026-11-27) es del Administrador y el Supervisor; la retención de fotos (H43) es solo del Administrador, con los datos de la empresa.
+- Cambia: H04 (el rol del usuario), H27 (criterio 8) y H35 (criterio 11), que hasta ahora dejaban todo a cualquier usuario con sesión.
+- Fuera: varios roles por usuario, crear permisos desde la pantalla y un Inicio distinto por rol.
+- Diseño pendiente en el lienzo: el rol en la pantalla de usuarios, la pantalla de roles y la página «sin permiso».
+
+Permisos iniciales por rol. Adm: Administrador; Sup: Supervisor; Bod: Usuario de bodega; IC: Inspector certificado; ICh: Inspector checkpoint.
+
+| Módulo | Qué puede hacer | Adm | Sup | Bod | IC | ICh |
+|---|---|:-:|:-:|:-:|:-:|:-:|
+| Bodega · Ingresos | Consultar los ingresos de dispositivos | ✔ | ✔ | ✔ | | |
+| Bodega · Ingresos | Registrar un ingreso de dispositivos | ✔ | ✔ | ✔ | | |
+| Bodega · Ingresos | Modificar un ingreso y corregir sus lotes | ✔ | ✔ | ✔ | | |
+| Bodega · Ingresos | Aprobar un lote | ✔ | ✔ | ✔ | | |
+| Bodega · Ingresos | Descartar un dispositivo | ✔ | ✔ | ✔ | | |
+| Bodega · Ingresos | Buscar un dispositivo por su número de serie | ✔ | ✔ | ✔ | | |
+| Bodega · Kits | Consultar kits | ✔ | ✔ | ✔ | | |
+| Bodega · Kits | Armar kits | ✔ | ✔ | ✔ | | |
+| Bodega · Kits | Crear y modificar tipos de kit | ✔ | ✔ | ✔ | | |
+| Bodega · Kits | Desactivar o reactivar tipos de kit | ✔ | ✔ | ✔ | | |
+| Bodega · Dispositivos GPS | Consultar dispositivos GPS, con su ficha, sus movimientos y los retirados | ✔ | ✔ | ✔ | | |
+| Bodega · Dispositivos GPS | Registrar y modificar dispositivos GPS | ✔ | ✔ | ✔ | | |
+| Bodega · Dispositivos GPS | Desactivar o reactivar dispositivos GPS | ✔ | ✔ | ✔ | | |
+| Bodega · Dispositivos GPS | Probar si un GPS está reportando | ✔ | ✔ | ✔ | | |
+| Bodega · Dispositivos GPS | Confirmar el retorno de un candado a bodega | ✔ | ✔ | ✔ | | |
+| Bodega · Dispositivos GPS | Enviar un candado a mantenimiento y registrar su regreso | ✔ | ✔ | ✔ | | |
+| Bodega · Dispositivos GPS | Reasignar el candado de un kit despachado | ✔ | ✔ | ✔ | | |
+| Bodega · Dispositivos GPS | Retirar un candado desde el inventario | ✔ | ✔ | ✔ | | |
+| Bodega · Dispositivos GPS | Reservar un candado y liberar la reserva | ✔ | ✔ | ✔ | | |
+| Bodega · Despachos | Consultar despachos | ✔ | ✔ | ✔ | | |
+| Bodega · Despachos | Despachar kits, con su candado | ✔ | ✔ | ✔ | | |
+| Bodega · Despachos | Despachar dispositivos sueltos (a granel) | ✔ | ✔ | ✔ | | |
+| Certificación · Inspección | Consultar una solicitud de retiro | | | | ✔ | |
+| Certificación · Inspección | Iniciar una certificación | | | | ✔ | |
+| Certificación · Inspección | Hacer la inspección interna y externa, también la de una reinspección | | | | ✔ | |
+| Certificación · Inspección | Reemplazar un dispositivo del kit | | | | ✔ | |
+| Certificación · Inspección | Cerrar una certificación o una reinspección | | | | ✔ | |
+| Certificación · Inspección | Confirmar que el candado quedó instalado | | | | ✔ | |
+| Certificación · Inspección | Reabrir una certificación cerrada | ✔ | ✔ | | | |
+| Certificación · Inspección | Anular la asignación de un kit | ✔ | ✔ | | ✔ | |
+| Certificación · Inspección | Consultar certificaciones, con su PDF, su reporte GPS y el mapa del candado | ✔ | ✔ | | ✔ (solo las suyas) | |
+| Certificación · Inspección | Ver las certificaciones de todos los inspectores | ✔ | ✔ | | | |
+| Certificación · Checkpoint | Registrar el checkpoint de una unidad, con el retiro del candado | | | | | ✔ |
+| Certificación · Checkpoint | Iniciar una reinspección desde el checkpoint | | | | | ✔ |
+| Certificación · Checkpoint | Consultar checkpoints | ✔ | ✔ | | | ✔ (solo los suyos) |
+| Certificación · Checkpoint | Ver los checkpoints de todos los inspectores | ✔ | ✔ | | | |
+| Datos maestros | Registrar y modificar líneas navieras | ✔ | | | | |
+| Datos maestros | Desactivar o reactivar líneas navieras | ✔ | | | | |
+| Datos maestros | Registrar y modificar proveedores | ✔ | ✔ | | | |
+| Datos maestros | Desactivar o reactivar proveedores | ✔ | | | | |
+| Datos maestros | Registrar y modificar clientes | ✔ | ✔ | | | |
+| Datos maestros | Desactivar o reactivar clientes | ✔ | ✔ | | | |
+| Datos maestros | Registrar y modificar trabajadores | ✔ | | | | |
+| Datos maestros | Desactivar o reactivar trabajadores | ✔ | | | | |
+| Datos maestros | Registrar y modificar zonas de patio | ✔ | | | | |
+| Datos maestros | Desactivar o reactivar zonas de patio | ✔ | | | | |
+| Datos maestros | Registrar y modificar tipos de dispositivo de seguridad | ✔ | ✔ | ✔ | | |
+| Datos maestros | Desactivar o reactivar tipos de dispositivo de seguridad | ✔ | | | | |
+| Datos maestros | Registrar y modificar modelos de GPS | ✔ | ✔ | ✔ | | |
+| Datos maestros | Desactivar o reactivar modelos de GPS | ✔ | | | | |
+| Datos maestros | Registrar y modificar secciones de certificación | ✔ | ✔ | | | |
+| Datos maestros | Desactivar o reactivar secciones de certificación | ✔ | ✔ | | | |
+| Datos maestros | Registrar y modificar transportistas y sus conductores | ✔ | ✔ | | | |
+| Datos maestros | Desactivar o reactivar transportistas y sus conductores | ✔ | ✔ | | | |
+| Datos maestros | Registrar y modificar vehículos | ✔ | ✔ | | | |
+| Datos maestros | Desactivar o reactivar vehículos | ✔ | ✔ | | | |
+| Datos maestros | Registrar y modificar carrocerías | ✔ | ✔ | | | |
+| Datos maestros | Desactivar o reactivar carrocerías | ✔ | ✔ | | | |
+| Datos personales | Ver el DNI y el brevete de los conductores | ✔ | ✔ | | | |
+| Datos personales | Ver el documento de identidad de los trabajadores | ✔ | ✔ | | | |
+| Administración | Gestionar usuarios | ✔ (fijo) | | | | |
+| Administración | Gestionar roles | ✔ (fijo) | | | | |
+| Administración | Gestionar sucursales | ✔ | | | | |
+| Administración | Modificar los datos de la empresa, incluida la retención de fotos | ✔ | | | | |
+
+Cambios frente a la planilla, decididos por el usuario el 2026-12-10: el Inspector certificado consulta sus certificaciones; el Administrador también consulta checkpoints y ve los de todos, y el Supervisor los consulta; iniciar una reinspección queda solo para el Inspector checkpoint, porque el Inspector certificado la hace y la cierra; se suman «Gestionar roles» y las acciones de candados GPS posteriores a la planilla.
 
 **H27 · Modificar la empresa y gestionar sus sucursales** (propuesta del 2026-11-04, aprobada el 2026-11-13, ya construida; las sucursales se sumaron a pedido del usuario el 2026-11-04)
 - Como admin, quiero modificar los datos de la empresa, incluidos los de facturación electrónica, para mantenerlos correctos y tenerlos listos si el producto llega a facturar.
