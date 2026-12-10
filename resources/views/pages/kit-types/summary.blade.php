@@ -31,7 +31,7 @@
 
         <template x-for="device in selected" x-bind:key="'preview-' + device.id">
             <div class="flex flex-col gap-1">
-                <div class="flex justify-between gap-2 text-[13px]">
+                <div class="flex justify-between gap-2 text-caption">
                     <span x-text="device.name"></span>
                     <span class="text-ink-muted" x-text="'0 de ' + device.quantity"></span>
                 </div>

@@ -146,7 +146,7 @@
         <ul x-show="lots.length > 0 || savedLotsCount > 0" class="m-0 flex list-none flex-col gap-2.5 p-5.25 md:hidden">
             @foreach ($savedLots as $savedLot)
                 <li wire:key="saved-lot-card-{{ $savedLot->id }}" class="flex flex-col gap-0.5 rounded-card border border-line bg-surface p-3 text-sm text-ink-muted">
-                    <strong class="text-[0.9375rem]">{{ $loop->iteration }} · {{ $savedLot->securityDeviceType->name }}</strong>
+                    <strong class="text-lead">{{ $loop->iteration }} · {{ $savedLot->securityDeviceType->name }}</strong>
                     <span>{{ $savedLot->serialNumber($savedLot->series_start) }} a {{ $savedLot->serialNumber($savedLot->series_end) }}</span>
                     <span>{{ number_format($savedLot->quantity, 0, ',', ' ') }} dispositivos · Guardado</span>
                 </li>
@@ -155,7 +155,7 @@
             <template x-for="(lot, index) in lots" x-bind:key="'card-' + index">
                 <li class="flex items-center gap-3 rounded-card border border-line p-3 text-sm" x-bind:class="{ 'bg-badge-danger': isColliding(index) }">
                     <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                        <strong class="text-[0.9375rem]" x-text="(savedLotsCount + index + 1) + ' · ' + typeName(lot)"></strong>
+                        <strong class="text-lead" x-text="(savedLotsCount + index + 1) + ' · ' + typeName(lot)"></strong>
                         <span x-text="serialNumber(lot, lot.seriesStart) + ' a ' + serialNumber(lot, lot.seriesEnd)"></span>
                         <span class="text-ink-muted" x-text="quantityLabel(lot) + ' dispositivos' + (lot.notes ? ' · ' + lot.notes : '')"></span>
                     </span>

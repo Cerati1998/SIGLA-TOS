@@ -35,14 +35,14 @@
                 @foreach ($data as $label => $value)
                     <div class="flex flex-col gap-0.5">
                         <dt class="text-xs tracking-wider text-ink-muted uppercase">{{ $label }}</dt>
-                        <dd class="m-0 text-[0.9375rem] font-medium">{{ $value }}</dd>
+                        <dd class="m-0 text-lead font-medium">{{ $value }}</dd>
                     </div>
                 @endforeach
             </dl>
             @if ($bulkDispatch->notes !== null)
                 <div class="flex flex-col gap-0.5">
                     <span class="text-xs tracking-wider text-ink-muted uppercase">Observación</span>
-                    <p class="m-0 text-[0.9375rem]">{{ $bulkDispatch->notes }}</p>
+                    <p class="m-0 text-lead">{{ $bulkDispatch->notes }}</p>
                 </div>
             @endif
         </section>
@@ -57,7 +57,7 @@
                     @foreach ($assignment as $label => $value)
                         <div class="flex flex-col gap-0.5">
                             <dt class="text-xs tracking-wider text-ink-muted uppercase">{{ $label }}</dt>
-                            <dd class="m-0 text-[0.9375rem] font-medium">{{ $value }}</dd>
+                            <dd class="m-0 text-lead font-medium">{{ $value }}</dd>
                         </div>
                     @endforeach
                 </dl>
@@ -74,7 +74,7 @@
                 </div>
                 <ul class="m-0 flex list-none flex-wrap gap-1.5 p-0">
                     @foreach ($type['serialNumbers'] as $serialNumber)
-                        <li class="rounded-control border border-line bg-white px-2 py-0.75 text-[0.8125rem] tabular-nums">{{ $serialNumber }}</li>
+                        <li class="rounded-control border border-line bg-white px-2 py-0.75 text-caption tabular-nums">{{ $serialNumber }}</li>
                     @endforeach
                 </ul>
             </section>

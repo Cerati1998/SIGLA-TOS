@@ -13,7 +13,7 @@
 <div wire:key="reinspection-{{ $reinspection->id }}" class="flex flex-col gap-2.5 rounded-r-lg border-l-4 border-highlight bg-badge-warning px-4 py-3.5 text-sm">
     <div class="flex flex-wrap items-center gap-2.5">
         <x-status-badge variant="highlight">Reinspección {{ $round }}</x-status-badge>
-        <strong class="text-[15px]">{{ $reinspection->isClosed() ? 'Cerrada' : 'Abierta' }}</strong>
+        <strong class="text-lead">{{ $reinspection->isClosed() ? 'Cerrada' : 'Abierta' }}</strong>
     </div>
 
     <dl class="m-0 flex flex-col gap-2.5 md:gap-2">

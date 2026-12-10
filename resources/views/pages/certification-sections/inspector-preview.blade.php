@@ -5,7 +5,7 @@
 
         <div class="flex flex-col gap-2.5 rounded-card bg-white p-3.5 shadow-card">
             <div class="flex items-center justify-between gap-2">
-                <span class="text-[13px] text-ink-muted" x-text="isCheckpoint ? 'Paso del checkpoint' : 'Paso de la certificación'"></span>
+                <span class="text-caption text-ink-muted" x-text="isCheckpoint ? 'Paso del checkpoint' : 'Paso de la certificación'"></span>
                 <x-status-badge variant="info" x-show="! isCheckpoint && typeLabels[$wire.form.type]" x-text="typeLabels[$wire.form.type]"></x-status-badge>
                 <x-status-badge variant="info" x-show="isVerification" x-cloak>Verificación</x-status-badge>
             </div>
@@ -13,7 +13,7 @@
             <strong class="font-heading text-lg font-medium text-brand" x-text="$wire.form.name || 'Nombre de la sección'"></strong>
 
             <div x-show="! isCheckpoint && rows.length > 0" class="flex flex-col gap-1.5">
-                <span class="text-[13px] font-medium text-ink">Coloca:</span>
+                <span class="text-caption font-medium text-ink">Coloca:</span>
                 <template x-for="device in rows" x-bind:key="'preview-' + device.id">
                     <div class="flex items-center gap-2 text-sm">
                         <span class="min-w-6.5 font-heading font-medium text-brand" x-text="(parseInt(device.quantity) || 0) + ' ×'"></span>

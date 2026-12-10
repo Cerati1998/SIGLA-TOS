@@ -29,6 +29,8 @@
     --text-h2--line-height: 1.2;
     --text-h3: 1.25rem;
     --text-h3--line-height: 1.2;
+    --text-caption: 0.8125rem;
+    --text-lead: 0.9375rem;
 
     --spacing-sidebar: 16.875rem;
     --spacing-sidebar-mini: 3.75rem;
@@ -116,7 +118,27 @@
     --color-background-white: var(--color-white);
 }
 
+/*
+ * Escala de escritorio (T130, propuesta A aprobada en el lienzo el 2026-12-10): desde lg (1024 px) el texto baja a una
+ * base de 14 px. Los títulos de pantalla y de sección (h2 y h3) no cambian, y el celular y la tablet siguen con 16 px.
+ */
+@media (width >= 64rem) {
+    :root {
+        --text-xs: 0.6875rem;
+        --text-sm: 0.8125rem;
+        --text-caption: 0.75rem;
+        --text-base: 0.875rem;
+        --text-lead: 0.8125rem;
+        --text-lg: 1rem;
+        --text-xl: 1.125rem;
+        --text-2xl: 1.375rem;
+    }
+}
+
 @layer base {
+    body {
+        font-size: var(--text-base);
+    }
 
     *,
     ::after,

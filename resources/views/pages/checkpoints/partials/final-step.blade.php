@@ -20,7 +20,7 @@
         <div class="flex flex-col gap-1.5">
             <flux:textarea wire:model.blur="observations" label="Observaciones *" rows="4" maxlength="2000" :disabled="$closed" required
                 placeholder="Escribe qué pasó con la serie incorrecta." />
-            <p class="m-0 text-[13px] text-ink-muted">Obligatoria: hay una serie incorrecta en un paso que no pide reinspección.</p>
+            <p class="m-0 text-caption text-ink-muted">Obligatoria: hay una serie incorrecta en un paso que no pide reinspección.</p>
         </div>
     @else
         <flux:textarea wire:model.blur="observations" label="Observaciones" rows="4" maxlength="2000" :disabled="$closed"
@@ -40,7 +40,7 @@
 
     @include('pages.checkpoints.partials.photo-grid', ['photos' => $extraPhotos, 'stepId' => null, 'label' => 'Fotos extra'])
 
-    <p class="m-0 text-[13px] text-ink-muted">Mismas reglas que las demás fotos: solo con la cámara, con fecha, hora y contenedor impresos.</p>
+    <p class="m-0 text-caption text-ink-muted">Mismas reglas que las demás fotos: solo con la cámara, con fecha, hora y contenedor impresos.</p>
 </div>
 
 <div class="flex flex-col gap-1 rounded-card bg-white px-4 py-3.5 shadow-card">
@@ -49,21 +49,21 @@
         $photoDone = $photoSteps->filter(fn ($step) => $step->isComplete())->count();
         $correct = $marks->filter(fn ($mark) => $mark->is_correct === true)->count();
     @endphp
-    <div class="flex items-center justify-between gap-2.5 py-2.5 text-[15px]">
+    <div class="flex items-center justify-between gap-2.5 py-2.5 text-lead">
         <span>Pasos de fotos</span>
         <span @class(['font-semibold', 'text-badge-success-ink' => $photoDone === $photoSteps->count(), 'text-badge-warning-ink' => $photoDone !== $photoSteps->count()])>{{ $photoDone }} de {{ $photoSteps->count() }} con foto</span>
     </div>
-    <div class="flex items-center justify-between gap-2.5 border-t border-line py-2.5 text-[15px]">
+    <div class="flex items-center justify-between gap-2.5 border-t border-line py-2.5 text-lead">
         <span>Series correctas</span>
         <span class="font-semibold text-badge-success-ink">{{ $correct }} de {{ $marks->count() }}</span>
     </div>
-    <div class="flex items-center justify-between gap-2.5 border-t border-line py-2.5 text-[15px]">
+    <div class="flex items-center justify-between gap-2.5 border-t border-line py-2.5 text-lead">
         <span>Series incorrectas</span>
         <span @class(['font-semibold', 'text-badge-danger-ink' => $incorrect->isNotEmpty()])>{{ $incorrect->count() }}</span>
     </div>
 
     @if ($gpsDeviceToRemove !== null)
-        <div class="flex items-center justify-between gap-2.5 border-t border-line py-2.5 text-[15px]">
+        <div class="flex items-center justify-between gap-2.5 border-t border-line py-2.5 text-lead">
             <span>Candado {{ $gpsDeviceToRemove->code }}</span>
             <span class="font-semibold text-badge-warning-ink">Sin confirmar el retiro</span>
         </div>
