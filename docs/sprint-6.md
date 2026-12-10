@@ -18,16 +18,16 @@ El 2026-12-04 el usuario adelantó que el Sprint 6 lleva:
 
 El 2026-12-07, al planificar, el usuario sumó:
 - **Reservar un candado.** Un dispositivo GPS Disponible se puede reservar con un motivo; reservado, no se puede despachar.
-- **Alerta de batería baja.** Revisar en el xservice de 24HM si hay una operación o un indicador de batería baja. Con eso, una tarea programada revisa cada cierto tiempo los dispositivos GPS y avisa los de batería baja por correo y en un componente de notificaciones junto al ícono del perfil.
 - **Módulo de reportes.** Se revisa con el usuario el jueves 10 y el viernes 11.
 
+El 2026-12-10 el usuario quitó del sprint todo lo de la alerta de batería baja, que también se había sumado al planificar: la plataforma de Hunter ya la tiene en su web, y hacerla en SIGLA sería redundante. Queda para más adelante, si se vuelve a pedir. Antes de quitarla se había hecho la revisión de 24HM (T126, unas 0.25 h reales, PR #162): el xservice no da el nivel de batería, solo `VoltajeAlimentacion`, que SIGLA ya guarda (H42). En la revisión del 2026-12-10, 29 de los 50 candados marcaban 0 V y los demás entre 4.45 y 4.5 V.
+
 ## Sprint Goal
-Que cada usuario vea y use solo lo que le corresponde a su rol, con lo que se cierra el Product Goal; cuidar mejor los candados GPS, con su reserva y el aviso de batería baja; tener el manual de SIGLA 2.0 para quienes lo usan, y cerrar los ajustes que dejó el Sprint 5.
+Que cada usuario vea y use solo lo que le corresponde a su rol, con lo que se cierra el Product Goal; cuidar mejor los candados GPS con su reserva; tener el manual de SIGLA 2.0 para quienes lo usan, y cerrar los ajustes que dejó el Sprint 5.
 
 ## Historias y trabajo del sprint
 En este orden (decidido por el usuario el 2026-12-07): primero lo que sumó al planificar, después los ajustes, y al final roles y permisos y el manual.
 - **Reservar un candado:** una historia nueva de E10, H53, que armar, aprobar y construir (T124 y T125).
-- **Alerta de batería baja:** revisar 24HM (T126) y una historia nueva de E10, H54, que armar, aprobar y construir (T127 y T128).
 - **Módulo de reportes:** revisarlo con el usuario y armar sus historias (T129).
 - **Ajustes del Sprint 5:** el cron de las tareas programadas en el cPanel (T122) y las tablas que ya existen con Desde y Hasta (T123).
 - **H24 · Roles y permisos:** cerrar sus suposiciones, aprobar su diseño y construirla (T117 y T118).
@@ -61,24 +61,6 @@ Sumados por el usuario el 2026-12-07. Las horas son una propuesta de Claude Code
   Sus pantallas van al lienzo y se aprueban antes de construir. Quién: Scrum Master con Claude Code. 0.5 h. Frena a T125. (Hecho el 2026-12-07, PR #164)
   (Avance del 2026-12-07: el usuario cerró las suposiciones y H53 quedó escrita en el backlog. Al final el diseño se hizo ese mismo día en el lienzo y el usuario lo aprobó, así que T125 recibe H53 con su diseño listo.)
 - [x] **T125** · H53 · Reservar un candado. Construir lo aprobado en T124: el estado Reservado, la acción de reservar con su motivo, la liberación, sus movimientos y el bloqueo en el despacho masivo de kits (H44) y en la reasignación (H48). Quién: el usuario con Claude Code (cambio del usuario del 2026-12-07; antes, un colega del equipo). 1.5 h. Empieza con H53 en `main` y su diseño aprobado. (Hecho el 2026-12-10, PR #166)
-
-**Alerta de batería baja (H54, E10)**
-- [x] **T126** · 24HM · Batería baja. Revisar en el WSDL del xservice de 24HM si hay una operación, un campo o una alerta de batería baja (hoy SIGLA ya guarda el voltaje de alimentación, `VoltajeAlimentacion`, del último reporte), y probarlo con un candado real. Lo encontrado se anota en H54 y define cómo se arma. Quién: Claude Code. 0.5 h. Frena a T127.
-  (Hecho el 2026-12-07 con Claude Code, PR #162. Unas 0.25 h reales.
-  - El xservice no tiene una operación de batería, ni un campo de porcentaje o nivel de carga, en sus 32 operaciones.
-  - Lo único cercano es `VoltajeAlimentacion`, de `ConsultarActivoPorIdActivo`, que SIGLA ya guarda en cada verificación de conectividad (H42). HBR187 y HBR213 marcaban 4.5 V ese día.
-  - `ObtenerHistoricoAlerta` (H50) no trajo alertas de batería en los últimos 7 días: solo «BARRA ABIERTA», «BARRA COLOCADA» y «UNIDAD APROXIMANDOSE». Una alerta de batería baja aparecería ahí solo si la cuenta de 24HM la tiene configurada; `CrearAlerta` existe, pero el WSDL no explica su parámetro `Parametrizacion`.
-  - Opciones para T127: avisar cuando el voltaje baje de un mínimo que diga Hunter, leer una alerta de batería baja que Hunter active en la cuenta, o las dos.
-  - Además: `ConsultarActivoPorIdActivo` sí trae la velocidad y el rumbo, y HBR999 no está en la cuenta de 24HM.)
-- [ ] **T127** · Armar y aprobar H54 · Alerta de batería baja. Lo pedido: una tarea programada revisa cada cierto tiempo los dispositivos GPS y avisa los de batería baja por correo y en un componente de notificaciones junto al ícono del perfil. Quedan por cerrar con el usuario:
-  - qué es batería baja (la alerta de 24HM, un porcentaje o un voltaje mínimo), según T126;
-  - qué dispositivos se revisan (todos o solo los que están en uso) y cada cuánto;
-  - a quién llega el correo y quién ve la notificación (con H24, por rol);
-  - cómo no repetir la misma alerta en cada revisión, y cuándo se da por resuelta;
-  - qué muestra la notificación, adónde lleva y cómo se marca como leída.
-
-  El componente de notificaciones y el correo van al lienzo y se aprueban antes de construir. Quién: Scrum Master con Claude Code. 0.75 h. Empieza cuando T126 esté cerrada; frena a T128.
-- [ ] **T128** · H54 · Alerta de batería baja. Construir lo aprobado en T127: el comando programado, las notificaciones de Laravel por correo y en la base de datos, el componente de notificaciones junto al ícono del perfil, en escritorio y en el celular, y sus pruebas con 24HM simulada. Quién: Claude Code. 3 h. En producción depende del cron de T122 y del correo configurado en el `.env` del servidor.
 
 **Módulo de reportes**
 - [ ] **T129** · Revisar el módulo de reportes con el usuario el jueves 10 y el viernes 11: qué reportes lleva, para quién, con qué filtros y en qué formato. Lo revisado queda como épica e historias en el backlog, con sus suposiciones; su construcción se planifica en el sprint siguiente, salvo que el usuario decida otra cosa. Incluye lo pendiente del diseño del dashboard y de los reportes gerenciales (daily del 2026-11-27). Quién: Scrum Master con Claude Code. 2 h.
@@ -128,47 +110,42 @@ Al final del sprint, junto con H24 (decisión del usuario del 2026-12-07).
 | Bloque | Tareas | Horas |
 | --- | --- | --- |
 | Reservar un candado (H53) | T124, T125 | 2 h |
-| Alerta de batería baja (H54) | T126, T127, T128 | 4.25 h |
 | Módulo de reportes | T129 | 2 h |
 | Ajustes del Sprint 5 | T122, T123 | 2.25 h |
 | Roles y permisos (H24) | T117, T118, T119 | 6 h |
 | Manual de SIGLA 2.0 (H52) | T120, T121 | 4.5 h |
-| **Total** | | **21 h** |
+| **Total** | | **16.75 h** |
 
-Capacidad para tareas: unas 22 h. El plan deja 1 h de margen, así que lo que salga de la Review del Sprint 5, de la prueba de los roles o de los pedidos del sprint entra solo si sale otra tarea; lo decide el usuario. Como H24 y el manual van al final, son lo que queda afuera si el plan se atrasa. Propuesta de Claude Code para ese caso: el manual se arma en este sprint (T120) y se escribe en el siguiente (T121), y T123 pasa al Sprint 7; si H24 tampoco entra, pasa entera al Sprint 7. Lo decide el usuario.
+Capacidad para tareas: unas 22 h. Sin la alerta de batería baja, quitada el 2026-12-10, el plan deja unas 5 h de margen, así que lo que salga de la Review del Sprint 5, de la prueba de los roles o de los pedidos del sprint entra solo si sale otra tarea; lo decide el usuario. Como H24 y el manual van al final, son lo que queda afuera si el plan se atrasa. Propuesta de Claude Code para ese caso: el manual se arma en este sprint (T120) y se escribe en el siguiente (T121), y T123 pasa al Sprint 7; si H24 tampoco entra, pasa entera al Sprint 7. Lo decide el usuario.
 
 ## Orden de trabajo
-Ninguna tarea espera un merge. Lo que frena el trabajo son las decisiones de T117, T120, T123, T124 y T127, y la revisión de 24HM (T126).
+Ninguna tarea espera un merge. Lo que frena el trabajo son las decisiones de T117, T120, T123 y T124.
 
-El lunes 7 se avanza T126, T124 y T125. El jueves 10 siguen H54 (T127 y T128) y la revisión del módulo de reportes (T129), que sigue el viernes 11. Después van los ajustes (T122 y T123) y, al final, H24 (T117 a T119) y el manual (T120 y T121).
+El lunes 7 se avanza T124 y T125. El jueves 10 empieza la revisión del módulo de reportes (T129), que sigue el viernes 11. Después van los ajustes (T122 y T123) y, al final, H24 (T117 a T119) y el manual (T120 y T121).
 
 | Orden | Tarea | Rama | Parte de | Espera |
 | --- | --- | --- | --- | --- |
-| 1 | T126 · 24HM · Batería baja | `docs/sprint-6-plan` | `main` | hecha (PR #162) |
-| 2 | T124 · Aprobar H53 | `docs/T124-reservar-candado` | `main` | nada |
-| 3 | T125 · H53 · Reservar un candado | `feature/H53-reservar-candado` | `main` | H53 en `main` y diseño aprobado |
-| 4 | T127 · Aprobar H54 | `docs/T127-alerta-bateria` | `main` | T126 |
-| 5 | T128 · H54 · Alerta de batería baja | `feature/H54-alerta-bateria` | `main` | T127 y diseño aprobado |
-| 6 | T129 · Módulo de reportes | `docs/T129-modulo-reportes` | `main` | jueves 10 y viernes 11 |
-| 7 | T122 · Cron en el cPanel | — | — | nada |
-| 8 | T123 · Tablas con Desde y Hasta | `fix/T123-tablas-desde-hasta` | `main` | decisión del usuario |
-| 9 | T117 · Aprobar H24 | `docs/T117-roles-permisos` | `main` | nada |
-| 10 | T118 · H24 · Roles y permisos | `feature/H24-roles-permisos` | `main` | T117 y diseño aprobado |
-| 11 | T119 · Roles en producción | — | — | T118 desplegada |
-| 12 | T120 · Aprobar H52 | `docs/T120-manual` | `main` | nada |
-| 13 | T121 · H52 · Manual | `docs/H52-manual` o `feature/H52-manual` | `main` | T120; T118 si va por rol |
+| 1 | T124 · Aprobar H53 | `docs/T124-reservar-candado` | `main` | nada |
+| 2 | T125 · H53 · Reservar un candado | `feature/H53-reservar-candado` | `main` | H53 en `main` y diseño aprobado |
+| 3 | T129 · Módulo de reportes | `docs/T129-modulo-reportes` | `main` | jueves 10 y viernes 11 |
+| 4 | T122 · Cron en el cPanel | — | — | nada |
+| 5 | T123 · Tablas con Desde y Hasta | `fix/T123-tablas-desde-hasta` | `main` | decisión del usuario |
+| 6 | T117 · Aprobar H24 | `docs/T117-roles-permisos` | `main` | nada |
+| 7 | T118 · H24 · Roles y permisos | `feature/H24-roles-permisos` | `main` | T117 y diseño aprobado |
+| 8 | T119 · Roles en producción | — | — | T118 desplegada |
+| 9 | T120 · Aprobar H52 | `docs/T120-manual` | `main` | nada |
+| 10 | T121 · H52 · Manual | `docs/H52-manual` o `feature/H52-manual` | `main` | T120; T118 si va por rol |
 
 - **Orden de merge:** este plan va en el mismo PR que el reporte del Sprint 5, porque su rama parte de `docs/sprint-5-report`.
 - **Viernes:** Sprint Review y Retrospectiva; reporte en `docs/sprint-6-report.md`, con las horas estimadas y las reales de cada tarea.
 
 ## Impedimentos y dependencias
-- **H24 toca todas las pantallas.** Cada pantalla y acción pasa a validar el rol, así que las ramas que estén abiertas mientras se construye T118 tienen que sumar su permiso antes del merge. Al ir al final del sprint, con 1 h de margen, es la tarea con más riesgo de no entrar.
+- **H24 toca todas las pantallas.** Cada pantalla y acción pasa a validar el rol, así que las ramas que estén abiertas mientras se construye T118 tienen que sumar su permiso antes del merge. Al ir al final del sprint, con unas 5 h de margen, es la tarea con más riesgo de no entrar.
 - **Nadie queda fuera.** Al desplegar T118, el usuario admin de producción debe tener el rol admin; si no, nadie puede asignar roles. T118 lo deja en su migración de datos.
 - **El manual depende de H24** si va por rol, y de pantallas estables: si una pantalla cambia después, su parte del manual se actualiza.
 - **Acceso al cPanel:** T122 la hace el usuario; Claude Code no tiene acceso al servidor.
 - **Feriados:** el martes 8 y el miércoles 9 no se trabaja. Las aprobaciones y la prueba del usuario solo pueden hacerse el lunes 7, el jueves 10 y el viernes 11.
-- **H54 en producción** necesita el cron de T122 y el correo configurado en el `.env` del servidor; Claude Code da el bloque y el usuario lo pega.
-- **H53, H54 y H24:** como H24 va al final, T118 suma los permisos de reservar un candado y de las notificaciones de batería baja.
+- **H53 y H24:** como H24 va al final, T118 suma el permiso de reservar un candado.
 
 ## Incertidumbres
 - Licencia de la plantilla de ThemeForest: revisar qué permite antes de usarla como referencia en producción. Arrastrada del Sprint 1.
