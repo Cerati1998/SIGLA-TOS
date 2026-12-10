@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\CertificationStatus;
 use App\Enums\GpsConnectivity;
+use App\Enums\GpsDeviceMovementType;
 use App\Enums\GpsDeviceOwnership;
 use App\Enums\GpsDeviceStatus;
 use Database\Factories\GpsDeviceFactory;
@@ -50,6 +51,7 @@ use Illuminate\Support\Carbon;
  * @property-read GpsDeviceMaintenance|null $currentMaintenance
  * @property-read GpsDeviceAssignment|null $activeAssignment
  * @property-read GpsDeviceMovement|null $removal
+ * @property-read GpsDeviceMovement|null $reservation
  */
 #[Fillable(['code', 'monitoring_asset_id', 'gps_device_model_id', 'ownership', 'rental_provider_id', 'branch_id', 'status', 'notes', 'photo_path', 'thumbnail_path', 'last_reported_at', 'last_latitude', 'last_longitude', 'last_address', 'service_status', 'operational_status', 'supply_voltage', 'last_checked_at'])]
 class GpsDevice extends Model
@@ -154,7 +156,7 @@ class GpsDevice extends Model
     #[Scope]
     protected function withLocation(Builder $query): void
     {
-        $query->with(['activeAssignment.kit.certification', 'removal.assignment.kit', 'removal.certification', 'currentMaintenance.provider']);
+        $query->with(['activeAssignment.kit.certification', 'removal.assignment.kit', 'removal.certification', 'currentMaintenance.provider', 'reservation.user']);
     }
 
     /**
@@ -181,6 +183,29 @@ class GpsDevice extends Model
     public function removal(): HasOne
     {
         return $this->hasOne(GpsDeviceMovement::class)->ofMany(['id' => 'max'], fn (Builder $movements) => $movements->where('to_status', GpsDeviceStatus::Removed));
+    }
+
+    /**
+     * Get the last reservation of the device: who reserved it, when and why (H53). It is the current one only while the
+     * device is Reservado.
+     *
+     * @return HasOne<GpsDeviceMovement, $this>
+     */
+    public function reservation(): HasOne
+    {
+        return $this->hasOne(GpsDeviceMovement::class)->ofMany(['id' => 'max'], fn (Builder $movements) => $movements->where('type', GpsDeviceMovementType::Reservation));
+    }
+
+    /**
+     * Get the reservations of the device and their releases, in the order they happened (H53).
+     *
+     * @return HasMany<GpsDeviceMovement, $this>
+     */
+    public function reservationMovements(): HasMany
+    {
+        return $this->hasMany(GpsDeviceMovement::class)
+            ->whereIn('type', [GpsDeviceMovementType::Reservation, GpsDeviceMovementType::ReservationRelease])
+            ->orderBy('id');
     }
 
     /**
@@ -219,6 +244,14 @@ class GpsDevice extends Model
     public function isAvailable(): bool
     {
         return $this->status === GpsDeviceStatus::Available;
+    }
+
+    /**
+     * Get whether the device is reserved in the warehouse: until it is released, it stays there (H53).
+     */
+    public function isReserved(): bool
+    {
+        return $this->status === GpsDeviceStatus::Reserved;
     }
 
     /**

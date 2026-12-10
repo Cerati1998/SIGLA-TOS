@@ -92,13 +92,13 @@ class GpsDeviceHistoryTest extends TestCase
         GpsDevice::factory()->create(['deleted_at' => now()]);
 
         $counters = Livewire::test(StatusCounters::class)
-            ->assertSeeInOrder(['Disponible', 'Despachado', 'Instalado', 'Retirado', 'En mantenimiento', 'Desactivado']);
-        $this->assertSame([1, 0, 2, 0, 0, 1], array_column($counters->viewData('counters'), 'count'));
+            ->assertSeeInOrder(['Disponible', 'Reservado', 'Despachado', 'Instalado', 'Retirado', 'En mantenimiento', 'Desactivado']);
+        $this->assertSame([1, 0, 0, 2, 0, 0, 1], array_column($counters->viewData('counters'), 'count'));
 
         Livewire::test(GpsDevicesTable::class)->call('deactivate', $this->lock->id)->assertDispatched('gps-device-status-changed');
 
         $counters->dispatch('gps-device-status-changed');
-        $this->assertSame([0, 0, 2, 0, 0, 2], array_column($counters->viewData('counters'), 'count'));
+        $this->assertSame([0, 0, 0, 2, 0, 0, 2], array_column($counters->viewData('counters'), 'count'));
     }
 
     public function test_a_counter_filters_the_list_by_its_status_from_the_first_page_and_takes_the_filter_away(): void

@@ -21,12 +21,29 @@
                     <i class="fa-solid fa-rotate-left fa-fw me-2.5 text-sm text-brand" aria-hidden="true"></i> Reactivar
                 </flux:menu.item>
             @elseif ($gpsDevice->isAvailable())
+                <flux:menu.item x-on:click="$dispatch('reserve-gps-device', { gpsDeviceId: id })">
+                    <i class="fa-solid fa-bookmark fa-fw me-2.5 text-sm text-brand" aria-hidden="true"></i> Reservar
+                </flux:menu.item>
                 <flux:menu.item x-on:click="$dispatch('send-gps-device-to-maintenance', { gpsDeviceId: id })">
                     <i class="fa-solid fa-wrench fa-fw me-2.5 text-sm text-brand" aria-hidden="true"></i> Enviar a mantenimiento
                 </flux:menu.item>
                 <flux:menu.item variant="danger" x-on:click="confirmAction('¿Desactivar ' + code + '?', 'Queda de baja: ya no se podrá despachar ni instalar. Su historial se conserva.', () => $wire.deactivate(id))" wire:loading.attr="disabled" wire:target="deactivate,reactivate">
                     <i class="fa-solid fa-ban fa-fw me-2.5 text-sm text-danger" aria-hidden="true"></i> Desactivar
                 </flux:menu.item>
+            @elseif ($gpsDevice->isReserved())
+                {{-- What the reservation does not allow is shown off, with why (H53). --}}
+                <flux:menu.item x-on:click="$dispatch('release-gps-device-reservation', { gpsDeviceId: id })">
+                    <i class="fa-solid fa-rotate-left fa-fw me-2.5 text-sm text-brand" aria-hidden="true"></i> Liberar reserva
+                </flux:menu.item>
+                @foreach ([['icon' => 'fa-wrench', 'label' => 'Enviar a mantenimiento'], ['icon' => 'fa-ban', 'label' => 'Desactivar']] as $blocked)
+                    <flux:menu.item disabled>
+                        <i class="fa-solid {{ $blocked['icon'] }} fa-fw me-2.5 text-sm text-ink-muted" aria-hidden="true"></i>
+                        <span class="flex flex-col">
+                            <span>{{ $blocked['label'] }}</span>
+                            <span class="text-xs font-normal text-ink-muted">Libera la reserva primero</span>
+                        </span>
+                    </flux:menu.item>
+                @endforeach
             @elseif ($gpsDevice->status === \App\Enums\GpsDeviceStatus::InMaintenance)
                 <flux:menu.item x-on:click="$dispatch('return-gps-device-from-maintenance', { gpsDeviceId: id })">
                     <i class="fa-solid fa-rotate-left fa-fw me-2.5 text-sm text-brand" aria-hidden="true"></i> Retorno de mantenimiento

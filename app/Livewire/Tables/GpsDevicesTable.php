@@ -147,7 +147,9 @@ class GpsDevicesTable extends BaseTable
         }
 
         if (GpsDevice::query()->whereKey($id)->where('status', GpsDeviceStatus::Available)->delete() === 0) {
-            $this->dispatch('toast', icon: 'warning', title: 'No se puede desactivar', text: "{$gpsDevice->code} está {$gpsDevice->status->label()}: se desactiva cuando vuelva a estar Disponible.");
+            $this->dispatch('toast', icon: 'warning', title: 'No se puede desactivar', text: $gpsDevice->isReserved()
+                ? "{$gpsDevice->code} está Reservado: libera la reserva primero."
+                : "{$gpsDevice->code} está {$gpsDevice->status->label()}: se desactiva cuando vuelva a estar Disponible.");
 
             return;
         }

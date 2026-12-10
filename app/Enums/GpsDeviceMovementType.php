@@ -5,7 +5,8 @@ namespace App\Enums;
 /**
  * The kind of change of status of a GPS device: the dispatch (H44), the installation, the removal in the checkpoint and
  * what the annulment of the assignment of its kit does with it (H45), the removal by hand and the return to the warehouse
- * (H46), the maintenance (H47), and the reassignment, of the one that leaves and of the one that enters (H48).
+ * (H46), the maintenance (H47), the reassignment, of the one that leaves and of the one that enters (H48), and the
+ * reservation in the warehouse and its release (H53).
  */
 enum GpsDeviceMovementType: string
 {
@@ -20,6 +21,8 @@ enum GpsDeviceMovementType: string
     case WarehouseReturn = 'warehouse_return';
     case ReassignmentRemoval = 'reassignment_removal';
     case ReassignmentEntry = 'reassignment_entry';
+    case Reservation = 'reservation';
+    case ReservationRelease = 'reservation_release';
 
     /**
      * Get the name shown on screen.
@@ -38,6 +41,8 @@ enum GpsDeviceMovementType: string
             self::WarehouseReturn => 'Retorno',
             self::ReassignmentRemoval => 'Reasignación · sale',
             self::ReassignmentEntry => 'Reasignación · entra',
+            self::Reservation => 'Reserva',
+            self::ReservationRelease => 'Liberación de reserva',
         };
     }
 

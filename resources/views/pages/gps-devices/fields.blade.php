@@ -2,6 +2,7 @@
     'idPrefix',
     'branches',
     'branchLockedBy' => null,
+    'branchNote' => null,
 ])
 
 <div class="grid gap-4 md:grid-cols-2">
@@ -64,7 +65,7 @@
     <span class="text-sm text-ink-muted">Solo con «Alquilado». Solo proveedores activos.</span>
 </div>
 
-<x-wire-native-select id="{{ $idPrefix }}-branch" wire:model="form.branchId" label="Sucursal" description="Solo sucursales activas." :options="['' => 'Elige una sucursal'] + $branches->all()" option-key-value required :disabled="$branchLockedBy !== null" />
+<x-wire-native-select id="{{ $idPrefix }}-branch" wire:model="form.branchId" label="Sucursal" :description="$branchNote ?? 'Solo sucursales activas.'" :options="['' => 'Elige una sucursal'] + $branches->all()" option-key-value required :disabled="$branchLockedBy !== null" />
 
 <x-wire-textarea id="{{ $idPrefix }}-notes" wire:model="form.notes" label="Observaciones (opcional)" rows="2" maxlength="500" />
 
