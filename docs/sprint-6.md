@@ -89,7 +89,7 @@ Al final del sprint, después de los pedidos del 2026-12-07 y de los ajustes (de
   - qué ve un usuario que entra a una pantalla que no le toca, y qué pasa con el menú.
 
   El rol en la pantalla de usuarios, y lo que se vea de roles, van al lienzo y se aprueban antes de construir. Quién: Scrum Master con Claude Code. 1.5 h. Frena a T118. (Hecho el 2026-12-11, PR #169)
-- [ ] **T118** · H24 · Construir roles y permisos. Instala `laravel-permission`, aprobado por el usuario el 2026-11-03 para esta historia. Incluye:
+- [x] **T118** · H24 · Construir roles y permisos. Instala `laravel-permission`, aprobado por el usuario el 2026-11-03 para esta historia. Incluye:
   - los roles y permisos en un seeder, que también llega a producción con una migración que lo llama, porque el despliegue no corre seeders (decisión del usuario del 2026-12-10);
   - el rol en la pantalla de usuarios (H04);
   - la pantalla de roles, para que el Administrador cambie los permisos de cada rol (decisión del usuario del 2026-12-10);
@@ -98,7 +98,7 @@ Al final del sprint, después de los pedidos del 2026-12-07 y de los ajustes (de
   - el usuario admin actual con el rol Administrador, para que nadie quede fuera al desplegar;
   - pruebas por rol de las pantallas y acciones principales.
 
-  Quién: Claude Code. 7 h (antes 4 h: el usuario eligió el 2026-12-10 que la pantalla de roles vaya en T118, con 3 h más). Empieza cuando T117 esté cerrada.
+  Quién: Claude Code. 7 h (antes 4 h: el usuario eligió el 2026-12-10 que la pantalla de roles vaya en T118, con 3 h más). Empieza cuando T117 esté cerrada. (Hecho el 2026-12-11, PR #170)
 - [ ] **T119** · Roles en producción. Con T118 desplegada, el usuario asigna el rol a cada usuario real y prueba con un usuario de cada rol que vea solo lo suyo. Lo que se encuentre se anota como tarea propia. Quién: Scrum Master. 0.5 h. Empieza con T118 en producción.
 
 ### Manual de SIGLA 2.0 (H52)
