@@ -149,7 +149,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   8. Cada ruta y cada acción de Livewire validan el permiso en el servidor, porque `@can` solo oculta.
   9. Quien entra por la dirección a una pantalla que no le toca ve una página propia en español, con el diseño de SIGLA, el mensaje «No tienes permiso para ver esta página» y el botón «Ir al inicio» (decisión del usuario del 2026-12-10).
   10. Los atajos para crear un registro de otro maestro sin salir de la pantalla (un proveedor desde Trabajadores, Modelos de GPS o Dispositivos GPS; un modelo de GPS desde Dispositivos GPS; un cliente desde el despacho a granel) aparecen solo si el usuario tiene también el permiso de registrar ese maestro (decisión del usuario del 2026-12-10).
-  11. Sin el permiso de datos personales, el DNI y el brevete del conductor y el documento del trabajador se ven ocultos.
+  11. Sin el permiso de datos personales, el DNI y el brevete del conductor y el documento del trabajador se ven ocultos en las tablas de conductores y trabajadores y en el resumen de la solicitud de retiro y de la certificación. Los modales de edición, la búsqueda de esas tablas y el PDF de la certificación quedan como están, como pendiente (decisión del usuario del 2026-12-11).
   12. Quien puede consultar una pantalla ve también sus fotos.
   13. Sin permiso, cualquier usuario con sesión inicia y cierra sesión, recupera su contraseña, usa su perfil y su seguridad, y ve el Inicio.
   14. Los roles y permisos los carga el seeder `RolesAndPermissionsSeeder`, que usa `DatabaseSeeder` y que también llama una migración, para que lleguen a producción con el despliegue. La migración da el rol Administrador al usuario admin actual. El seeder crea lo que falta, pero los permisos de un rol los asigna solo al crear ese rol, para no pisar lo que el Administrador cambie en pantalla. Un permiso nuevo en una historia futura llega con su propia migración (decisión del usuario del 2026-12-10).
@@ -167,6 +167,10 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   - Eliminar un rol que alguien tiene muestra el aviso «No se puede eliminar», con cuántos usuarios lo tienen. Si nadie lo tiene, se pide confirmación.
   - La página «sin permiso» dice además «Tu rol no incluye esta pantalla. Si la necesitas para tu trabajo, pídele al administrador que revise tu rol.».
   - Para los inspectores, Certificaciones y Checkpoints muestran el aviso «Ves solo las que hiciste tú» y no muestran el filtro de inspector.
+- Decisiones del usuario del 2026-12-11, al probar la historia:
+  - Nadie cambia su propio rol: al editarse a sí mismo en Usuarios, el campo Rol sale bloqueado y el servidor rechaza el cambio. Otro administrador sí puede cambiárselo.
+  - El rol del usuario va debajo de su nombre en el menú que abre su foto en la barra superior, no en la barra misma.
+  - La confirmación para eliminar un rol dice «Sí, eliminar».
 
 Permisos iniciales por rol. Adm: Administrador; Sup: Supervisor; Bod: Usuario de bodega; IC: Inspector certificado; ICh: Inspector checkpoint.
 
