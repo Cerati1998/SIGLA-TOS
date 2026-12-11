@@ -54,7 +54,7 @@
                                     @include('pages.kits.partials.scan-icon')
                                     <span class="flex min-w-0 flex-1 flex-col gap-0.5">
                                         <strong class="font-semibold break-all" x-text="scan.serialNumber"></strong>
-                                        <small class="text-[0.8125rem]" x-bind:class="scanMessageClass(scan)" x-text="scan.message"></small>
+                                        <small class="text-caption" x-bind:class="scanMessageClass(scan)" x-text="scan.message"></small>
                                     </span>
                                     <flux:button size="sm" x-show="scan.state === 'failed'" x-on:click="retryScan(scan)" class="max-md:h-11">
                                         <i class="fa-solid fa-rotate-right text-sm" aria-hidden="true"></i>
@@ -106,7 +106,7 @@
                                         <input id="kit-dispatch-card-{{ $kit->id }}" type="checkbox" wire:model="form.kitIds" value="{{ $kit->id }}" data-kit-type="{{ $kit->kitType->name }}" x-on:change="rememberKitType" class="size-5.5 flex-none accent-brand">
                                         <span class="flex min-w-0 flex-1 flex-col gap-0.5">
                                             <strong class="text-base font-semibold">{{ $kit->pouch_code }}</strong>
-                                            <small class="text-[0.8125rem] text-ink-muted">{{ $kit->kitType->name }} · {{ $kit->shippingLine->code }} · {{ $kit->week() }} · {{ $kit->getAttribute('devices_count') }}</small>
+                                            <small class="text-caption text-ink-muted">{{ $kit->kitType->name }} · {{ $kit->shippingLine->code }} · {{ $kit->week() }} · {{ $kit->getAttribute('devices_count') }}</small>
                                         </span>
                                     </label>
                                     @include('pages.kit-dispatches.partials.gps-device-select', ['idPrefix' => 'kit-dispatch-card-gps-device', 'label' => 'Candado GPS', 'class' => 'ps-12.5 pe-4 pb-3'])

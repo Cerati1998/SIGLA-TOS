@@ -43,10 +43,10 @@
                 ])>
                     <div class="flex items-baseline justify-between gap-2">
                         <span class="font-heading text-[22px] font-medium tracking-wide">{{ $mark->device->serial_number }}</span>
-                        <span class="text-right text-[13px] text-ink-muted">{{ $deviceSections[$mark->security_device_id] ?? '' }}</span>
+                        <span class="text-right text-caption text-ink-muted">{{ $deviceSections[$mark->security_device_id] ?? '' }}</span>
                     </div>
                     @isset ($replacedSerials[$mark->security_device_id])
-                        <span class="text-[13px] text-ink-muted">Reemplaza a <s>{{ $replacedSerials[$mark->security_device_id] }}</s>, descartada en la reinspección.</span>
+                        <span class="text-caption text-ink-muted">Reemplaza a <s>{{ $replacedSerials[$mark->security_device_id] }}</s>, descartada en la reinspección.</span>
                     @endisset
                     <div class="grid grid-cols-2 gap-2" role="group" aria-label="Marca de la serie {{ $mark->device->serial_number }}">
                         <button type="button" x-on:click="mark({{ $mark->id }}, true)" @disabled($closed) aria-pressed="{{ $mark->is_correct === true ? 'true' : 'false' }}" x-bind:aria-pressed="pressed({{ $mark->id }}, true)" x-bind:class="buttonClasses({{ $mark->id }}, true)"
@@ -76,7 +76,7 @@
                 <div class="flex flex-col pt-1">
                     <span class="pb-1 text-sm font-medium text-ink-muted">Ya verificadas en la primera vuelta</span>
                     @foreach ($verifiedBefore as $mark)
-                        <div wire:key="verified-{{ $mark->id }}" class="flex items-center justify-between gap-2.5 border-t border-line py-2 text-[15px]">
+                        <div wire:key="verified-{{ $mark->id }}" class="flex items-center justify-between gap-2.5 border-t border-line py-2 text-lead">
                             <span>{{ $mark->device->serial_number }}</span>
                             <span class="inline-flex items-center gap-1.5 text-sm font-semibold text-badge-success-ink"><i class="fa-solid fa-check text-xs" aria-hidden="true"></i> Correcta</span>
                         </div>
@@ -84,7 +84,7 @@
                 </div>
             @endif
 
-            <p class="m-0 text-[13px] text-ink-muted">Series que la certificación dejó en {{ $verified }}. La marca se guarda al tocarla y se puede cambiar.</p>
+            <p class="m-0 text-caption text-ink-muted">Series que la certificación dejó en {{ $verified }}. La marca se guarda al tocarla y se puede cambiar.</p>
         @endif
     </div>
 

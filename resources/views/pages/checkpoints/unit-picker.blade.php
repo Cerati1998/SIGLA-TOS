@@ -31,8 +31,8 @@
                     <img x-bind:src="thumbnailUrl" alt="" class="size-full object-cover">
                 </button>
                 <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <strong class="text-[15px] font-semibold">Foto del contenedor</strong>
-                    <span class="text-[13px] text-ink-muted">Queda como evidencia en el checkpoint de la unidad que elijas. No lee el número.</span>
+                    <strong class="text-lead font-semibold">Foto del contenedor</strong>
+                    <span class="text-caption text-ink-muted">Queda como evidencia en el checkpoint de la unidad que elijas. No lee el número.</span>
                 </span>
                 <flux:button size="sm" x-on:click="remove" class="max-md:h-11">Quitar</flux:button>
             </div>

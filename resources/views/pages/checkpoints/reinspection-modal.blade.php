@@ -15,7 +15,7 @@
                 @foreach ($sections as $section)
                     <li wire:key="reopened-{{ $loop->index }}" class="flex flex-col gap-0.5">
                         <span class="flex items-center justify-between gap-2">
-                            <strong class="font-heading text-[15px] font-medium">{{ $section['section'] }}</strong>
+                            <strong class="font-heading text-lead font-medium">{{ $section['section'] }}</strong>
                             <x-status-badge :variant="$section['type'] === 'Interna' ? 'purple' : 'info'" class="text-xs">{{ $section['type'] }}</x-status-badge>
                         </span>
                         <span>{{ count($section['series']) === 1 ? 'Serie incorrecta' : 'Series incorrectas' }}: {{ implode(', ', $section['series']) }}</span>
@@ -26,7 +26,7 @@
             <x-wire-textarea id="reinspection-start-reason" wire:model="form.reason" label="Motivo" rows="4"
                 placeholder="Por ejemplo: la cinta del evaporador 3 está rota." maxlength="{{ \App\Livewire\Forms\ReinspectionForm::REASON_MAX }}" required />
 
-            <p class="m-0 text-[13px] text-ink-muted">Bodega despacha a granel, por Operación, los dispositivos nuevos para este contenedor. El inspector certificado los coloca y vuelve a tomar las fotos.</p>
+            <p class="m-0 text-caption text-ink-muted">Bodega despacha a granel, por Operación, los dispositivos nuevos para este contenedor. El inspector certificado los coloca y vuelve a tomar las fotos.</p>
         </form>
 
         <x-slot:footer>

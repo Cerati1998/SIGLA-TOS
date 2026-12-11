@@ -13,7 +13,7 @@
 
         <li wire:key="lot-card-{{ $lot->id }}" class="flex flex-col gap-2.5 rounded-card border border-line p-3">
             <div class="flex items-start justify-between gap-2">
-                <strong class="text-[0.9375rem]">{{ $lot->securityDeviceType->name }}</strong>
+                <strong class="text-lead">{{ $lot->securityDeviceType->name }}</strong>
                 <x-status-badge :variant="$approvalVariant">{{ $approvalLabel }}</x-status-badge>
             </div>
             <span class="text-sm">{{ $lot->serialNumber($lot->series_start) }} – {{ $lot->serialNumber($lot->series_end) }} · {{ number_format($lot->quantity, 0, ',', ' ') }}</span>

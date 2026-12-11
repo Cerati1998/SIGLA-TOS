@@ -65,6 +65,12 @@ Sumados por el usuario el 2026-12-07. Las horas son una propuesta de Claude Code
 **Módulo de reportes**
 - [ ] **T129** · Revisar el módulo de reportes con el usuario el jueves 10 y el viernes 11: qué reportes lleva, para quién, con qué filtros y en qué formato. Lo revisado queda como épica e historias en el backlog, con sus suposiciones; su construcción se planifica en el sprint siguiente, salvo que el usuario decida otra cosa. Incluye lo pendiente del diseño del dashboard y de los reportes gerenciales (daily del 2026-11-27). Quién: Scrum Master con Claude Code. 2 h.
 
+### Pedido del 2026-12-10
+Sumado por el usuario el 2026-12-10, antes de empezar T129. Las horas son una propuesta de Claude Code.
+
+- [x] **T130** · Tamaño de letra en escritorio. En pantallas lg en adelante (desde 1024 px) los textos se ven muy grandes: bajarlos a un tamaño menor, sin cambiar el celular ni la tablet. Primero se aprueba en el lienzo previo (https://claude.ai/artifact/Ky51vHcEbiogkJcqmrHBuN) cuál propuesta va: A, solo los textos (base de 16 a 14 px), o B, todo al 87.5 % como la plantilla. Con eso se actualiza la escala de la página «Identidad visual» del lienzo y se ajusta el tema en `resources/css/app.css`, más los tamaños fijos en px de las vistas que no siguen la escala. Se revisan las pantallas principales en escritorio y en el celular. Quién: Scrum Master con Claude Code (0.5 h, lienzo y aprobación) y Claude Code (1 h, ajuste). 1.5 h.
+  (Hecho el 2026-12-10 con Claude Code, PR pendiente de número. El usuario aprobó la propuesta A: desde 1024 px el texto baja a una base de 14 px (xs 11, sm 13, 2xl 22) y los títulos h2 y h3 no cambian. Sin estar en el lienzo, también bajan text-lg (18 a 16) y text-xl (20 a 18), y los tamaños fijos de 13 y 15 px de las vistas pasan a los tokens `caption` y `lead`. La página «Identidad visual» del lienzo quedó con la escala de escritorio.)
+
 ### Ajustes del Sprint 5 (`docs/sprint-5-report.md`, sección 10)
 - [ ] **T122** · Producción · Cron de las tareas programadas. El cPanel todavía no tiene el cron de `schedule:run`, así que `photos:purge-expired` (H43) no corre solo. Claude Code da la línea del cron, con el PHP de cPanel y la carpeta `current`; el usuario la agrega y comprueba que corre. Quién: Scrum Master con Claude Code. 0.25 h.
 - [ ] **T123** · Tablas que crecen con el tiempo. Pasar a la rule (Desde y Hasta, con los últimos 30 días al abrir) las tablas que ya existen: Asignaciones, Checkpoints, Despachos de kits y a granel, Kits y Anuncios. Primero el usuario decide si se hace y cómo se ven los pendientes de más de 30 días; Retirados queda sin corte. Si no se hace, se descarta. Quién: Claude Code. 2 h.
@@ -113,36 +119,38 @@ Al final del sprint, junto con H24 (decisión del usuario del 2026-12-07).
 | --- | --- | --- |
 | Reservar un candado (H53) | T124, T125 | 2 h |
 | Módulo de reportes | T129 | 2 h |
+| Tamaño de letra en escritorio | T130 | 1.5 h |
 | Ajustes del Sprint 5 | T122, T123 | 2.25 h |
 | Roles y permisos (H24) | T117, T118, T119 | 9 h |
 | Manual de SIGLA 2.0 (H52) | T120, T121 | 4.5 h |
-| **Total** | | **19.75 h** |
+| **Total** | | **21.25 h** |
 
-Capacidad para tareas: unas 22 h. Sin la alerta de batería baja, quitada el 2026-12-10, y con las 3 h que T118 sumó ese día por la pantalla de roles, el plan deja unas 2 h de margen, así que lo que salga de la Review del Sprint 5, de la prueba de los roles o de los pedidos del sprint entra solo si sale otra tarea; lo decide el usuario. Como H24 y el manual van al final, son lo que queda afuera si el plan se atrasa. Propuesta de Claude Code para ese caso: el manual se arma en este sprint (T120) y se escribe en el siguiente (T121), y T123 pasa al Sprint 7; si H24 tampoco entra, pasa entera al Sprint 7. Lo decide el usuario.
+Capacidad para tareas: unas 22 h. Sin la alerta de batería baja, quitada el 2026-12-10, con T130, sumada ese mismo día, y con las 3 h que T118 sumó ese día por la pantalla de roles, el plan deja menos de 1 h de margen, así que lo que salga de la Review del Sprint 5, de la prueba de los roles o de los pedidos del sprint entra solo si sale otra tarea; lo decide el usuario. Como H24 y el manual van al final, son lo que queda afuera si el plan se atrasa. Propuesta de Claude Code para ese caso: el manual se arma en este sprint (T120) y se escribe en el siguiente (T121), y T123 pasa al Sprint 7; si H24 tampoco entra, pasa entera al Sprint 7. Lo decide el usuario.
 
 ## Orden de trabajo
-Ninguna tarea espera un merge. Lo que frena el trabajo son las decisiones de T117, T120, T123 y T124.
+Ninguna tarea espera un merge. Lo que frena el trabajo son las decisiones de T117, T120, T123, T124 y T130.
 
-El lunes 7 se avanza T124 y T125. El jueves 10 empieza la revisión del módulo de reportes (T129), que sigue el viernes 11. Después van los ajustes (T122 y T123) y, al final, H24 (T117 a T119) y el manual (T120 y T121).
+El lunes 7 se avanza T124 y T125. El jueves 10 empieza la revisión del módulo de reportes (T129), que sigue el viernes 11, y en paralelo se aprueba y se ajusta el tamaño de letra (T130). Después van los ajustes (T122 y T123) y, al final, H24 (T117 a T119) y el manual (T120 y T121).
 
 | Orden | Tarea | Rama | Parte de | Espera |
 | --- | --- | --- | --- | --- |
 | 1 | T124 · Aprobar H53 | `docs/T124-reservar-candado` | `main` | nada |
 | 2 | T125 · H53 · Reservar un candado | `feature/H53-reservar-candado` | `main` | H53 en `main` y diseño aprobado |
 | 3 | T129 · Módulo de reportes | `docs/T129-modulo-reportes` | `main` | jueves 10 y viernes 11 |
-| 4 | T122 · Cron en el cPanel | — | — | nada |
-| 5 | T123 · Tablas con Desde y Hasta | `fix/T123-tablas-desde-hasta` | `main` | decisión del usuario |
-| 6 | T117 · Aprobar H24 | `docs/T117-roles-permisos` | `main` | nada |
-| 7 | T118 · H24 · Roles y permisos | `feature/H24-roles-permisos` | `main` | T117 y diseño aprobado |
-| 8 | T119 · Roles en producción | — | — | T118 desplegada |
-| 9 | T120 · Aprobar H52 | `docs/T120-manual` | `main` | nada |
-| 10 | T121 · H52 · Manual | `docs/H52-manual` o `feature/H52-manual` | `main` | T120; T118 si va por rol |
+| 4 | T130 · Tamaño de letra en escritorio | `fix/T130-tamano-letra` | `main` | propuesta aprobada en el lienzo |
+| 5 | T122 · Cron en el cPanel | — | — | nada |
+| 6 | T123 · Tablas con Desde y Hasta | `fix/T123-tablas-desde-hasta` | `main` | decisión del usuario |
+| 7 | T117 · Aprobar H24 | `docs/T117-roles-permisos` | `main` | nada |
+| 8 | T118 · H24 · Roles y permisos | `feature/H24-roles-permisos` | `main` | T117 y diseño aprobado |
+| 9 | T119 · Roles en producción | — | — | T118 desplegada |
+| 10 | T120 · Aprobar H52 | `docs/T120-manual` | `main` | nada |
+| 11 | T121 · H52 · Manual | `docs/H52-manual` o `feature/H52-manual` | `main` | T120; T118 si va por rol |
 
 - **Orden de merge:** este plan va en el mismo PR que el reporte del Sprint 5, porque su rama parte de `docs/sprint-5-report`.
 - **Viernes:** Sprint Review y Retrospectiva; reporte en `docs/sprint-6-report.md`, con las horas estimadas y las reales de cada tarea.
 
 ## Impedimentos y dependencias
-- **H24 toca todas las pantallas.** Cada pantalla y acción pasa a validar el rol, así que las ramas que estén abiertas mientras se construye T118 tienen que sumar su permiso antes del merge. Al ir al final del sprint, con unas 2 h de margen, es la tarea con más riesgo de no entrar.
+- **H24 toca todas las pantallas.** Cada pantalla y acción pasa a validar el rol, así que las ramas que estén abiertas mientras se construye T118 tienen que sumar su permiso antes del merge. Al ir al final del sprint, con menos de 1 h de margen, es la tarea con más riesgo de no entrar.
 - **Nadie queda fuera.** Al desplegar T118, el usuario admin de producción debe tener el rol admin; si no, nadie puede asignar roles. T118 lo deja en la migración que llama al seeder de roles.
 - **El manual depende de H24** si va por rol, y de pantallas estables: si una pantalla cambia después, su parte del manual se actualiza.
 - **Acceso al cPanel:** T122 la hace el usuario; Claude Code no tiene acceso al servidor.

@@ -17,7 +17,7 @@
     <ul x-show="open" x-cloak class="flex max-w-md flex-wrap gap-1.5" aria-label="Contenido de {{ $kitType->name }}">
         @foreach ($kitType->securityDeviceTypes as $deviceType)
             <li @class([
-                'inline-flex items-center gap-1.5 rounded-control px-2 py-0.5 text-[13px]',
+                'inline-flex items-center gap-1.5 rounded-control px-2 py-0.5 text-caption',
                 'bg-table-head text-ink' => ! $deviceType->trashed(),
                 'bg-badge-warning text-badge-warning-ink' => $deviceType->trashed(),
             ])>

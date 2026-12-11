@@ -107,7 +107,7 @@
                             <input id="{{ $prefix }}-kind-{{ $kind->value }}" type="radio" wire:model="form.checkpointKind" value="{{ $kind->value }}" class="mt-1 size-4 accent-brand">
                             <span class="flex flex-col gap-0.5">
                                 <span class="font-semibold text-ink">{{ $kind->label() }}</span>
-                                <span class="text-[13px] text-ink-muted">{{ $kind->description() }}</span>
+                                <span class="text-caption text-ink-muted">{{ $kind->description() }}</span>
                             </span>
                         </label>
                     @endforeach
@@ -129,7 +129,7 @@
                 <input id="{{ $prefix }}-skips-reinspection" type="checkbox" wire:model="form.skipsReinspection" class="mt-1 size-4.5 flex-none accent-brand">
                 <span class="flex flex-col gap-0.5">
                     <span class="font-semibold text-ink">Una ✗ aquí no pide reinspección</span>
-                    <span class="text-[13px] text-ink-muted">El checkpoint se cierra igual, con una observación obligatoria. Por ejemplo, en «Verificación de cinta de puerta».</span>
+                    <span class="text-caption text-ink-muted">El checkpoint se cierra igual, con una observación obligatoria. Por ejemplo, en «Verificación de cinta de puerta».</span>
                 </span>
             </label>
         </section>

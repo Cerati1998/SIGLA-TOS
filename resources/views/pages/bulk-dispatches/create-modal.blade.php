@@ -93,7 +93,7 @@
                             x-on:click="showTab"
                             x-bind:aria-selected="isTab('{{ $tab }}')"
                             x-bind:class="tabClass('{{ $tab }}')"
-                            class="-mb-px min-h-11 flex-1 cursor-pointer border-0 border-b-3 bg-transparent px-1.5 text-sm whitespace-nowrap md:flex-none md:px-3.5 md:text-[0.9375rem]"
+                            class="-mb-px min-h-11 flex-1 cursor-pointer border-0 border-b-3 bg-transparent px-1.5 text-sm whitespace-nowrap md:flex-none md:px-3.5 md:text-lead"
                         >{{ $label }}</button>
                     @endforeach
                 </div>
@@ -119,7 +119,7 @@
                                     @include('pages.kits.partials.scan-icon')
                                     <span class="flex min-w-0 flex-1 flex-col gap-0.5">
                                         <strong class="font-semibold break-all" x-text="scan.serialNumber"></strong>
-                                        <small class="text-[0.8125rem]" x-bind:class="scanMessageClass(scan)" x-text="scan.message"></small>
+                                        <small class="text-caption" x-bind:class="scanMessageClass(scan)" x-text="scan.message"></small>
                                     </span>
                                     <flux:button size="sm" x-show="scan.state === 'failed'" x-on:click="retryScan(scan)" class="max-md:h-11">
                                         <i class="fa-solid fa-rotate-right text-sm" aria-hidden="true"></i>
