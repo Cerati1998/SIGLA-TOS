@@ -61,7 +61,7 @@ class CertificationReportTable extends BaseTable
             ->setSearchDisabled()
             ->setEmptyMessage('No hay asignaciones en este período. Cambia las fechas o los filtros.')
             ->setConfigurableAreas([
-                'after-tools' => 'pages.reports.partials.certification-summary',
+                'after-tools' => 'pages.reports.partials.summary',
                 'after-wrapper' => 'partials.panel.table-footer',
             ]);
     }
@@ -152,13 +152,28 @@ class CertificationReportTable extends BaseTable
     }
 
     /**
-     * Get the summary of the chosen assignments, for the cards above the preview (criterion 2).
+     * Get the cards of the summary of the chosen assignments, above the preview (criterion 2).
      *
-     * @return array{assignments: int, closed: int, averageMinutes: int|null, withinTimeLimit: int}
+     * @return list<array{value: int|string, label: string}>
      */
-    public function summary(): array
+    public function summaryCards(): array
     {
-        return $this->report()->summary($this->getAppliedFiltersWithValues(), $this->timeLimit());
+        $summary = $this->report()->summary($this->getAppliedFiltersWithValues(), $this->timeLimit());
+
+        return [
+            ['value' => $summary['assignments'], 'label' => 'Asignaciones del período'],
+            ['value' => $summary['closed'], 'label' => 'Cerradas'],
+            ['value' => $summary['averageMinutes'] !== null ? $summary['averageMinutes'].' min' : '—', 'label' => 'Tiempo promedio'],
+            ['value' => $summary['withinTimeLimit'].' de '.$summary['closed'], 'label' => 'Dentro del plazo de '.$this->timeLimit().' min'],
+        ];
+    }
+
+    /**
+     * Get what the preview shows, next to its title.
+     */
+    public function previewNote(): string
+    {
+        return 'Es lo mismo que trae el Excel, con los filtros de arriba.';
     }
 
     /**

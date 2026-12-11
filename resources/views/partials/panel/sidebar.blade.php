@@ -103,6 +103,12 @@
             'route' => route('intranet.reports.certifications'),
             'active' => request()->routeIs('intranet.reports.certifications'),
         ],
+        [
+            'name' => 'Despachos de kits',
+            'icon' => 'bar-chart-2',
+            'route' => route('intranet.reports.kit-dispatches'),
+            'active' => request()->routeIs('intranet.reports.kit-dispatches'),
+        ],
         ['header' => 'Maestros'],
         [
             'name' => 'Líneas navieras',
