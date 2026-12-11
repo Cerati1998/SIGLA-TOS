@@ -112,10 +112,32 @@ class CompanyManagementTest extends TestCase
         $this->assertNull($this->company->certificate);
     }
 
+    public function test_the_certification_time_limit_is_45_minutes_by_default_and_is_kept_between_10_and_240(): void
+    {
+        $this->get(route('intranet.company.edit'))
+            ->assertSeeText('Plazo de certificación (minutos)')
+            ->assertSeeText('Entre 10 y 240 minutos, sin decimales. Por defecto, 45.');
+
+        Livewire::test(EditForm::class)
+            ->assertSet('form.certificationTimeLimitMinutes', '45')
+            ->set('form.certificationTimeLimitMinutes', '300')
+            ->call('save')
+            ->assertHasErrors(['form.certificationTimeLimitMinutes' => 'max'])
+            ->set('form.certificationTimeLimitMinutes', '')
+            ->call('save')
+            ->assertHasErrors(['form.certificationTimeLimitMinutes' => 'required'])
+            ->set('form.certificationTimeLimitMinutes', '60')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame(60, $this->company->refresh()->certification_time_limit_minutes);
+        $this->assertSame(60, Company::certificationTimeLimitMinutes());
+    }
+
     public function test_the_photo_retention_is_saved_in_days_and_shown_again(): void
     {
         $this->get(route('intranet.company.edit'))
-            ->assertSeeText('Fotos de evidencia')
+            ->assertSeeText('Plazos')
             ->assertSeeText('Retención de fotos (días)')
             ->assertSeeText('Entre 360 y 730 días, sin decimales. Vacío: 730 días (2 años).');
 

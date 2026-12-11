@@ -863,6 +863,7 @@ Por ahora hay **una sola empresa** (MACROMAR LOGISTICS). El seeder solo la crea 
 | `certificate` | text | null. PEM con el certificado y su clave privada, hasta 32 KB, **cifrado** con `APP_KEY`. |
 | `production` | boolean | Por defecto `false`. |
 | `photo_retention_days` | smallint unsigned null | Días que se guardan las fotos de evidencia, de 360 a 730 (H43). Null: 730 días (2 años). `photos:purge-expired` borra cada día, a las 3:00 de Lima, las fotos cuyo plazo venció, contado desde que se guardó cada una. La foto de los dispositivos GPS no vence. |
+| `certification_time_limit_minutes` | smallint unsigned, default 45 | Minutos que debería tardar una certificación, del inicio a su último cierre, de 10 a 240 (H55). Lo usan el reporte de certificaciones y el dashboard para marcar lo que salió «Fuera del plazo». |
 | `timestamps` | | |
 
 Los datos de facturación solo se guardan: SIGLA no factura todavía y ningún proceso los usa (decisión del usuario del 2026-11-04). Las credenciales no van en seeders, no se devuelven al navegador ni se serializan. Si se cambia `APP_KEY`, hay que declarar la anterior en `APP_PREVIOUS_KEYS`; si se pierde, hay que volver a cargarlas.
