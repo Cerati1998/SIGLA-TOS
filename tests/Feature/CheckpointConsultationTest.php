@@ -60,7 +60,7 @@ class CheckpointConsultationTest extends TestCase
 
         $this->app->setLocale('es');
         Storage::fake('s3');
-        $this->inspector = User::factory()->create(['name' => 'Inspector Checkpoint']);
+        $this->inspector = User::factory()->withAllPermissions()->create(['name' => 'Inspector Checkpoint']);
         $this->tape = SecurityDeviceType::factory()->create(['name' => 'Cinta de inspección']);
 
         $evaporators = CertificationSection::factory()->create(['name' => 'Evaporadores cerrados', 'type' => CertificationSectionType::External, 'sort_order' => 1]);
@@ -126,7 +126,7 @@ class CheckpointConsultationTest extends TestCase
 
     public function test_the_list_is_searched_by_container_booking_or_plate_and_filtered_by_date_shipping_line_inspector_and_status(): void
     {
-        $other = User::factory()->create(['name' => 'Otro Inspector']);
+        $other = User::factory()->withAllPermissions()->create(['name' => 'Otro Inspector']);
         $seatrade = ShippingLine::factory()->create(['code' => 'SEAT']);
         $unit = Certification::factory()->create(['container' => 'ABCU1234567', 'booking' => 'BKG000000001', 'shipping_line_id' => $seatrade->id, 'closed_at' => now()->subDays(3)]);
         $this->checkpoint->forceFill(['created_at' => '2026-11-20 15:00:00'])->save();

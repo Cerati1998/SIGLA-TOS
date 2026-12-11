@@ -19,7 +19,7 @@ class ExampleTest extends TestCase
 
     public function test_home_sends_signed_in_users_to_the_dashboard(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->withAllPermissions()->create();
 
         $response = $this->actingAs($user)->followingRedirects()->get(route('home'));
 

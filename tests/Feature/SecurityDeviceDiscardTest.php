@@ -37,7 +37,7 @@ class SecurityDeviceDiscardTest extends TestCase
     {
         parent::setUp();
 
-        $this->user = User::factory()->create(['name' => 'Bodeguero Uno']);
+        $this->user = User::factory()->withAllPermissions()->create(['name' => 'Bodeguero Uno']);
         $this->actingAs($this->user);
         Storage::fake('s3');
         $this->app->setLocale('es');

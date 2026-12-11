@@ -20,7 +20,7 @@ class KitsListTest extends TestCase
     {
         parent::setUp();
 
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->withAllPermissions()->create());
     }
 
     public function test_the_list_finds_a_kit_by_its_pouch_typed_or_scanned(): void

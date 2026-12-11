@@ -28,7 +28,7 @@ class SecurityDeviceLotsQueryTest extends TestCase
     {
         parent::setUp();
 
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->withAllPermissions()->create());
         $this->app->setLocale('es');
 
         $announcement = SecurityDeviceAnnouncement::factory()->create([
@@ -36,7 +36,7 @@ class SecurityDeviceLotsQueryTest extends TestCase
             'provider_id' => Provider::factory()->create(['business_name' => 'Proveedor de Precintos S.A.C.']),
             'received_at' => '2026-11-09',
             'dispatch_number' => 'T001-000123',
-            'created_by' => User::factory()->create(['name' => 'Bodeguero Uno']),
+            'created_by' => User::factory()->withAllPermissions()->create(['name' => 'Bodeguero Uno']),
         ]);
 
         $this->lot = SecurityDeviceLot::factory()->for($announcement, 'announcement')->create([

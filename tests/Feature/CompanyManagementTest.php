@@ -33,7 +33,7 @@ class CompanyManagementTest extends TestCase
             'ubigeo' => '070101',
         ]);
 
-        $this->actingAs(User::factory()->recycle($this->company)->create());
+        $this->actingAs(User::factory()->withAllPermissions()->recycle($this->company)->create());
     }
 
     public function test_guests_cannot_open_the_screen(): void

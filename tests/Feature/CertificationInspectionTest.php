@@ -44,7 +44,7 @@ class CertificationInspectionTest extends TestCase
         parent::setUp();
 
         $this->app->setLocale('es');
-        $this->inspector = User::factory()->create(['name' => 'Inspector Uno', 'branch_id' => Branch::factory()->create()->id]);
+        $this->inspector = User::factory()->withAllPermissions()->create(['name' => 'Inspector Uno', 'branch_id' => Branch::factory()->create()->id]);
         $this->shippingLine = ShippingLine::factory()->create(['code' => 'NDE', 'name' => 'Naviera de Ejemplo']);
         $this->tape = SecurityDeviceType::factory()->splitsInternalExternal()->create(['name' => 'Cinta de inspección']);
         $this->seal = SecurityDeviceType::factory()->create(['name' => 'Sello botella']);

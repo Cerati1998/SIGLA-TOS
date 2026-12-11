@@ -2,8 +2,10 @@
 
 namespace Database\Factories;
 
+use App\Enums\Permission;
 use App\Models\Branch;
 use App\Models\Identity;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -49,6 +51,42 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
+    }
+
+    /**
+     * Give the user one of the base roles, by its key (H24).
+     */
+    public function withRole(string $key): static
+    {
+        return $this->afterCreating(fn (User $user): User => $user->assignRole(Role::query()->where('key', $key)->firstOrFail()));
+    }
+
+    /**
+     * Give the user a role with only these permissions (H24).
+     */
+    public function withPermissions(Permission ...$permissions): static
+    {
+        return $this->afterCreating(function (User $user) use ($permissions): void {
+            $role = Role::query()->create(['name' => 'Rol de prueba '.$user->id, 'guard_name' => 'web']);
+            $role->givePermissionTo(array_map(fn (Permission $permission): string => $permission->value, $permissions));
+            $user->assignRole($role);
+        });
+    }
+
+    /**
+     * Give the user a role with every permission of the intranet, for the tests of a screen that are not about roles.
+     */
+    public function withAllPermissions(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            $role = Role::query()->firstOrCreate(['name' => 'Rol de prueba con todos los permisos', 'guard_name' => 'web']);
+
+            if ($role->wasRecentlyCreated) {
+                $role->givePermissionTo(array_map(fn (Permission $permission): string => $permission->value, Permission::cases()));
+            }
+
+            $user->assignRole($role);
+        });
     }
 
     /**

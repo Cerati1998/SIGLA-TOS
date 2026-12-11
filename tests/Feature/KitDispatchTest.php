@@ -47,7 +47,7 @@ class KitDispatchTest extends TestCase
     {
         parent::setUp();
 
-        $this->user = User::factory()->create(['name' => 'Bodeguero Uno']);
+        $this->user = User::factory()->withAllPermissions()->create(['name' => 'Bodeguero Uno']);
         $this->actingAs($this->user);
 
         $this->maersk = ShippingLine::factory()->create(['code' => 'MSK', 'name' => 'Maersk']);

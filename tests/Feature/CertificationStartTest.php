@@ -55,7 +55,7 @@ class CertificationStartTest extends TestCase
         $this->app->setLocale('es');
 
         $branch = Branch::factory()->create();
-        $this->inspector = User::factory()->create(['name' => 'Inspector Uno', 'branch_id' => $branch->id]);
+        $this->inspector = User::factory()->withAllPermissions()->create(['name' => 'Inspector Uno', 'branch_id' => $branch->id]);
         $this->requestLine = ShippingLine::factory()->create(['code' => 'NDE', 'name' => 'Naviera de Ejemplo']);
         $this->yardZone = YardZone::factory()->create(['branch_id' => $branch->id, 'name' => 'Zona A · Lavado']);
     }

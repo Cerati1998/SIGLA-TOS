@@ -27,7 +27,7 @@ class SecurityDeviceLotApprovalTest extends TestCase
     {
         parent::setUp();
 
-        $this->user = User::factory()->create(['name' => 'Bodeguero Uno']);
+        $this->user = User::factory()->withAllPermissions()->create(['name' => 'Bodeguero Uno']);
         $this->actingAs($this->user);
 
         $this->lot = SecurityDeviceLot::factory()->create([
@@ -142,7 +142,7 @@ class SecurityDeviceLotApprovalTest extends TestCase
         $this->travelTo('2026-11-12 14:15:00');
         $this->approve(200, 204);
         $this->travelTo('2026-11-14 21:20:00');
-        $this->approve(205, 206, User::factory()->create(['name' => 'Bodeguero Dos']));
+        $this->approve(205, 206, User::factory()->withAllPermissions()->create(['name' => 'Bodeguero Dos']));
 
         $this->get(route('intranet.security-device-lots.show', $this->lot))
             ->assertSeeText('7 de 10 aprobados')

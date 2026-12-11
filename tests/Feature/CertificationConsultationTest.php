@@ -39,7 +39,7 @@ class CertificationConsultationTest extends TestCase
         parent::setUp();
 
         $this->app->setLocale('es');
-        $this->inspector = User::factory()->create(['name' => 'Inspector Uno']);
+        $this->inspector = User::factory()->withAllPermissions()->create(['name' => 'Inspector Uno']);
     }
 
     public function test_the_list_is_searched_by_container_booking_or_plate(): void
@@ -56,7 +56,7 @@ class CertificationConsultationTest extends TestCase
 
     public function test_the_list_is_filtered_by_date_shipping_line_inspector_and_status(): void
     {
-        $other = User::factory()->create(['name' => 'Otro Inspector']);
+        $other = User::factory()->withAllPermissions()->create(['name' => 'Otro Inspector']);
         $seatrade = ShippingLine::factory()->create(['code' => 'SEAT']);
         $this->certification('ABCU1234567', ['started_at' => '2026-11-20 13:40:00'], closed: true);
         $this->certification('TGHU5550123', ['started_at' => '2026-11-19 15:00:00', 'shipping_line_id' => $seatrade->id, 'certified_by' => $other->id]);

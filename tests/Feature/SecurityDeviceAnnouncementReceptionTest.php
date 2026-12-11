@@ -34,7 +34,7 @@ class SecurityDeviceAnnouncementReceptionTest extends TestCase
     {
         parent::setUp();
 
-        $this->user = User::factory()->create();
+        $this->user = User::factory()->withAllPermissions()->create();
         $this->shippingLine = ShippingLine::factory()->create(['code' => 'MSK', 'name' => 'Maersk']);
         $this->provider = Provider::factory()->create(['business_name' => 'Proveedor de Precintos S.A.C.']);
         $this->seal = SecurityDeviceType::factory()->create(['name' => 'Precinto ISO']);

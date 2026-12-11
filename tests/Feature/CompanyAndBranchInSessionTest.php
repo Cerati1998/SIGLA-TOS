@@ -32,7 +32,7 @@ class CompanyAndBranchInSessionTest extends TestCase
             'sol_pass' => 'clave-secreta',
         ]);
         $this->branch = Branch::factory()->recycle($company)->create(['name' => 'Callao']);
-        $this->user = User::factory()->recycle($this->branch)->create();
+        $this->user = User::factory()->withAllPermissions()->recycle($this->branch)->create();
     }
 
     public function test_the_first_screen_after_signing_in_stores_only_the_id_and_name_of_the_company_and_branch(): void

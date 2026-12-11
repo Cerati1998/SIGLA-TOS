@@ -33,7 +33,7 @@ class GpsDeviceMaintenanceTest extends TestCase
         $this->app->setLocale('es');
         // In Lima it is still December 2.
         $this->travelTo('2026-12-03 03:30:00');
-        $this->user = User::factory()->create();
+        $this->user = User::factory()->withAllPermissions()->create();
         $this->actingAs($this->user);
     }
 
@@ -182,7 +182,7 @@ class GpsDeviceMaintenanceTest extends TestCase
         $maintenance = $this->maintenance('CND-0001');
         $window = $this->arrival($maintenance);
 
-        $maintenance->update(['returned_on' => '2026-12-02', 'returned_by' => User::factory()->create()->id]);
+        $maintenance->update(['returned_on' => '2026-12-02', 'returned_by' => User::factory()->withAllPermissions()->create()->id]);
 
         $window->call('save')
             ->assertHasErrors('form.gpsDeviceId')

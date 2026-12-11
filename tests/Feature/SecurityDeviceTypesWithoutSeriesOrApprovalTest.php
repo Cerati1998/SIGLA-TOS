@@ -46,7 +46,7 @@ class SecurityDeviceTypesWithoutSeriesOrApprovalTest extends TestCase
     {
         parent::setUp();
 
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->withAllPermissions()->create());
         $this->app->setLocale('es');
 
         $this->shippingLine = ShippingLine::factory()->create(['code' => 'MSK']);

@@ -58,8 +58,8 @@ class GpsDeviceHistoryTest extends TestCase
 
         $this->app->setLocale('es');
         $this->travelTo('2026-11-17 16:20:00');
-        $this->user = User::factory()->create(['name' => 'Bodega Uno']);
-        $this->inspector = User::factory()->create(['name' => 'Inspector Uno', 'branch_id' => $this->user->branch_id]);
+        $this->user = User::factory()->withAllPermissions()->create(['name' => 'Bodega Uno']);
+        $this->inspector = User::factory()->withAllPermissions()->create(['name' => 'Inspector Uno', 'branch_id' => $this->user->branch_id]);
         $this->actingAs($this->user);
         $this->lock = $this->lock('HBR141');
     }

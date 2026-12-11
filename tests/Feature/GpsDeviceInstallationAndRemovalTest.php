@@ -52,7 +52,7 @@ class GpsDeviceInstallationAndRemovalTest extends TestCase
 
         $this->app->setLocale('es');
         $this->travelTo('2026-12-02 15:20:00');
-        $this->inspector = User::factory()->create(['name' => 'Inspector Uno']);
+        $this->inspector = User::factory()->withAllPermissions()->create(['name' => 'Inspector Uno']);
         $this->actingAs($this->inspector);
 
         $this->lock = GpsDevice::factory()->create([

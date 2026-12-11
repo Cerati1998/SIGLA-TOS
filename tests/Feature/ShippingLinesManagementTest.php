@@ -21,7 +21,7 @@ class ShippingLinesManagementTest extends TestCase
     {
         parent::setUp();
 
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->withAllPermissions()->create());
     }
 
     public function test_the_seeder_loads_the_initial_shipping_lines_without_repeating_them(): void

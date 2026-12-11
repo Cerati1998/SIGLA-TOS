@@ -26,7 +26,7 @@ class BranchesManagementTest extends TestCase
         parent::setUp();
 
         $this->company = Company::factory()->create();
-        $this->admin = User::factory()->recycle($this->company)->create();
+        $this->admin = User::factory()->withAllPermissions()->recycle($this->company)->create();
 
         $this->actingAs($this->admin);
     }
@@ -189,7 +189,7 @@ class BranchesManagementTest extends TestCase
     public function test_a_branch_without_active_users_can_be_deactivated(): void
     {
         $branch = Branch::factory()->recycle($this->company)->create();
-        User::factory()->recycle($this->company)->trashed()->create(['branch_id' => $branch->id]);
+        User::factory()->withAllPermissions()->recycle($this->company)->trashed()->create(['branch_id' => $branch->id]);
 
         Livewire::test(BranchesTable::class)
             ->call('deactivate', $branch->id)
@@ -201,7 +201,7 @@ class BranchesManagementTest extends TestCase
     public function test_a_branch_with_active_users_cannot_be_deactivated(): void
     {
         $branch = Branch::factory()->recycle($this->company)->create();
-        User::factory()->count(2)->recycle($this->company)->create(['branch_id' => $branch->id]);
+        User::factory()->withAllPermissions()->count(2)->recycle($this->company)->create(['branch_id' => $branch->id]);
 
         Livewire::test(BranchesTable::class)
             ->call('deactivate', $branch->id)

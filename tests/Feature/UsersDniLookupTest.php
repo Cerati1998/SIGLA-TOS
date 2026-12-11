@@ -6,6 +6,7 @@ use App\Livewire\Users\CreateModal;
 use App\Livewire\Users\EditModal;
 use App\Models\Branch;
 use App\Models\Identity;
+use App\Models\Role;
 use App\Models\User;
 use Database\Seeders\IdentitySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,7 +26,7 @@ class UsersDniLookupTest extends TestCase
         parent::setUp();
 
         $this->seed(IdentitySeeder::class);
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->withAllPermissions()->create());
         $this->app->setLocale('es');
 
         config([
@@ -55,6 +56,7 @@ class UsersDniLookupTest extends TestCase
             ->set('form.name', 'José Peña García')
             ->set('form.email', 'jose@example.com')
             ->set('form.branchId', (string) $branch->id)
+            ->set('form.roleId', (string) Role::query()->where('key', 'warehouse')->value('id'))
             ->call('save')
             ->assertHasNoErrors()
             ->assertSet('form.lookupStatus', null);
@@ -102,7 +104,7 @@ class UsersDniLookupTest extends TestCase
     {
         Livewire::test(CreateModal::class)->assertSeeHtml('aria-label="Consultar documento"');
 
-        $user = User::factory()->create();
+        $user = User::factory()->withAllPermissions()->create();
 
         Livewire::test(EditModal::class)
             ->dispatch('edit-user', userId: $user->id)

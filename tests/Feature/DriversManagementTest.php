@@ -32,7 +32,7 @@ class DriversManagementTest extends TestCase
         parent::setUp();
 
         $this->seed(IdentitySeeder::class);
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->withAllPermissions()->create());
         $this->app->setLocale('es');
         $this->carrier = Carrier::factory()->create(['business_name' => 'TRANSPORTES DEL SUR S.A.C.', 'document_number' => '20123456789']);
 
