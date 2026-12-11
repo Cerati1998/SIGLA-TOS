@@ -131,7 +131,7 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
   11. La lista muestra la sucursal de cada usuario y se filtra por ella, también por una desactivada (pedido por el usuario el 2026-11-04).
   12. Al crear un usuario con DNI, el sistema consulta el servicio externo como en H10 (al completar los 8 dígitos o con el botón de la lupa) y completa el nombre. Se puede corregir y, si el servicio falla, se llena a mano. No se consulta al editar ni con otros tipos de documento (decidido por el usuario el 2026-11-04). El nombre se completa como "Nombres Apellidos", con mayúscula inicial en cada palabra, y en el modal de usuario el tipo y el número de documento van antes del nombre (confirmado por el usuario el 2026-11-09; T31 del Sprint 2).
 
-**H24 · Roles y permisos** (propuesta del 2026-11-03; decisiones del usuario del 2026-12-10 en T117, sobre la planilla de permisos que llenó la jefatura el 2026-12-07; diseño pendiente en el lienzo)
+**H24 · Roles y permisos** (propuesta del 2026-11-03; decisiones del usuario del 2026-12-10 en T117, sobre la planilla de permisos que llenó la jefatura el 2026-12-07; diseño aprobado por el usuario el 2026-12-11)
 - Como admin, quiero asignar un rol a cada usuario y decidir qué puede hacer cada rol, para que cada persona vea y use solo lo que le corresponde.
 - Criterios de aceptación:
   1. Cada usuario tiene un solo rol. El Administrador lo asigna y lo cambia en la pantalla de usuarios (H04). Los roles iniciales son Administrador, Supervisor, Usuario de bodega, Inspector certificado e Inspector checkpoint.
@@ -160,7 +160,13 @@ E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6
 - Resuelve también: reabrir una certificación (daily del 2026-11-27) es del Administrador y el Supervisor; la retención de fotos (H43) es solo del Administrador, con los datos de la empresa.
 - Cambia: H04 (el rol del usuario), H27 (criterio 8) y H35 (criterio 11), que hasta ahora dejaban todo a cualquier usuario con sesión.
 - Fuera: varios roles por usuario, crear permisos desde la pantalla y un Inicio distinto por rol.
-- Diseño pendiente en el lienzo: el rol en la pantalla de usuarios, la pantalla de roles y la página «sin permiso».
+- Diseño: página «E1 · Usuarios y acceso» del lienzo, aprobado por el usuario el 2026-12-11: el rol en la pantalla de usuarios, la lista de roles, editar un rol (también en el teléfono), la página «sin permiso» y sus estados. Lo que el diseño suma a los criterios:
+  - El rol es obligatorio al crear o editar un usuario. La lista de usuarios suma la columna «Rol» y el filtro por rol, y un usuario sin rol lleva la etiqueta «Sin rol».
+  - Crear y editar un rol es una pantalla completa, no un modal: los permisos van en tarjetas por módulo, con su contador y «Marcar todos» o «Quitar todos». En el teléfono, los módulos se pliegan.
+  - La lista de roles muestra cuántos usuarios tiene cada rol y cuántos permisos tiene marcados. El Administrador no tiene el botón «Eliminar».
+  - Eliminar un rol que alguien tiene muestra el aviso «No se puede eliminar», con cuántos usuarios lo tienen. Si nadie lo tiene, se pide confirmación.
+  - La página «sin permiso» dice además «Tu rol no incluye esta pantalla. Si la necesitas para tu trabajo, pídele al administrador que revise tu rol.».
+  - Para los inspectores, Certificaciones y Checkpoints muestran el aviso «Ves solo las que hiciste tú» y no muestran el filtro de inspector.
 
 Permisos iniciales por rol. Adm: Administrador; Sup: Supervisor; Bod: Usuario de bodega; IC: Inspector certificado; ICh: Inspector checkpoint.
 
