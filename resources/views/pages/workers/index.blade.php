@@ -6,9 +6,13 @@
         <livewire:tables.workers-table />
     </x-panel.list-card>
 
-    <livewire:workers.create-modal />
-    <livewire:workers.edit-modal />
+    @can(\App\Enums\Permission::WorkersManage->value)
+        <livewire:workers.create-modal />
+        <livewire:workers.edit-modal />
+    @endcan
 
     {{-- After the worker windows, so that it opens on top of them from «Agregar». --}}
-    <livewire:providers.create-modal />
+    @can(\App\Enums\Permission::ProvidersManage->value)
+        <livewire:providers.create-modal />
+    @endcan
 </x-layouts::app>

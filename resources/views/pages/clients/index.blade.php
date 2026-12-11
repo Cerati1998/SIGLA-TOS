@@ -6,6 +6,8 @@
         <livewire:tables.clients-table />
     </x-panel.list-card>
 
-    <livewire:clients.create-modal />
-    <livewire:clients.edit-modal />
+    @can(\App\Enums\Permission::ClientsManage->value)
+        <livewire:clients.create-modal />
+        <livewire:clients.edit-modal />
+    @endcan
 </x-layouts::app>

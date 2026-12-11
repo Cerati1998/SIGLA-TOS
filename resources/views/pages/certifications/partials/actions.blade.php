@@ -1,3 +1,5 @@
+@use('App\Enums\Permission')
+
 @php
     $status = $certification->status();
     $progress = $certification->progress();
@@ -27,6 +29,7 @@
 
     @if ($status === \App\Enums\CertificationStatus::Annulled)
     @elseif ($status === \App\Enums\CertificationStatus::InReinspection)
+        @can(Permission::CertificationsClose->value)
         @if ($reinspectionProgress['total'] > 0 && $reinspectionProgress['done'] === $reinspectionProgress['total'])
             <x-wire-button
                 positive
@@ -50,11 +53,13 @@
                 <i class="fa-solid fa-lock text-sm" aria-hidden="true"></i>
             </x-wire-button>
         @endif
+        @endcan
     @elseif ($status === \App\Enums\CertificationStatus::Closed)
         <x-wire-button negative :href="route('intranet.certifications.pdf', $certification)" target="_blank" title="Descargar PDF" aria-label="Descargar el PDF de {{ $certification->container }}" xs>
             <i class="fa-solid fa-file-pdf text-sm" aria-hidden="true"></i>
         </x-wire-button>
 
+        @can(Permission::CertificationsReopen->value)
         <x-wire-button
             primary
             x-on:click="$dispatch('reopen-certification', { certificationId: id })"
@@ -64,6 +69,8 @@
         >
             <i class="fa-solid fa-lock-open text-sm" aria-hidden="true"></i>
         </x-wire-button>
+        @endcan
+    @elseif (Gate::denies(Permission::CertificationsClose->value))
     @elseif ($certification->inspectionsAreComplete())
         <x-wire-button
             primary
@@ -88,7 +95,7 @@
         </x-wire-button>
     @endif
 
-    @if ($certification->canBeAnnulled())
+    @if ($certification->canBeAnnulled() && Gate::allows(Permission::CertificationsAnnul->value))
         <x-wire-button
             negative
             x-on:click="$dispatch('annul-certification', { certificationId: id })"

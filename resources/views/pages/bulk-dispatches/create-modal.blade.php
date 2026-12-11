@@ -53,7 +53,9 @@
                             option-description="description"
                         >
                             <x-slot:corner>
-                                <x-label-link x-on:click="$openModal('client-create')">+ Agregar</x-label-link>
+                                @can(\App\Enums\Permission::ClientsManage->value)
+                                    <x-label-link x-on:click="$openModal('client-create')">+ Agregar</x-label-link>
+                                @endcan
                             </x-slot:corner>
                         </x-wire-select>
                         <span class="text-sm text-ink-muted">Solo clientes activos.</span>

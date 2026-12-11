@@ -6,6 +6,8 @@
         <livewire:tables.security-device-types-table />
     </x-panel.list-card>
 
-    <livewire:security-device-types.create-modal />
-    <livewire:security-device-types.edit-modal />
+    @can(\App\Enums\Permission::SecurityDeviceTypesManage->value)
+        <livewire:security-device-types.create-modal />
+        <livewire:security-device-types.edit-modal />
+    @endcan
 </x-layouts::app>

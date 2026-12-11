@@ -15,8 +15,12 @@
         </x-panel.list-card>
     </div>
 
-    <livewire:gps-devices.return-modal />
+    @can(\App\Enums\Permission::GpsDevicesConfirmReturn->value)
+        <livewire:gps-devices.return-modal />
+    @endcan
 
     {{-- After the return window, so that it opens on top of it from «Agregar». --}}
-    <livewire:providers.create-modal />
+    @can(\App\Enums\Permission::ProvidersManage->value)
+        <livewire:providers.create-modal />
+    @endcan
 </x-layouts::app>

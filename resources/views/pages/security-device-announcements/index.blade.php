@@ -2,7 +2,9 @@
     ['name' => 'Inicio', 'route' => route('intranet.dashboard')],
     ['name' => 'Anuncios de ingreso de lotes'],
 ]">
-    <livewire:security-devices.serial-number-search />
+    @can(\App\Enums\Permission::SecurityDevicesSearch->value)
+        <livewire:security-devices.serial-number-search />
+    @endcan
 
     <x-panel.list-card>
         <livewire:tables.security-device-announcements-table />

@@ -6,6 +6,8 @@
         <livewire:tables.vehicles-table />
     </x-panel.list-card>
 
-    <livewire:vehicles.create-modal />
-    <livewire:vehicles.edit-modal />
+    @can(\App\Enums\Permission::VehiclesManage->value)
+        <livewire:vehicles.create-modal />
+        <livewire:vehicles.edit-modal />
+    @endcan
 </x-layouts::app>

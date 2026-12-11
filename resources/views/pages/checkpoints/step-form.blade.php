@@ -25,6 +25,7 @@
     $canFinish = ! $closed && $complete && $reinspectionMarks->isEmpty();
     $gpsDeviceToRemove = $closed || $reinspectionMarks->isNotEmpty() ? null : $this->gpsDeviceToRemove;
     $canStartReinspection = ! $closed && $complete && $reinspectionMarks->isNotEmpty();
+    $mayStartReinspection = \Illuminate\Support\Facades\Gate::allows(\App\Enums\Permission::CheckpointsStartReinspection->value);
 @endphp
 
 <div x-data="checkpointSteps({ total: {{ $hasFinal ? $total + 1 : $total }}, container: @js($container), closed: @js($closed) })" data-start="{{ $start }}"
@@ -128,7 +129,7 @@
                 <flux:button x-on:click="previous" x-bind:disabled="current === 0" icon="chevron-left">Atrás</flux:button>
                 <flux:button variant="primary" x-show="current < {{ $finalIndex }}" x-on:click="next" icon:trailing="chevron-right">Siguiente paso</flux:button>
                 @unless ($closed)
-                    @if ($reinspectionMarks->isNotEmpty())
+                    @if ($reinspectionMarks->isNotEmpty() && $mayStartReinspection)
                         <flux:button x-show="current === {{ $finalIndex }}" x-cloak x-on:click="$openModal('reinspection-start')" :disabled="! $canStartReinspection" class="border-0! bg-highlight! text-white!">Iniciar reinspección</flux:button>
                     @else
                         <flux:button variant="primary" x-show="current === {{ $finalIndex }}" x-cloak wire:click="finish" wire:loading.attr="disabled" wire:target="finish" :disabled="! $canFinish">Finalizar y cerrar</flux:button>
@@ -146,7 +147,7 @@
             Siguiente paso <i class="fa-solid fa-chevron-right text-sm" aria-hidden="true"></i>
         </button>
         @unless ($closed)
-            @if ($reinspectionMarks->isNotEmpty())
+            @if ($reinspectionMarks->isNotEmpty() && $mayStartReinspection)
                 <button type="button" x-show="current === {{ $finalIndex }}" x-cloak x-on:click="$openModal('reinspection-start')" @disabled(! $canStartReinspection)
                     class="inline-flex h-13 items-center justify-center gap-2 rounded-control bg-highlight text-base font-medium text-white disabled:opacity-50">
                     Iniciar reinspección
@@ -160,7 +161,7 @@
         @endunless
     </div>
 
-    @if ($reinspectionMarks->isNotEmpty() && ! $closed)
+    @if ($reinspectionMarks->isNotEmpty() && ! $closed && $mayStartReinspection)
         @php $incorrectSections = $this->incorrectSections; @endphp
         <livewire:checkpoints.reinspection-modal :checkpoint="$checkpoint" :sections="$incorrectSections" :key="'reinspection-modal-'.md5(json_encode($incorrectSections))" />
     @endif

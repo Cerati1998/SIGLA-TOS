@@ -1,4 +1,4 @@
-<div x-data="extraDevices({ closed: @js($certification->isReadOnly()) })"
+<div x-data="extraDevices({ closed: @js($certification->isReadOnly()), mayReplace: @js(\Illuminate\Support\Facades\Gate::allows(\App\Enums\Permission::CertificationsReplaceDevice->value)) })"
     x-on:open-extra-devices.window="openList"
     x-on:replace-security-device.window="startFromDevice($event.detail.deviceId)">
 
@@ -167,8 +167,8 @@
 
 @script
 <script>
-    Alpine.data('extraDevices', ({ closed }) => ({
-        canReplace: ! closed && window.matchMedia('(pointer: coarse)').matches,
+    Alpine.data('extraDevices', ({ closed, mayReplace }) => ({
+        canReplace: mayReplace && ! closed && window.matchMedia('(pointer: coarse)').matches,
         listOpen: false,
         fixed: null,
         removedId: null,

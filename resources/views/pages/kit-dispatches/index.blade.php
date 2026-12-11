@@ -6,5 +6,7 @@
         <livewire:tables.kit-dispatches-table />
     </x-panel.list-card>
 
-    <livewire:kit-dispatches.create-modal />
+    @can(\App\Enums\Permission::KitDispatchesCreate->value)
+        <livewire:kit-dispatches.create-modal />
+    @endcan
 </x-layouts::app>

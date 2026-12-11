@@ -6,6 +6,8 @@
         <livewire:tables.kit-types-table />
     </x-panel.list-card>
 
-    <livewire:kit-types.create-modal />
-    <livewire:kit-types.edit-modal />
+    @can(\App\Enums\Permission::KitTypesManage->value)
+        <livewire:kit-types.create-modal />
+        <livewire:kit-types.edit-modal />
+    @endcan
 </x-layouts::app>

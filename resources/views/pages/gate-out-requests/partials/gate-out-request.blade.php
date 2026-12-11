@@ -1,4 +1,5 @@
 @php
+    $driverDocument = fn (?string $document): ?string => $document === null || \Illuminate\Support\Facades\Gate::allows(\App\Enums\Permission::DriversViewDocuments->value) ? $document : '••••••';
     $value = fn (?string ...$parts): string => implode(' · ', array_filter($parts, fn (?string $part): bool => $part !== null)) ?: '—';
     $dispatchedAt = $gateOutRequest['dispatched_at'] === null
         ? null
@@ -23,7 +24,7 @@
             'Transportista' => $value($gateOutRequest['carrier']['name']),
             'RUC del transportista' => $value($gateOutRequest['carrier']['document_number']),
             'Conductor' => $value($gateOutRequest['driver']['name']),
-            'DNI · Brevete' => $value($gateOutRequest['driver']['document_number'], $gateOutRequest['driver']['license']),
+            'DNI · Brevete' => $value($driverDocument($gateOutRequest['driver']['document_number']), $driverDocument($gateOutRequest['driver']['license'])),
         ],
     ];
 @endphp

@@ -36,13 +36,13 @@
 <div x-data="certificationDetails" class="flex flex-col gap-5.25">
     <div class="flex flex-wrap items-center justify-end gap-3 max-md:flex-col max-md:items-stretch">
         <flux:button :href="route('intranet.certifications.list')" wire:navigate class="max-md:order-3 max-md:h-13">Volver a Asignaciones</flux:button>
-        @if ($gpsDeviceToInstall !== null)
+        @if ($gpsDeviceToInstall !== null && \Illuminate\Support\Facades\Gate::allows(\App\Enums\Permission::CertificationsConfirmGpsInstalled->value))
             <flux:button x-on:click="askGpsDeviceInstalled" data-code="{{ $gpsDeviceToInstall->code }}" wire:loading.attr="disabled" wire:target="confirmGpsDeviceInstalled" class="border-brand! text-brand! max-md:order-2 max-md:h-13">
                 <i class="fa-solid fa-lock text-sm" aria-hidden="true"></i>
                 Candado instalado
             </flux:button>
         @endif
-        @if ($certification->checkpoint !== null)
+        @if ($certification->checkpoint !== null && \Illuminate\Support\Facades\Gate::allows('view', $certification->checkpoint))
             <flux:button :href="route('intranet.checkpoints.details', $certification->checkpoint)" wire:navigate class="border-brand! text-brand! max-md:order-2 max-md:h-13">Ver checkpoint</flux:button>
         @endif
         @if ($certification->isClosed() && ! $certification->isInReinspection())
@@ -138,10 +138,11 @@
 
     @unless ($certification->isReadOnly())
         <section class="grid gap-4 md:grid-cols-2">
+            @php $canInspect = Gate::allows(\App\Enums\Permission::CertificationsInspect->value); @endphp
             @foreach ($inspections as $inspection)
                 @php $done = $steps->where('type', $inspection['type'])->filter(fn ($step) => $current($step)->isNotEmpty())->count(); @endphp
-                <a wire:key="inspection-{{ $inspection['type']->value }}" href="{{ route('intranet.inspections.show', [$inspection['type'], $certification]) }}" wire:navigate
-                    class="flex flex-col gap-2.5 rounded-card border border-line bg-white p-4 text-ink no-underline shadow-card hover:border-brand hover:text-ink">
+                <{{ $canInspect ? 'a' : 'div' }} wire:key="inspection-{{ $inspection['type']->value }}" @if ($canInspect) href="{{ route('intranet.inspections.show', [$inspection['type'], $certification]) }}" wire:navigate @endif
+                    @class(['flex flex-col gap-2.5 rounded-card border border-line bg-white p-4 text-ink no-underline shadow-card', 'hover:border-brand hover:text-ink' => $canInspect])>
                     <span class="flex items-center justify-between gap-2">
                         <strong class="font-heading text-lg font-medium text-brand">Inspección {{ mb_strtolower($inspection['type']->label()) }}</strong>
                         @if ($inspection['sections'] > 0 && $done === $inspection['sections'])
@@ -157,7 +158,7 @@
                             style="width: {{ $inspection['sections'] === 0 ? 0 : round($done * 100 / $inspection['sections']) }}%"></span>
                     </span>
                     <span class="text-sm text-ink-muted">{{ $done }} de {{ $inspection['sections'] }} secciones con foto</span>
-                </a>
+                </{{ $canInspect ? 'a' : 'div' }}>
             @endforeach
         </section>
     @endunless

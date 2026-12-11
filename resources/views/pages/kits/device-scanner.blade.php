@@ -4,6 +4,7 @@
         ->join(', ', ' y ');
     $isComplete = $missingSlots === [];
     $percent = $totalQuantity === 0 ? 0 : (int) round($totalAdded * 100 / $totalQuantity);
+    $canScan = $canChange && \Illuminate\Support\Facades\Gate::allows(\App\Enums\Permission::KitsCreate->value);
 @endphp
 
 <div x-data="kitScanner" class="flex flex-col gap-5.25">
@@ -38,9 +39,9 @@
         <x-panel.form-step
             number="2"
             title="Dispositivos del kit"
-            :text="$canChange
+            :text="$canScan
                 ? 'Un campo por cada tipo que lleva el kit. Escanea o escribe la serie en el campo de su tipo y pulsa Enter: se agrega sola, sin botón de guardar. Al completar un tipo, el cursor pasa solo al siguiente.'
-                : 'Las series que lleva el kit. Ya no se agregan ni se quitan.'"
+                : ($canChange ? 'Las series que lleva el kit.' : 'Las series que lleva el kit. Ya no se agregan ni se quitan.')"
         />
 
         @if ($kitDispatch !== null)
@@ -86,11 +87,11 @@
 
             <div class="flex flex-col gap-3 lg:col-start-1 lg:row-span-2 lg:row-start-1">
                 @foreach ($kitSlots as $kitSlot)
-                    @include('pages.kits.partials.slot', ['devices' => $devicesBySlot->get($kitSlot['key'], collect()), 'canChange' => $canChange, 'isPouch' => $kitSlot['securityDeviceTypeId'] === $pouchTypeId])
+                    @include('pages.kits.partials.slot', ['devices' => $devicesBySlot->get($kitSlot['key'], collect()), 'canChange' => $canScan, 'isPouch' => $kitSlot['securityDeviceTypeId'] === $pouchTypeId])
                 @endforeach
             </div>
 
-            <div wire:ignore @class(['overflow-hidden rounded-card border border-line bg-white lg:col-start-2 lg:row-start-2', 'hidden' => ! $canChange])>
+            <div wire:ignore @class(['overflow-hidden rounded-card border border-line bg-white lg:col-start-2 lg:row-start-2', 'hidden' => ! $canScan])>
                 <h3 class="m-0 bg-table-head px-3.5 py-2.5 font-sans text-xs font-medium tracking-wider text-ink-muted uppercase">Últimos escaneos</h3>
                 <p x-show="scans.length === 0" class="m-0 px-3.5 py-3 text-sm text-ink-muted">Aquí verás cada serie que escanees: en verde lo agregado y en rojo lo que no entró, con el motivo.</p>
                 <ul role="log" aria-live="polite" class="m-0 list-none p-0">
@@ -112,7 +113,7 @@
         </div>
 
         <div class="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3.5">
-            <span class="text-sm text-ink-muted">{{ $canChange ? 'Al quitar una serie, vuelve a quedar Disponible.' : 'Un kit despachado no cambia su contenido.' }}</span>
+            <span class="text-sm text-ink-muted">{{ $canScan ? 'Al quitar una serie, vuelve a quedar Disponible.' : ($canChange ? '' : 'Un kit despachado no cambia su contenido.') }}</span>
             <flux:button :href="route('intranet.kits.index')" wire:navigate class="max-md:h-11 max-md:w-full">Volver a Kits</flux:button>
         </div>
     </flux:card>

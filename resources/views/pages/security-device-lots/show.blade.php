@@ -28,15 +28,17 @@
     ['name' => $lot->name()],
 ]">
     <x-slot:actions>
-        <flux:button
-            variant="primary"
-            :href="route('intranet.security-device-lots.edit', $lot)"
-            wire:navigate
-            class="[--color-accent:var(--color-status-green)] max-md:h-11 max-md:w-full"
-        >
-            <i class="fa-solid fa-pen text-sm" aria-hidden="true"></i>
-            Editar
-        </flux:button>
+        @can(\App\Enums\Permission::AnnouncementsUpdate->value)
+            <flux:button
+                variant="primary"
+                :href="route('intranet.security-device-lots.edit', $lot)"
+                wire:navigate
+                class="[--color-accent:var(--color-status-green)] max-md:h-11 max-md:w-full"
+            >
+                <i class="fa-solid fa-pen text-sm" aria-hidden="true"></i>
+                Editar
+            </flux:button>
+        @endcan
     </x-slot:actions>
 
     <flux:card class="flex flex-col gap-5.25 p-5.25!">
@@ -81,21 +83,27 @@
                     </flux:button>
                 </flux:modal.trigger>
 
-                <flux:button variant="primary" x-on:click="$openModal('security-device-lot-approve')" class="max-md:h-11 max-md:w-full">
-                    <i class="fa-solid fa-shield-halved text-sm" aria-hidden="true"></i>
-                    Registrar aprobación
-                </flux:button>
+                @can(\App\Enums\Permission::LotsApprove->value)
+                    <flux:button variant="primary" x-on:click="$openModal('security-device-lot-approve')" class="max-md:h-11 max-md:w-full">
+                        <i class="fa-solid fa-shield-halved text-sm" aria-hidden="true"></i>
+                        Registrar aprobación
+                    </flux:button>
+                @endcan
             @endif
         </div>
 
         <livewire:tables.security-devices-table :lot-id="$lot->id" />
     </x-panel.list-card>
 
-    <livewire:security-devices.discard-modal :lot="$lot" />
+    @can(\App\Enums\Permission::SecurityDevicesDiscard->value)
+        <livewire:security-devices.discard-modal :lot="$lot" />
+    @endcan
     <livewire:security-devices.discard-detail-modal :lot="$lot" />
 
     @if ($lot->requiresApproval())
-        <livewire:security-device-lots.approve-modal :lot="$lot" />
+        @can(\App\Enums\Permission::LotsApprove->value)
+            <livewire:security-device-lots.approve-modal :lot="$lot" />
+        @endcan
 
         <x-pages::security-device-lots.approvals-flyout :lot="$lot" :approved="$lot->quantity - $deviceCounts['inactive']" />
     @endif
