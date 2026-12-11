@@ -96,6 +96,13 @@
                 ],
             ],
         ],
+        ['header' => 'Reportes'],
+        [
+            'name' => 'Certificaciones',
+            'icon' => 'bar-chart-2',
+            'route' => route('intranet.reports.certifications'),
+            'active' => request()->routeIs('intranet.reports.certifications'),
+        ],
         ['header' => 'Maestros'],
         [
             'name' => 'Líneas navieras',
