@@ -107,3 +107,6 @@ Excepción a «Acciones de fila»: si una tabla tiene filas con cuatro o más ac
 
 ## Tablas que crecen con el tiempo
 Toda tabla que lleve bitácora, histórico o un volumen de registros que crece con el tiempo se filtra por «Desde» y «Hasta», en hora de Lima, y al abrirla muestra los últimos 30 días, contando hoy. Es un filtro como los demás: se ve como etiqueta y, sin «Desde», muestra todo. Razón: no cargar todo el histórico al abrir.
+
+## Gráficos con Apache ECharts
+Todo gráfico de SIGLA (dashboard, reportes y lo que venga) se hace con Apache ECharts, con los colores de la identidad visual y sin animación al cargar; no se usan otras librerías de gráficos. Razón: es gratis para cualquier uso (Apache-2.0) y el usuario la eligió como estándar el 11/12/2026, frente a ApexCharts, que es de pago para empresas grandes.
