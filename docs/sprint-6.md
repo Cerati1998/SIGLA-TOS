@@ -98,7 +98,7 @@ Al final del sprint, después de los pedidos del 2026-12-07 y de los ajustes (de
   - el usuario admin actual con el rol Administrador, para que nadie quede fuera al desplegar;
   - pruebas por rol de las pantallas y acciones principales.
 
-  Quién: Claude Code. 7 h (antes 4 h: el usuario eligió el 2026-12-10 que la pantalla de roles vaya en T118, con 3 h más). Empieza cuando T117 esté cerrada. (Hecho el 2026-12-11, PR #170)
+  Quién: Claude Code. 7 h (antes 4 h: el usuario eligió el 2026-12-10 que la pantalla de roles vaya en T118, con 3 h más). Empieza cuando T117 esté cerrada. (Hecho el 2026-12-11, PR #171)
 - [ ] **T119** · Roles en producción. Con T118 desplegada, el usuario asigna el rol a cada usuario real y prueba con un usuario de cada rol que vea solo lo suyo. Lo que se encuentre se anota como tarea propia. Quién: Scrum Master. 0.5 h. Empieza con T118 en producción.
 
 ### Manual de SIGLA 2.0 (H52)
