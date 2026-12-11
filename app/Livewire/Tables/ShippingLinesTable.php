@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Tables;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\ShippingLine;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -9,6 +11,7 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
+#[RequiresPermission(Permission::ShippingLinesManage, Permission::ShippingLinesDeactivate)]
 class ShippingLinesTable extends BaseTable
 {
     /**
@@ -74,6 +77,7 @@ class ShippingLinesTable extends BaseTable
     /**
      * Deactivate the given shipping line.
      */
+    #[RequiresPermission(Permission::ShippingLinesDeactivate)]
     public function deactivate(int $id): void
     {
         $shippingLine = $this->builder()->findOrFail($id);
@@ -92,6 +96,7 @@ class ShippingLinesTable extends BaseTable
     /**
      * Reactivate the given shipping line.
      */
+    #[RequiresPermission(Permission::ShippingLinesDeactivate)]
     public function reactivate(int $id): void
     {
         $shippingLine = $this->builder()->findOrFail($id);

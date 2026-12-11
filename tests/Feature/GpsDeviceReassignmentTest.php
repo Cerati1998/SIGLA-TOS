@@ -58,7 +58,7 @@ class GpsDeviceReassignmentTest extends TestCase
 
         $this->app->setLocale('es');
         $this->travelTo('2026-12-01 14:15:00');
-        $this->user = User::factory()->create(['name' => 'Bodega Uno']);
+        $this->user = User::factory()->withAllPermissions()->create(['name' => 'Bodega Uno']);
         $this->actingAs($this->user);
 
         $model = GpsDeviceModel::factory()->create(['name' => 'Hunter Block']);

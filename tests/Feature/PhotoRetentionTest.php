@@ -70,7 +70,7 @@ class PhotoRetentionTest extends TestCase
         $checkpoint = Checkpoint::factory()->create([
             'container_photo_path' => 'checkpoints/1/contenedor.jpg',
             'container_thumbnail_path' => 'checkpoints/1/thumbnails/contenedor.jpg',
-            'container_photo_by' => User::factory(),
+            'container_photo_by' => User::factory()->withAllPermissions(),
             'container_photo_at' => now()->subDays(360),
         ]);
         Storage::disk('s3')->put('checkpoints/1/contenedor.jpg', 'foto');
@@ -149,7 +149,7 @@ class PhotoRetentionTest extends TestCase
         $device = SecurityDevice::factory()->create(['discard_photo_path' => 'd.jpg', 'discard_thumbnail_path' => 't.jpg', 'discard_photo_purged_at' => now()]);
         Storage::disk('s3')->put($certificationPhoto->path, 'foto');
 
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->withAllPermissions()->create());
 
         $this->get(route('intranet.certification-photos.show', $certificationPhoto))->assertNotFound();
         $this->get(route('intranet.certification-photos.thumbnail', $certificationPhoto))->assertNotFound();

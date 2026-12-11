@@ -6,6 +6,10 @@
         <livewire:tables.bulk-dispatches-table />
     </x-panel.list-card>
 
-    <livewire:bulk-dispatches.create-modal />
-    <livewire:clients.create-modal />
+    @can(\App\Enums\Permission::BulkDispatchesCreate->value)
+        <livewire:bulk-dispatches.create-modal />
+    @endcan
+    @can(\App\Enums\Permission::ClientsManage->value)
+        <livewire:clients.create-modal />
+    @endcan
 </x-layouts::app>

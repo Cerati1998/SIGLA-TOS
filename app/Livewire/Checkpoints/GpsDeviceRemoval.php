@@ -3,6 +3,8 @@
 namespace App\Livewire\Checkpoints;
 
 use App\Actions\GpsDevices\RemoveGpsDevice;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Checkpoint;
 use App\Models\GpsDeviceAssignment;
 use App\Models\User;
@@ -16,6 +18,7 @@ use Livewire\Component;
  * round, with the button that says it was removed (H45, criteria 5 and 7). Once removed it says who did it and when. A
  * unit without a lock shows nothing.
  */
+#[RequiresPermission(Permission::CheckpointsRecord)]
 class GpsDeviceRemoval extends Component
 {
     #[Locked]

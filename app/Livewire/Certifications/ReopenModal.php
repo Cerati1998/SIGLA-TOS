@@ -3,6 +3,8 @@
 namespace App\Livewire\Certifications;
 
 use App\Actions\Certifications\ReopenCertification;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\CertificationReopeningForm;
 use App\Models\Certification;
 use App\Models\User;
@@ -16,6 +18,7 @@ use Livewire\Component;
  * The window that asks for the reason to reopen a closed certification, from the list of assignments (H19,
  * criterion 7).
  */
+#[RequiresPermission(Permission::CertificationsReopen)]
 class ReopenModal extends Component
 {
     public CertificationReopeningForm $form;

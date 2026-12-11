@@ -5,6 +5,8 @@ namespace App\Livewire\Inspections;
 use App\Actions\Certifications\ListExtraDevices;
 use App\Actions\Certifications\ReplaceSecurityDevice;
 use App\Enums\CertificationSectionType;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\SecurityDeviceReplacementForm;
 use App\Models\Certification;
 use App\Models\User;
@@ -22,6 +24,7 @@ use Livewire\WithFileUploads;
  * @phpstan-import-type Extra from ListExtraDevices
  * @phpstan-import-type Placed from ListExtraDevices
  */
+#[RequiresPermission(Permission::CertificationsInspect)]
 class ExtraDevices extends Component
 {
     use WithFileUploads;
@@ -54,6 +57,7 @@ class ExtraDevices extends Component
     /**
      * Replace the device, tell the inspection to reload its sections and close the window.
      */
+    #[RequiresPermission(Permission::CertificationsReplaceDevice)]
     public function replace(ReplaceSecurityDevice $replaceDevice, ListExtraDevices $listExtraDevices): void
     {
         /** @var User $user */

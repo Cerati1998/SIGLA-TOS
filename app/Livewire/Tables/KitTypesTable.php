@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Tables;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\ContainerType;
 use App\Models\KitType;
 use Illuminate\Contracts\View\View;
@@ -10,6 +12,7 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
+#[RequiresPermission(Permission::KitTypesManage, Permission::KitTypesDeactivate)]
 class KitTypesTable extends BaseTable
 {
     /**
@@ -86,6 +89,7 @@ class KitTypesTable extends BaseTable
     /**
      * Deactivate the given kit type: it no longer appears when building kits.
      */
+    #[RequiresPermission(Permission::KitTypesDeactivate)]
     public function deactivate(int $id): void
     {
         $kitType = $this->builder()->findOrFail($id);
@@ -104,6 +108,7 @@ class KitTypesTable extends BaseTable
     /**
      * Reactivate the given kit type.
      */
+    #[RequiresPermission(Permission::KitTypesDeactivate)]
     public function reactivate(int $id): void
     {
         $kitType = $this->builder()->findOrFail($id);

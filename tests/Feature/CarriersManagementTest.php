@@ -26,7 +26,7 @@ class CarriersManagementTest extends TestCase
         parent::setUp();
 
         $this->seed(IdentitySeeder::class);
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->withAllPermissions()->create());
         $this->app->setLocale('es');
 
         config([

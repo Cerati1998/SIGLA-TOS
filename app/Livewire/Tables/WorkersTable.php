@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Tables;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Worker;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -9,6 +11,7 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
+#[RequiresPermission(Permission::WorkersManage, Permission::WorkersDeactivate)]
 class WorkersTable extends BaseTable
 {
     /**
@@ -90,6 +93,7 @@ class WorkersTable extends BaseTable
     /**
      * Deactivate the given worker.
      */
+    #[RequiresPermission(Permission::WorkersDeactivate)]
     public function deactivate(int $id): void
     {
         $worker = Worker::withTrashed()->findOrFail($id);
@@ -108,6 +112,7 @@ class WorkersTable extends BaseTable
     /**
      * Reactivate the given worker.
      */
+    #[RequiresPermission(Permission::WorkersDeactivate)]
     public function reactivate(int $id): void
     {
         $worker = Worker::withTrashed()->findOrFail($id);

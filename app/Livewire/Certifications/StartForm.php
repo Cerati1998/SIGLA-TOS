@@ -7,6 +7,8 @@ use App\Actions\Certifications\FindKitToCertify;
 use App\Actions\Certifications\StartCertification;
 use App\Actions\Kits\BuildKitContents;
 use App\Enums\KitAssignment;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\CertificationForm;
 use App\Models\Certification;
 use App\Models\Kit;
@@ -37,6 +39,7 @@ use Throwable;
  * @property-read array{slots: list<array{key: string, name: string, assignment: KitAssignment|null, quantity: int}>, devices: list<array{serialNumber: string, type: string, assignment: string}>}|null $kitContents
  * @property-read Collection<int, YardZone> $yardZones
  */
+#[RequiresPermission(Permission::CertificationsStart)]
 class StartForm extends Component
 {
     public CertificationForm $form;

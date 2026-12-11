@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Tables;
 
+use App\Enums\Permission;
 use App\Enums\SecurityDeviceStatus;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\SecurityDevice;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -11,6 +13,7 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
+#[RequiresPermission(Permission::AnnouncementsView)]
 class SecurityDevicesTable extends BaseTable
 {
     /**

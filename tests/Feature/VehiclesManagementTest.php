@@ -22,7 +22,7 @@ class VehiclesManagementTest extends TestCase
     {
         parent::setUp();
 
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->withAllPermissions()->create());
         $this->app->setLocale('es');
     }
 

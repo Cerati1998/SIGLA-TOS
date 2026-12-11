@@ -2,11 +2,14 @@
 
 namespace App\Livewire\Providers;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\ProviderForm;
 use App\Services\SunatService;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::ProvidersManage)]
 class CreateModal extends Component
 {
     public ProviderForm $form;

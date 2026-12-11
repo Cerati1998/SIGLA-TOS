@@ -34,7 +34,7 @@ class CheckpointTest extends TestCase
         parent::setUp();
 
         $this->app->setLocale('es');
-        $this->inspector = User::factory()->create(['name' => 'Inspector Checkpoint']);
+        $this->inspector = User::factory()->withAllPermissions()->create(['name' => 'Inspector Checkpoint']);
 
         $this->evaporators = CertificationSection::factory()->create(['name' => 'Evaporadores cerrados', 'type' => CertificationSectionType::External, 'sort_order' => 1]);
         $this->fan = CertificationSection::factory()->create(['name' => 'Ventilador', 'type' => CertificationSectionType::External, 'sort_order' => 2]);

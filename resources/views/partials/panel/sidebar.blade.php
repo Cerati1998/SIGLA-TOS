@@ -1,3 +1,5 @@
+@use('App\Enums\Permission')
+
 @php
     $links = [
         [
@@ -11,24 +13,28 @@
             'name' => 'Ingreso de lotes',
             'icon' => 'package',
             'route' => route('intranet.security-device-announcements.index'),
+            'can' => Permission::AnnouncementsView->value,
             'active' => request()->routeIs('intranet.security-device-announcements.*', 'intranet.security-device-lots.*'),
         ],
         [
             'name' => 'Tipos de kit',
             'icon' => 'box',
             'route' => route('intranet.kit-types.index'),
+            'can' => [Permission::KitTypesManage->value, Permission::KitTypesDeactivate->value],
             'active' => request()->routeIs('intranet.kit-types.*'),
         ],
         [
             'name' => 'Kits',
             'icon' => 'briefcase',
             'route' => route('intranet.kits.index'),
+            'can' => Permission::KitsView->value,
             'active' => request()->routeIs('intranet.kits.*'),
         ],
         [
             'name' => 'Dispositivos GPS',
             'icon' => 'radio',
             'route' => route('intranet.gps-devices.index'),
+            'can' => Permission::GpsDevicesView->value,
             'active' => request()->routeIs('intranet.gps-devices.*'),
         ],
         [
@@ -39,11 +45,13 @@
                 [
                     'name' => 'Kits',
                     'route' => route('intranet.kit-dispatches.index'),
+                    'can' => Permission::DispatchesView->value,
                     'active' => request()->routeIs('intranet.kit-dispatches.*'),
                 ],
                 [
                     'name' => 'A granel',
                     'route' => route('intranet.bulk-dispatches.index'),
+                    'can' => Permission::DispatchesView->value,
                     'active' => request()->routeIs('intranet.bulk-dispatches.*'),
                 ],
             ],
@@ -53,6 +61,7 @@
             'name' => 'Solicitudes de retiro',
             'icon' => 'file-text',
             'route' => route('intranet.gate-out-requests.index'),
+            'can' => Permission::GateOutRequestsView->value,
             'active' => request()->routeIs('intranet.gate-out-requests.*'),
         ],
         [
@@ -63,6 +72,7 @@
                 [
                     'name' => 'Certificaciones',
                     'route' => route('intranet.certifications.index'),
+                    'can' => [Permission::CertificationsStart->value, Permission::CertificationsInspect->value, Permission::CertificationsView->value],
                     'active' => request()->routeIs('intranet.certifications.*', 'intranet.inspections.*'),
                 ],
             ],
@@ -75,11 +85,13 @@
                 [
                     'name' => 'Registrar checkpoint',
                     'route' => route('intranet.checkpoints.pending'),
+                    'can' => Permission::CheckpointsRecord->value,
                     'active' => request()->routeIs('intranet.checkpoints.pending', 'intranet.checkpoints.show'),
                 ],
                 [
                     'name' => 'Checkpoints',
                     'route' => route('intranet.checkpoints.index'),
+                    'can' => Permission::CheckpointsView->value,
                     'active' => request()->routeIs('intranet.checkpoints.index', 'intranet.checkpoints.details'),
                 ],
             ],
@@ -89,6 +101,7 @@
             'name' => 'Líneas navieras',
             'icon' => 'anchor',
             'route' => route('intranet.shipping-lines.index'),
+            'can' => [Permission::ShippingLinesManage->value, Permission::ShippingLinesDeactivate->value],
             'active' => request()->routeIs('intranet.shipping-lines.*'),
         ],
         [
@@ -99,11 +112,13 @@
                 [
                     'name' => 'Proveedores',
                     'route' => route('intranet.providers.index'),
+                    'can' => [Permission::ProvidersManage->value, Permission::ProvidersDeactivate->value],
                     'active' => request()->routeIs('intranet.providers.*'),
                 ],
                 [
                     'name' => 'Clientes',
                     'route' => route('intranet.clients.index'),
+                    'can' => [Permission::ClientsManage->value, Permission::ClientsDeactivate->value],
                     'active' => request()->routeIs('intranet.clients.*'),
                 ],
             ],
@@ -112,30 +127,35 @@
             'name' => 'Trabajadores',
             'icon' => 'user-check',
             'route' => route('intranet.workers.index'),
+            'can' => [Permission::WorkersManage->value, Permission::WorkersDeactivate->value],
             'active' => request()->routeIs('intranet.workers.*'),
         ],
         [
             'name' => 'Zonas de patio',
             'icon' => 'map',
             'route' => route('intranet.yard-zones.index'),
+            'can' => [Permission::YardZonesManage->value, Permission::YardZonesDeactivate->value],
             'active' => request()->routeIs('intranet.yard-zones.*'),
         ],
         [
             'name' => 'Tipos de dispositivo',
             'icon' => 'shield',
             'route' => route('intranet.security-device-types.index'),
+            'can' => [Permission::SecurityDeviceTypesManage->value, Permission::SecurityDeviceTypesDeactivate->value],
             'active' => request()->routeIs('intranet.security-device-types.*'),
         ],
         [
             'name' => 'Modelos GPS',
             'icon' => 'lock',
             'route' => route('intranet.gps-device-models.index'),
+            'can' => [Permission::GpsDeviceModelsManage->value, Permission::GpsDeviceModelsDeactivate->value],
             'active' => request()->routeIs('intranet.gps-device-models.*'),
         ],
         [
             'name' => 'Secciones de certificación',
             'icon' => 'layers',
             'route' => route('intranet.certification-sections.index'),
+            'can' => [Permission::CertificationSectionsManage->value, Permission::CertificationSectionsDeactivate->value],
             'active' => request()->routeIs('intranet.certification-sections.*'),
         ],
         [
@@ -146,16 +166,19 @@
                 [
                     'name' => 'Transportistas',
                     'route' => route('intranet.carriers.index'),
+                    'can' => [Permission::CarriersManage->value, Permission::CarriersDeactivate->value],
                     'active' => request()->routeIs('intranet.carriers.*'),
                 ],
                 [
                     'name' => 'Vehículos',
                     'route' => route('intranet.vehicles.index'),
+                    'can' => [Permission::VehiclesManage->value, Permission::VehiclesDeactivate->value],
                     'active' => request()->routeIs('intranet.vehicles.*'),
                 ],
                 [
                     'name' => 'Carrocerías',
                     'route' => route('intranet.vehicle-bodies.index'),
+                    'can' => [Permission::VehicleBodiesManage->value, Permission::VehicleBodiesDeactivate->value],
                     'active' => request()->routeIs('intranet.vehicle-bodies.*'),
                 ],
             ],
@@ -165,12 +188,21 @@
             'name' => 'Usuarios',
             'icon' => 'users',
             'route' => route('intranet.users.index'),
+            'can' => Permission::UsersManage->value,
             'active' => request()->routeIs('intranet.users.*'),
+        ],
+        [
+            'name' => 'Roles',
+            'icon' => 'key',
+            'route' => route('intranet.roles.index'),
+            'can' => Permission::RolesManage->value,
+            'active' => request()->routeIs('intranet.roles.*'),
         ],
         [
             'name' => 'Sucursales',
             'icon' => 'map-pin',
             'route' => route('intranet.branches.index'),
+            'can' => Permission::BranchesManage->value,
             'active' => request()->routeIs('intranet.branches.*'),
         ],
         ['header' => 'Configuración'],
@@ -178,6 +210,7 @@
             'name' => 'Empresa',
             'icon' => 'briefcase',
             'route' => route('intranet.company.edit'),
+            'can' => Permission::CompanyManage->value,
             'active' => request()->routeIs('intranet.company.*'),
         ],
     ];

@@ -2,6 +2,8 @@
 
 namespace App\Livewire\GateOutRequests;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Services\Sigla1LookupResult;
 use App\Services\Sigla1LookupStatus;
 use App\Services\Sigla1Service;
@@ -14,6 +16,7 @@ use Livewire\Component;
  *
  * @phpstan-import-type GateOutRequest from Sigla1LookupResult
  */
+#[RequiresPermission(Permission::GateOutRequestsView)]
 class Search extends Component
 {
     public string $booking = '';

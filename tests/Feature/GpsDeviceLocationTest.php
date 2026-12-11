@@ -44,7 +44,7 @@ class GpsDeviceLocationTest extends TestCase
 
         $this->app->setLocale('es');
         $this->travelTo('2026-12-04 15:20:00');
-        $user = User::factory()->create();
+        $user = User::factory()->withAllPermissions()->create();
         $this->actingAs($user);
 
         $this->lock = GpsDevice::factory()->create([

@@ -5,6 +5,8 @@ namespace App\Livewire\Certifications;
 use App\Actions\Certifications\DescribeCertification;
 use App\Actions\GpsDevices\InstallGpsDevice;
 use App\Enums\GpsDeviceStatus;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Certification;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
@@ -18,6 +20,7 @@ use Livewire\Component;
  * open it also leads to its two inspections (H18), and the inspector can say that its GPS lock was installed (H45).
  * Everything comes from SIGLA 2.0; SIGLA 1.0 is not looked up.
  */
+#[RequiresPermission(Permission::CertificationsView)]
 class Details extends Component
 {
     #[Locked]
@@ -26,6 +29,7 @@ class Details extends Component
     /**
      * Say that the GPS lock of the kit was installed (H45, criterion 2).
      */
+    #[RequiresPermission(Permission::CertificationsConfirmGpsInstalled)]
     public function confirmGpsDeviceInstalled(InstallGpsDevice $installGpsDevice): void
     {
         /** @var User $user */

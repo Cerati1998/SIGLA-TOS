@@ -3,6 +3,8 @@
 namespace App\Livewire\GpsDevices;
 
 use App\Actions\GpsDevices\CheckGpsDeviceConnectivity;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\GpsDevice;
 use App\Services\Monitoring\MonitoringPlatformException;
 use Illuminate\Contracts\View\View;
@@ -14,6 +16,7 @@ use Livewire\Component;
 /**
  * Shows a GPS device with its last report in 24HM, and checks it again on demand (H42).
  */
+#[RequiresPermission(Permission::GpsDevicesCheckConnectivity)]
 class ConnectivityModal extends Component
 {
     public bool $openModal = false;

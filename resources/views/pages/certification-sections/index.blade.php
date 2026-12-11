@@ -6,7 +6,9 @@
         <livewire:tables.certification-sections-table />
     </x-panel.list-card>
 
-    <livewire:certification-sections.create-modal />
-    <livewire:certification-sections.edit-modal />
-    <livewire:certification-sections.order-modal />
+    @can(\App\Enums\Permission::CertificationSectionsManage->value)
+        <livewire:certification-sections.create-modal />
+        <livewire:certification-sections.edit-modal />
+        <livewire:certification-sections.order-modal />
+    @endcan
 </x-layouts::app>

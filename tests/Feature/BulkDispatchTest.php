@@ -42,7 +42,7 @@ class BulkDispatchTest extends TestCase
     {
         parent::setUp();
 
-        $this->user = User::factory()->create(['name' => 'Bodeguero Uno']);
+        $this->user = User::factory()->withAllPermissions()->create(['name' => 'Bodeguero Uno']);
         $this->actingAs($this->user);
 
         $this->receiver = Worker::factory()->create(['full_name' => 'Trabajador De Ejemplo Dos']);

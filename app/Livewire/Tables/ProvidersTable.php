@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Tables;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Provider;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -9,6 +11,7 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
+#[RequiresPermission(Permission::ProvidersManage, Permission::ProvidersDeactivate)]
 class ProvidersTable extends BaseTable
 {
     /**
@@ -76,6 +79,7 @@ class ProvidersTable extends BaseTable
     /**
      * Deactivate the given provider.
      */
+    #[RequiresPermission(Permission::ProvidersDeactivate)]
     public function deactivate(int $id): void
     {
         $provider = $this->builder()->findOrFail($id);
@@ -94,6 +98,7 @@ class ProvidersTable extends BaseTable
     /**
      * Reactivate the given provider.
      */
+    #[RequiresPermission(Permission::ProvidersDeactivate)]
     public function reactivate(int $id): void
     {
         $provider = $this->builder()->findOrFail($id);

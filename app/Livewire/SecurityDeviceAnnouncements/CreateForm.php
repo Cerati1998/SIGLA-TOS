@@ -4,6 +4,8 @@ namespace App\Livewire\SecurityDeviceAnnouncements;
 
 use App\Actions\SecurityDevices\ReceiveSecurityDeviceLots;
 use App\Concerns\OffersSecurityDeviceLotOrigins;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\SecurityDeviceAnnouncementForm;
 use App\Models\Provider;
 use App\Models\SecurityDeviceAnnouncement;
@@ -25,6 +27,7 @@ use Livewire\Component;
  * @property-read Collection<int, SecurityDeviceType> $securityDeviceTypes
  * @property-read array<int, array{usesSeries: bool, requiresApproval: bool}> $securityDeviceTypeBoxes
  */
+#[RequiresPermission(Permission::AnnouncementsCreate)]
 class CreateForm extends Component
 {
     use OffersSecurityDeviceLotOrigins;

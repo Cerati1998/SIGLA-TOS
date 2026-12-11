@@ -2,12 +2,15 @@
 
 namespace App\Livewire\ShippingLines;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\ShippingLineForm;
 use App\Models\ShippingLine;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::ShippingLinesManage)]
 class EditModal extends Component
 {
     public ShippingLineForm $form;

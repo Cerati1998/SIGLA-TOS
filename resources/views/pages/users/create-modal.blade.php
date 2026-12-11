@@ -7,7 +7,7 @@
         x-on:close="($wire.$errors.any() || $wire.form.lookedUpDocument !== null) && $wire.clearErrors()"
     >
         <form id="user-create-form" wire:submit="save" class="grid gap-4">
-            <x-pages::users.fields id-prefix="user-create" :identities="$form->identities()" :branches="$form->branches()" lookup />
+            <x-pages::users.fields id-prefix="user-create" :identities="$form->identities()" :branches="$form->branches()" :roles="$form->roles()" lookup />
         </form>
 
         <x-slot:footer>

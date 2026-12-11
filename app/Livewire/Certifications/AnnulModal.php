@@ -4,6 +4,8 @@ namespace App\Livewire\Certifications;
 
 use App\Actions\Certifications\AnnulCertification;
 use App\Enums\CertificationKitDecision;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\CertificationAnnulmentForm;
 use App\Models\Certification;
 use App\Models\User;
@@ -17,6 +19,7 @@ use Livewire\WithFileUploads;
 /**
  * The window that annuls the assignment of the kit of a certification, from the list of assignments (H32).
  */
+#[RequiresPermission(Permission::CertificationsAnnul)]
 class AnnulModal extends Component
 {
     use WithFileUploads;

@@ -16,20 +16,24 @@
     ['name' => $announcement->number()],
 ]">
     <x-slot:actions>
-        <flux:button
-            variant="primary"
-            :href="route('intranet.security-device-announcements.edit', $announcement)"
-            wire:navigate
-            class="[--color-accent:var(--color-status-green)] max-md:h-11 max-md:w-full"
-        >
-            <i class="fa-solid fa-pen text-sm" aria-hidden="true"></i>
-            Editar
-        </flux:button>
+        @can(\App\Enums\Permission::AnnouncementsUpdate->value)
+            <flux:button
+                variant="primary"
+                :href="route('intranet.security-device-announcements.edit', $announcement)"
+                wire:navigate
+                class="[--color-accent:var(--color-status-green)] max-md:h-11 max-md:w-full"
+            >
+                <i class="fa-solid fa-pen text-sm" aria-hidden="true"></i>
+                Editar
+            </flux:button>
+        @endcan
 
-        <flux:button variant="primary" :href="route('intranet.security-device-announcements.lots.create', $announcement)" wire:navigate class="max-md:h-11 max-md:w-full">
-            <i class="fa-solid fa-plus text-sm" aria-hidden="true"></i>
-            Agregar lotes
-        </flux:button>
+        @can(\App\Enums\Permission::AnnouncementsCreate->value)
+            <flux:button variant="primary" :href="route('intranet.security-device-announcements.lots.create', $announcement)" wire:navigate class="max-md:h-11 max-md:w-full">
+                <i class="fa-solid fa-plus text-sm" aria-hidden="true"></i>
+                Agregar lotes
+            </flux:button>
+        @endcan
     </x-slot:actions>
 
     <flux:card class="p-5.25!">

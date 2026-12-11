@@ -2,10 +2,13 @@
 
 namespace App\Livewire\Branches;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\BranchForm;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::BranchesManage)]
 class CreateModal extends Component
 {
     public BranchForm $form;

@@ -2,10 +2,13 @@
 
 namespace App\Livewire\VehicleBodies;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\VehicleBodyForm;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::VehicleBodiesManage)]
 class CreateModal extends Component
 {
     public VehicleBodyForm $form;

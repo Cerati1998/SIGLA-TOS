@@ -2,10 +2,13 @@
 
 namespace App\Livewire\Tables;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\CarrierDriver;
 use App\Models\Driver;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Locked;
 use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
@@ -14,6 +17,7 @@ use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 /**
  * The drivers of one carrier, with their state in that carrier.
  */
+#[RequiresPermission(Permission::CarriersManage, Permission::CarriersDeactivate)]
 class CarrierDriversTable extends BaseTable
 {
     #[Locked]
@@ -59,9 +63,13 @@ class CarrierDriversTable extends BaseTable
     public function columns(): array
     {
         return [
-            Column::make('DNI', 'document_number')->searchable(),
+            Column::make('DNI', 'document_number')
+                ->searchable()
+                ->format(fn (?string $value): string => Gate::allows(Permission::DriversViewDocuments->value) ? (string) $value : '••••••'),
             Column::make('Nombres y apellidos', 'full_name')->searchable(),
-            Column::make('Brevete', 'license')->searchable(),
+            Column::make('Brevete', 'license')
+                ->searchable()
+                ->format(fn (?string $value): string => Gate::allows(Permission::DriversViewDocuments->value) ? (string) $value : '••••••'),
             Column::make('Estado')
                 ->label(fn (Driver $row): View => view('pages.carriers.partials.driver-status', ['driver' => $row])),
             Column::make('Acciones')
@@ -89,6 +97,7 @@ class CarrierDriversTable extends BaseTable
     /**
      * Deactivate the driver in this carrier only.
      */
+    #[RequiresPermission(Permission::CarriersDeactivate)]
     public function deactivate(int $linkId): void
     {
         $link = $this->link($linkId);
@@ -107,6 +116,7 @@ class CarrierDriversTable extends BaseTable
     /**
      * Reactivate the driver in this carrier.
      */
+    #[RequiresPermission(Permission::CarriersDeactivate)]
     public function reactivate(int $linkId): void
     {
         $link = $this->link($linkId);

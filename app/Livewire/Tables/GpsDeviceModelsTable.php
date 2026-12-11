@@ -3,6 +3,8 @@
 namespace App\Livewire\Tables;
 
 use App\Enums\GpsDeviceCategory;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\GpsDeviceModel;
 use App\Models\Provider;
 use Illuminate\Contracts\View\View;
@@ -11,6 +13,7 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
+#[RequiresPermission(Permission::GpsDeviceModelsManage, Permission::GpsDeviceModelsDeactivate)]
 class GpsDeviceModelsTable extends BaseTable
 {
     /**
@@ -106,6 +109,7 @@ class GpsDeviceModelsTable extends BaseTable
     /**
      * Deactivate the given model.
      */
+    #[RequiresPermission(Permission::GpsDeviceModelsDeactivate)]
     public function deactivate(int $id): void
     {
         $gpsDeviceModel = $this->builder()->findOrFail($id);
@@ -124,6 +128,7 @@ class GpsDeviceModelsTable extends BaseTable
     /**
      * Reactivate the given model.
      */
+    #[RequiresPermission(Permission::GpsDeviceModelsDeactivate)]
     public function reactivate(int $id): void
     {
         $gpsDeviceModel = $this->builder()->findOrFail($id);

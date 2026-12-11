@@ -4,6 +4,8 @@ namespace App\Livewire\Certifications;
 
 use App\Actions\GpsDevices\CheckGpsDeviceConnectivity;
 use App\Enums\GpsConnectivity;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\GpsDevice;
 use App\Models\GpsDeviceAssignment;
 use App\Services\Monitoring\MonitoringPlatformException;
@@ -17,6 +19,7 @@ use Livewire\Component;
  * Shows on a map where the lock of an assignment is, while it is in use, and asks 24HM for its last report every
  * minute while the window is open (H51).
  */
+#[RequiresPermission(Permission::CertificationsView)]
 class GpsDeviceLocationModal extends Component
 {
     public bool $openModal = false;

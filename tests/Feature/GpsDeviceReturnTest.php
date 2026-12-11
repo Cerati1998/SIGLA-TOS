@@ -57,8 +57,8 @@ class GpsDeviceReturnTest extends TestCase
 
         $this->app->setLocale('es');
         $this->travelTo('2026-11-28 20:20:00');
-        $this->inspector = User::factory()->create(['name' => 'Inspector Uno']);
-        $this->storekeeper = User::factory()->create(['name' => 'Bodega Uno', 'branch_id' => Branch::factory()->create(['name' => 'Sucursal Norte'])->id]);
+        $this->inspector = User::factory()->withAllPermissions()->create(['name' => 'Inspector Uno']);
+        $this->storekeeper = User::factory()->withAllPermissions()->create(['name' => 'Bodega Uno', 'branch_id' => Branch::factory()->create(['name' => 'Sucursal Norte'])->id]);
         $this->actingAs($this->storekeeper);
     }
 
@@ -425,7 +425,7 @@ class GpsDeviceReturnTest extends TestCase
             'gps_device_model_id' => GpsDeviceModel::factory()->create(['name' => 'Hunter Block'])->id,
             'branch_id' => Branch::factory()->create()->id,
         ]);
-        $dispatcher = User::factory()->create(['branch_id' => $lock->branch_id]);
+        $dispatcher = User::factory()->withAllPermissions()->create(['branch_id' => $lock->branch_id]);
         $kit = Kit::factory()->create(['status' => KitStatus::Built, 'pouch_code' => Kit::query()->where('pouch_code', "KIT-{$code}")->exists() ? "KIT-{$code}-2" : "KIT-{$code}"]);
         app(DispatchKits::class)->handle(Worker::factory()->create(), [$kit->id], [$kit->id => $lock->id], $dispatcher);
 

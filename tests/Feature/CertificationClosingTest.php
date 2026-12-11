@@ -32,7 +32,7 @@ class CertificationClosingTest extends TestCase
         parent::setUp();
 
         $this->app->setLocale('es');
-        $this->inspector = User::factory()->create(['name' => 'Inspector Uno']);
+        $this->inspector = User::factory()->withAllPermissions()->create(['name' => 'Inspector Uno']);
     }
 
     public function test_the_panel_has_the_card_of_the_list_of_assignments_with_how_many_are_ready_to_close(): void
@@ -104,7 +104,7 @@ class CertificationClosingTest extends TestCase
     {
         $certification = $this->certification(internalDone: 1, externalDone: 1);
         Livewire::actingAs($this->inspector)->test(CertificationsTable::class)->call('close', $certification->id);
-        $supervisor = User::factory()->create(['name' => 'Supervisor Dos']);
+        $supervisor = User::factory()->withAllPermissions()->create(['name' => 'Supervisor Dos']);
 
         Livewire::actingAs($supervisor)->test(ReopenModal::class)
             ->dispatch('reopen-certification', certificationId: $certification->id)
@@ -150,7 +150,7 @@ class CertificationClosingTest extends TestCase
         CertificationReopening::factory()->create([
             'certification_id' => $certification->id,
             'reason' => 'Foto del sello borrosa',
-            'reopened_by' => User::factory()->create(['name' => 'Supervisor Dos'])->id,
+            'reopened_by' => User::factory()->withAllPermissions()->create(['name' => 'Supervisor Dos'])->id,
         ]);
 
         $this->actingAs($this->inspector)

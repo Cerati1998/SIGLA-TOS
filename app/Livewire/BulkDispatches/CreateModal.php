@@ -7,6 +7,8 @@ use App\Actions\BulkDispatches\FindDeviceToBulkDispatch;
 use App\Actions\BulkDispatches\GroupSecurityDevices;
 use App\Actions\BulkDispatches\SelectBulkDispatchDevices;
 use App\Enums\BulkDispatchReason;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\BulkDispatchForm;
 use App\Models\SecurityDeviceType;
 use App\Models\User;
@@ -19,6 +21,7 @@ use Livewire\Component;
  * The window «Despacho a granel» (H30): who receives, the reason with its client or kit, the yard zone, and the
  * devices chosen by scanning, by range or by quantity, dispatched in a single step.
  */
+#[RequiresPermission(Permission::BulkDispatchesCreate)]
 class CreateModal extends Component
 {
     public BulkDispatchForm $form;

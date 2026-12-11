@@ -7,6 +7,8 @@ use App\Actions\Certifications\DeleteCertificationPhoto;
 use App\Actions\Certifications\ListExtraDevices;
 use App\Actions\Certifications\ReplaceCertificationPhoto;
 use App\Enums\CertificationSectionType;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Certification;
 use App\Models\CertificationPhoto;
 use App\Models\CertificationStep;
@@ -36,6 +38,7 @@ use Livewire\WithFileUploads;
  * @property-read Reinspection|null $reinspection
  * @property-read array<int, list<string>> $extraDispatches
  */
+#[RequiresPermission(Permission::CertificationsInspect)]
 class StepForm extends Component
 {
     use WithFileUploads;

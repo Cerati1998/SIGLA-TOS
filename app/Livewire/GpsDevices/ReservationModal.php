@@ -3,6 +3,8 @@
 namespace App\Livewire\GpsDevices;
 
 use App\Actions\GpsDevices\ReserveGpsDevice;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\GpsDeviceReservationForm;
 use App\Models\GpsDevice;
 use App\Models\User;
@@ -14,6 +16,7 @@ use Livewire\Component;
 /**
  * The window that reserves a GPS lock (H53).
  */
+#[RequiresPermission(Permission::GpsDevicesReserve)]
 class ReservationModal extends Component
 {
     public GpsDeviceReservationForm $form;

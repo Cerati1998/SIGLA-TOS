@@ -2,12 +2,15 @@
 
 namespace App\Livewire\Workers;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\WorkerForm;
 use App\Models\Worker;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::WorkersManage)]
 class EditModal extends Component
 {
     public WorkerForm $form;

@@ -2,10 +2,13 @@
 
 namespace App\Livewire\KitTypes;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\KitTypeForm;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::KitTypesManage)]
 class CreateModal extends Component
 {
     public KitTypeForm $form;

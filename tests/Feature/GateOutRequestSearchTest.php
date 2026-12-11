@@ -34,7 +34,7 @@ class GateOutRequestSearchTest extends TestCase
 
     public function test_the_certification_menu_leads_to_the_lookup(): void
     {
-        $this->actingAs(User::factory()->create())
+        $this->actingAs(User::factory()->withAllPermissions()->create())
             ->get(route('intranet.gate-out-requests.index'))
             ->assertOk()
             ->assertSeeInOrder(['Certificación', 'Solicitudes de retiro', 'Administración'])
@@ -46,7 +46,7 @@ class GateOutRequestSearchTest extends TestCase
         Http::preventStrayRequests();
         Http::fake([self::API_URL.'*' => Http::response([$this->gateOutRequest()])]);
 
-        Livewire::actingAs(User::factory()->create())
+        Livewire::actingAs(User::factory()->withAllPermissions()->create())
             ->test(Search::class)
             ->set('booking', ' bkg000000001 ')
             ->set('container', 'abcu1234567')
@@ -73,7 +73,7 @@ class GateOutRequestSearchTest extends TestCase
             $this->gateOutRequest(['id_solicitud' => '10002']),
         ])]);
 
-        Livewire::actingAs(User::factory()->create())
+        Livewire::actingAs(User::factory()->withAllPermissions()->create())
             ->test(Search::class)
             ->set('booking', 'BKG000000001')
             ->set('container', 'ABCU1234567')
@@ -87,7 +87,7 @@ class GateOutRequestSearchTest extends TestCase
         Http::preventStrayRequests();
         Http::fake([self::API_URL.'*' => Http::response([])]);
 
-        Livewire::actingAs(User::factory()->create())
+        Livewire::actingAs(User::factory()->withAllPermissions()->create())
             ->test(Search::class)
             ->call('search')
             ->assertHasErrors(['booking' => 'required', 'container' => 'required'])
@@ -102,7 +102,7 @@ class GateOutRequestSearchTest extends TestCase
         Http::preventStrayRequests();
         Http::fake([self::API_URL.'*' => Http::response([])]);
 
-        Livewire::actingAs(User::factory()->create())
+        Livewire::actingAs(User::factory()->withAllPermissions()->create())
             ->test(Search::class)
             ->set('booking', 'BKG000000001')
             ->set('container', 'ABCU7654321')
@@ -118,7 +118,7 @@ class GateOutRequestSearchTest extends TestCase
             ->push(['message' => 'error'], 500)
             ->push([$this->gateOutRequest()]);
 
-        Livewire::actingAs(User::factory()->create())
+        Livewire::actingAs(User::factory()->withAllPermissions()->create())
             ->test(Search::class)
             ->set('booking', 'BKG000000001')
             ->set('container', 'ABCU1234567')

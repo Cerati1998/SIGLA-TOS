@@ -4,6 +4,8 @@ namespace App\Livewire\Tables;
 
 use App\Enums\GpsDeviceRemovalOrigin;
 use App\Enums\GpsDeviceStatus;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Branch;
 use App\Models\GpsDevice;
 use App\Models\GpsDeviceMovement;
@@ -16,6 +18,7 @@ use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 /**
  * The removed GPS locks that wait for the warehouse to confirm their return (H46).
  */
+#[RequiresPermission(Permission::GpsDevicesView)]
 class RemovedGpsDevicesTable extends BaseTable
 {
     /**

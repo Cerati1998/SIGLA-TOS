@@ -3,11 +3,14 @@
 namespace App\Livewire\GpsDevices;
 
 use App\Actions\GpsDevices\SaveGpsDevice;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\GpsDeviceForm;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
+#[RequiresPermission(Permission::GpsDevicesManage)]
 class CreateModal extends Component
 {
     use WithFileUploads;

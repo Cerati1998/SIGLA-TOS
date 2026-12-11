@@ -31,7 +31,7 @@ class KitTypesManagementTest extends TestCase
     {
         parent::setUp();
 
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->withAllPermissions()->create());
 
         $this->reefer = ContainerType::factory()->reefer()->create(['code' => '40RF']);
         $this->tape = SecurityDeviceType::factory()->create(['name' => 'Cinta puerta full', 'kind' => SecurityDeviceKind::Tape]);

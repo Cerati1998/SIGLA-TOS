@@ -29,7 +29,7 @@ class SecurityDeviceLotCorrectionTest extends TestCase
     {
         parent::setUp();
 
-        $user = User::factory()->create();
+        $user = User::factory()->withAllPermissions()->create();
         $this->actingAs($user);
         $this->app->setLocale('es');
 
@@ -290,7 +290,7 @@ class SecurityDeviceLotCorrectionTest extends TestCase
             'series_end' => $end,
         ]))->setRelation('securityDeviceType', $type);
 
-        $this->assertTrue(app(ReceiveSecurityDeviceLots::class)->handle($announcement, [$lot], $user ?? User::factory()->create()));
+        $this->assertTrue(app(ReceiveSecurityDeviceLots::class)->handle($announcement, [$lot], $user ?? User::factory()->withAllPermissions()->create()));
 
         return $lot;
     }

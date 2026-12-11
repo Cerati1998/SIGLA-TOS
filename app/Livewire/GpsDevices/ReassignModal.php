@@ -3,6 +3,8 @@
 namespace App\Livewire\GpsDevices;
 
 use App\Actions\GpsDevices\ReassignGpsDevice;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\GpsDeviceReassignmentForm;
 use App\Models\GpsDevice;
 use App\Models\GpsDeviceAssignment;
@@ -15,6 +17,7 @@ use Livewire\Component;
 /**
  * The window that replaces the GPS lock of a kit by another one (H48).
  */
+#[RequiresPermission(Permission::GpsDevicesReassign)]
 class ReassignModal extends Component
 {
     public GpsDeviceReassignmentForm $form;

@@ -1,4 +1,5 @@
 @php
+    $driverDocument = fn (?string $document): ?string => $document === null || \Illuminate\Support\Facades\Gate::allows(\App\Enums\Permission::DriversViewDocuments->value) ? $document : '••••••';
     $dispatchedAt = $gateOutRequest['dispatched_at'] === null
         ? null
         : rescue(fn (): string => \Illuminate\Support\Carbon::createFromFormat('Y-m-d H:i:s', $gateOutRequest['dispatched_at'])->format('d/m/Y H:i'), $gateOutRequest['dispatched_at'], false);
@@ -16,8 +17,8 @@
         'Fecha de despacho' => $value($dispatchedAt),
         'Transportista' => $value($gateOutRequest['carrier']['name']),
         'RUC del transportista' => $value($gateOutRequest['carrier']['document_number']),
-        'DNI' => $value($gateOutRequest['driver']['document_number']),
-        'Brevete' => $value($gateOutRequest['driver']['license']),
+        'DNI' => $value($driverDocument($gateOutRequest['driver']['document_number'])),
+        'Brevete' => $value($driverDocument($gateOutRequest['driver']['license'])),
     ];
     $plates = [
         'Remolcador' => $gateOutRequest['tractor']['plate'],

@@ -4,12 +4,15 @@ namespace App\Livewire\CertificationSections;
 
 use App\Enums\CertificationSectionType;
 use App\Enums\CheckpointSectionKind;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\CertificationSectionForm;
 use App\Models\CertificationSection;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::CertificationSectionsManage)]
 class EditModal extends Component
 {
     public CertificationSectionForm $form;

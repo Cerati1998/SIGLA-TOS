@@ -3,6 +3,8 @@
 namespace App\Livewire\GpsDevices;
 
 use App\Actions\GpsDevices\ReturnGpsDeviceFromMaintenance;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\GpsDeviceMaintenanceReturnForm;
 use App\Models\GpsDevice;
 use App\Models\User;
@@ -14,6 +16,7 @@ use Livewire\Component;
 /**
  * The window that brings a GPS lock back from its maintenance (H47).
  */
+#[RequiresPermission(Permission::GpsDevicesMaintenance)]
 class MaintenanceReturnModal extends Component
 {
     public GpsDeviceMaintenanceReturnForm $form;

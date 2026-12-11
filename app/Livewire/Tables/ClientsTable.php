@@ -3,6 +3,8 @@
 namespace App\Livewire\Tables;
 
 use App\Enums\PaymentCondition;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Client;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -10,6 +12,7 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
+#[RequiresPermission(Permission::ClientsManage, Permission::ClientsDeactivate)]
 class ClientsTable extends BaseTable
 {
     /**
@@ -81,6 +84,7 @@ class ClientsTable extends BaseTable
     /**
      * Deactivate the given client.
      */
+    #[RequiresPermission(Permission::ClientsDeactivate)]
     public function deactivate(int $id): void
     {
         $client = $this->builder()->findOrFail($id);
@@ -99,6 +103,7 @@ class ClientsTable extends BaseTable
     /**
      * Reactivate the given client.
      */
+    #[RequiresPermission(Permission::ClientsDeactivate)]
     public function reactivate(int $id): void
     {
         $client = $this->builder()->findOrFail($id);

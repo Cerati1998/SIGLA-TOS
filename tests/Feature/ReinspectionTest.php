@@ -66,7 +66,7 @@ class ReinspectionTest extends TestCase
 
         $this->app->setLocale('es');
         Storage::fake('s3');
-        $this->inspector = User::factory()->create(['name' => 'Inspector Checkpoint']);
+        $this->inspector = User::factory()->withAllPermissions()->create(['name' => 'Inspector Checkpoint']);
         $this->tape = SecurityDeviceType::factory()->create(['name' => 'Cinta de inspección']);
 
         $evaporators = CertificationSection::factory()->create(['name' => 'Evaporadores cerrados', 'type' => CertificationSectionType::External, 'sort_order' => 1]);

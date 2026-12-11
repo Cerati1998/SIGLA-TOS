@@ -12,7 +12,7 @@ class PanelBreadcrumbsTest extends TestCase
 
     public function test_a_single_breadcrumb_only_shows_the_title(): void
     {
-        $response = $this->actingAs(User::factory()->create())->get(route('intranet.dashboard'));
+        $response = $this->actingAs(User::factory()->withAllPermissions()->create())->get(route('intranet.dashboard'));
 
         $response->assertOk()
             ->assertSee('font-heading', false)
@@ -36,7 +36,7 @@ class PanelBreadcrumbsTest extends TestCase
 
     public function test_pages_pass_their_title_and_breadcrumbs_to_the_layout(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->withAllPermissions()->create();
         $user->branch->company->update(['trade_name' => 'Macromar']);
 
         $this->actingAs($user)->get(route('profile.edit'))

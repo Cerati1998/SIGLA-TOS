@@ -2,10 +2,13 @@
 
 namespace App\Livewire\ShippingLines;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\ShippingLineForm;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::ShippingLinesManage)]
 class CreateModal extends Component
 {
     public ShippingLineForm $form;

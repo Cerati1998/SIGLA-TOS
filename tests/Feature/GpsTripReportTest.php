@@ -69,7 +69,7 @@ class GpsTripReportTest extends TestCase
         Http::preventStrayRequests();
 
         $this->travelTo('2026-12-02 17:40:00');
-        $this->user = User::factory()->create(['name' => 'Inspector Uno']);
+        $this->user = User::factory()->withAllPermissions()->create(['name' => 'Inspector Uno']);
         $this->actingAs($this->user);
         $this->lock = GpsDevice::factory()->create(['code' => 'HBR187', 'monitoring_asset_id' => 286713, 'branch_id' => $this->user->branch_id]);
         $this->kit = Kit::factory()->create(['status' => KitStatus::Built]);

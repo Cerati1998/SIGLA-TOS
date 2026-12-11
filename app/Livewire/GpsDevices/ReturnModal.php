@@ -4,6 +4,8 @@ namespace App\Livewire\GpsDevices;
 
 use App\Actions\GpsDevices\ConfirmGpsDeviceReturn;
 use App\Enums\GpsDeviceStatus;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\GpsDeviceReturnForm;
 use App\Models\GpsDevice;
 use App\Models\User;
@@ -15,6 +17,7 @@ use Livewire\Component;
 /**
  * The window that confirms that a removed GPS lock is back in the warehouse (H46).
  */
+#[RequiresPermission(Permission::GpsDevicesConfirmReturn)]
 class ReturnModal extends Component
 {
     public GpsDeviceReturnForm $form;

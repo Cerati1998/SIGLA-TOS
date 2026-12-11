@@ -3,6 +3,8 @@
 namespace App\Livewire\Checkpoints;
 
 use App\Actions\Reinspections\StartReinspection;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\ReinspectionForm;
 use App\Models\Checkpoint;
 use App\Models\User;
@@ -17,6 +19,7 @@ use Livewire\Component;
  * the sections that are reopened, with their incorrect series, and the required reason. It opens in the browser; the
  * server is called only to start it.
  */
+#[RequiresPermission(Permission::CheckpointsStartReinspection)]
 class ReinspectionModal extends Component
 {
     #[Locked]

@@ -4,8 +4,10 @@ namespace App\Livewire\SecurityDeviceLots;
 
 use App\Actions\SecurityDevices\CorrectSecurityDeviceLot;
 use App\Concerns\OffersSecurityDeviceLotOrigins;
+use App\Enums\Permission;
 use App\Enums\SecurityDeviceLotCorrection;
 use App\Enums\SecurityDeviceStatus;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\SecurityDeviceLotForm;
 use App\Models\Provider;
 use App\Models\SecurityDeviceLot;
@@ -24,6 +26,7 @@ use Livewire\Component;
  * @property-read Collection<int, SecurityDeviceType> $securityDeviceTypes
  * @property-read array<int, array{usesSeries: bool, requiresApproval: bool}> $securityDeviceTypeBoxes
  */
+#[RequiresPermission(Permission::AnnouncementsUpdate)]
 class EditForm extends Component
 {
     use OffersSecurityDeviceLotOrigins;

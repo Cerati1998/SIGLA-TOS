@@ -2,11 +2,14 @@
 
 namespace App\Livewire\Carriers;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\CarrierForm;
 use App\Services\SunatService;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::CarriersManage)]
 class CreateModal extends Component
 {
     public CarrierForm $form;

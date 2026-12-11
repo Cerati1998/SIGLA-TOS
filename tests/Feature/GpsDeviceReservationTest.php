@@ -40,7 +40,7 @@ class GpsDeviceReservationTest extends TestCase
         $this->app->setLocale('es');
         // In Lima it is December 7, 10:15.
         $this->travelTo('2026-12-07 15:15:00');
-        $this->user = User::factory()->create(['name' => 'Usuario De Bodega']);
+        $this->user = User::factory()->withAllPermissions()->create(['name' => 'Usuario De Bodega']);
         $this->actingAs($this->user);
     }
 
@@ -87,7 +87,7 @@ class GpsDeviceReservationTest extends TestCase
         $lock = $this->lock('HBR142');
         $window = $this->reservation($lock)->set('form.reason', 'Prueba');
 
-        app(ReserveGpsDevice::class)->handle($lock, 'Lo reservó otra persona', User::factory()->create());
+        app(ReserveGpsDevice::class)->handle($lock, 'Lo reservó otra persona', User::factory()->withAllPermissions()->create());
 
         $window->call('save')
             ->assertHasErrors('form.gpsDeviceId')
@@ -151,7 +151,7 @@ class GpsDeviceReservationTest extends TestCase
         $lock = $this->reserved('HBR143');
         $window = $this->release($lock)->set('form.reason', 'Ya no hace falta');
 
-        app(ReleaseGpsDeviceReservation::class)->handle($lock, 'La liberó otra persona', User::factory()->create());
+        app(ReleaseGpsDeviceReservation::class)->handle($lock, 'La liberó otra persona', User::factory()->withAllPermissions()->create());
 
         $window->call('save')
             ->assertHasErrors('form.gpsDeviceId')

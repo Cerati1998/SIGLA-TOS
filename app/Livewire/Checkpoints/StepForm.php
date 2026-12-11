@@ -8,6 +8,8 @@ use App\Actions\Checkpoints\DeleteCheckpointPhoto;
 use App\Actions\Checkpoints\MarkCheckpointSeries;
 use App\Actions\Checkpoints\ReplaceCheckpointPhoto;
 use App\Enums\CheckpointSectionKind;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\CertificationStep;
 use App\Models\Checkpoint;
 use App\Models\CheckpointMark;
@@ -43,6 +45,7 @@ use Livewire\WithFileUploads;
  * @property-read GpsDevice|null $gpsDeviceToRemove
  * @property-read list<array{section: string, type: string, series: list<string>}> $incorrectSections
  */
+#[RequiresPermission(Permission::CheckpointsRecord)]
 class StepForm extends Component
 {
     use WithFileUploads;

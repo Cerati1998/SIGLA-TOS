@@ -2,11 +2,14 @@
 
 namespace App\Livewire\Clients;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\ClientForm;
 use App\Services\SunatService;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::ClientsManage)]
 class CreateModal extends Component
 {
     public ClientForm $form;

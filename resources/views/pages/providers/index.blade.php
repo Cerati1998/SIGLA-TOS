@@ -6,6 +6,8 @@
         <livewire:tables.providers-table />
     </x-panel.list-card>
 
-    <livewire:providers.create-modal />
-    <livewire:providers.edit-modal />
+    @can(\App\Enums\Permission::ProvidersManage->value)
+        <livewire:providers.create-modal />
+        <livewire:providers.edit-modal />
+    @endcan
 </x-layouts::app>

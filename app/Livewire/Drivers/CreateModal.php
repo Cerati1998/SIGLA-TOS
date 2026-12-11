@@ -3,6 +3,8 @@
 namespace App\Livewire\Drivers;
 
 use App\Actions\Drivers\AddDriverToCarrier;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\DriverForm;
 use App\Models\Carrier;
 use App\Services\SunatService;
@@ -12,6 +14,7 @@ use Livewire\Component;
 /**
  * Add a driver to a carrier: a registered one is linked, a new one is created first.
  */
+#[RequiresPermission(Permission::CarriersManage)]
 class CreateModal extends Component
 {
     public DriverForm $form;

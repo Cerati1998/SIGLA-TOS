@@ -3,6 +3,8 @@
 namespace App\Livewire\Tables;
 
 use App\Enums\KitStatus;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Kit;
 use App\Models\KitType;
 use App\Models\ShippingLine;
@@ -15,6 +17,7 @@ use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 /**
  * The list of kits (H14 and H16): to find a kit by its pouch, typed or scanned, or by its filters, and open it.
  */
+#[RequiresPermission(Permission::KitsView)]
 class KitsTable extends BaseTable
 {
     /**

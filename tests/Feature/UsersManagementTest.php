@@ -7,6 +7,7 @@ use App\Livewire\Users\CreateModal;
 use App\Livewire\Users\EditModal;
 use App\Models\Branch;
 use App\Models\Identity;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
@@ -25,7 +26,7 @@ class UsersManagementTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::factory()->create();
+        $this->admin = User::factory()->withAllPermissions()->create();
     }
 
     public function test_guests_cannot_enter_the_users_screen(): void
@@ -35,8 +36,8 @@ class UsersManagementTest extends TestCase
 
     public function test_the_list_shows_active_and_deactivated_users_with_their_status(): void
     {
-        User::factory()->create(['name' => 'Ana Activa']);
-        User::factory()->trashed()->create(['name' => 'Dora Desactivada']);
+        User::factory()->withAllPermissions()->create(['name' => 'Ana Activa']);
+        User::factory()->withAllPermissions()->trashed()->create(['name' => 'Dora Desactivada']);
 
         $this->actingAs($this->admin)
             ->get(route('intranet.users.index'))
@@ -49,8 +50,8 @@ class UsersManagementTest extends TestCase
 
     public function test_the_list_filters_by_search_and_status(): void
     {
-        User::factory()->create(['name' => 'Ana Activa', 'email' => 'ana@example.com']);
-        User::factory()->trashed()->create(['name' => 'Dora Desactivada', 'email' => 'dora@example.com']);
+        User::factory()->withAllPermissions()->create(['name' => 'Ana Activa', 'email' => 'ana@example.com']);
+        User::factory()->withAllPermissions()->trashed()->create(['name' => 'Dora Desactivada', 'email' => 'dora@example.com']);
 
         $this->actingAs($this->admin);
 
@@ -71,8 +72,8 @@ class UsersManagementTest extends TestCase
     {
         $activeBranch = Branch::factory()->create(['name' => 'Sucursal Activa']);
         $deactivatedBranch = Branch::factory()->trashed()->create(['name' => 'Sucursal Cerrada']);
-        User::factory()->create(['name' => 'Ana Activa', 'branch_id' => $activeBranch->id]);
-        User::factory()->trashed()->create(['name' => 'Dora Desactivada', 'branch_id' => $deactivatedBranch->id]);
+        User::factory()->withAllPermissions()->create(['name' => 'Ana Activa', 'branch_id' => $activeBranch->id]);
+        User::factory()->withAllPermissions()->trashed()->create(['name' => 'Dora Desactivada', 'branch_id' => $deactivatedBranch->id]);
 
         $this->actingAs($this->admin);
 
@@ -87,8 +88,8 @@ class UsersManagementTest extends TestCase
     {
         $activeBranch = Branch::factory()->create();
         $deactivatedBranch = Branch::factory()->trashed()->create();
-        User::factory()->create(['name' => 'Ana Activa', 'branch_id' => $activeBranch->id]);
-        User::factory()->trashed()->create(['name' => 'Dora Desactivada', 'branch_id' => $deactivatedBranch->id]);
+        User::factory()->withAllPermissions()->create(['name' => 'Ana Activa', 'branch_id' => $activeBranch->id]);
+        User::factory()->withAllPermissions()->trashed()->create(['name' => 'Dora Desactivada', 'branch_id' => $deactivatedBranch->id]);
 
         $this->actingAs($this->admin);
 
@@ -104,8 +105,8 @@ class UsersManagementTest extends TestCase
     public function test_the_status_and_branch_filters_work_together(): void
     {
         $branch = Branch::factory()->create();
-        User::factory()->create(['name' => 'Ana Activa', 'branch_id' => $branch->id]);
-        User::factory()->trashed()->create(['name' => 'Dora Desactivada', 'branch_id' => $branch->id]);
+        User::factory()->withAllPermissions()->create(['name' => 'Ana Activa', 'branch_id' => $branch->id]);
+        User::factory()->withAllPermissions()->trashed()->create(['name' => 'Dora Desactivada', 'branch_id' => $branch->id]);
 
         $this->actingAs($this->admin);
 
@@ -118,7 +119,7 @@ class UsersManagementTest extends TestCase
 
     public function test_each_row_passes_its_user_to_the_actions(): void
     {
-        $user = User::factory()->create(['name' => "Ana O'Brien"]);
+        $user = User::factory()->withAllPermissions()->create(['name' => "Ana O'Brien"]);
 
         $this->actingAs($this->admin);
 
@@ -141,6 +142,7 @@ class UsersManagementTest extends TestCase
             ->set('form.identityId', $identity->id)
             ->set('form.documentNumber', '12345678')
             ->set('form.branchId', (string) $branch->id)
+            ->set('form.roleId', (string) Role::query()->where('key', 'warehouse')->value('id'))
             ->call('save')
             ->assertHasNoErrors()
             ->assertSet('form.openModal', false)
@@ -168,8 +170,8 @@ class UsersManagementTest extends TestCase
 
     public function test_two_users_cannot_share_an_email_even_if_one_is_deactivated(): void
     {
-        User::factory()->create(['email' => 'activo@example.com']);
-        User::factory()->trashed()->create(['email' => 'inactivo@example.com']);
+        User::factory()->withAllPermissions()->create(['email' => 'activo@example.com']);
+        User::factory()->withAllPermissions()->trashed()->create(['email' => 'inactivo@example.com']);
         $this->app->setLocale('es');
 
         $this->actingAs($this->admin);
@@ -225,7 +227,7 @@ class UsersManagementTest extends TestCase
 
     public function test_a_user_can_be_edited_keeping_their_own_email(): void
     {
-        $user = User::factory()->create(['email' => 'igual@example.com']);
+        $user = User::factory()->withAllPermissions()->create(['email' => 'igual@example.com']);
         $password = $user->password;
 
         $this->actingAs($this->admin);
@@ -249,8 +251,8 @@ class UsersManagementTest extends TestCase
 
     public function test_editing_cannot_take_the_email_of_another_user(): void
     {
-        $user = User::factory()->create();
-        User::factory()->create(['email' => 'ocupado@example.com']);
+        $user = User::factory()->withAllPermissions()->create();
+        User::factory()->withAllPermissions()->create(['email' => 'ocupado@example.com']);
 
         $this->actingAs($this->admin);
 
@@ -283,8 +285,8 @@ class UsersManagementTest extends TestCase
     {
         $identity = Identity::factory()->create();
         $branch = Branch::factory()->create();
-        User::factory()->recycle($identity)->create(['document_number' => '11111111']);
-        User::factory()->recycle($identity)->trashed()->create(['document_number' => '22222222']);
+        User::factory()->withAllPermissions()->recycle($identity)->create(['document_number' => '11111111']);
+        User::factory()->withAllPermissions()->recycle($identity)->trashed()->create(['document_number' => '22222222']);
         $this->app->setLocale('es');
 
         $this->actingAs($this->admin);
@@ -296,6 +298,7 @@ class UsersManagementTest extends TestCase
                 ->set('form.identityId', $identity->id)
                 ->set('form.documentNumber', $documentNumber)
                 ->set('form.branchId', (string) $branch->id)
+                ->set('form.roleId', (string) Role::query()->where('key', 'warehouse')->value('id'))
                 ->call('save')
                 ->assertHasErrors(['form.documentNumber' => 'unique'])
                 ->assertSeeText('El valor de número de documento ya está en uso.');
@@ -306,7 +309,7 @@ class UsersManagementTest extends TestCase
 
     public function test_the_same_number_can_be_used_with_another_document_type(): void
     {
-        User::factory()->create(['document_number' => '11111111']);
+        User::factory()->withAllPermissions()->create(['document_number' => '11111111']);
 
         $this->actingAs($this->admin);
 
@@ -358,7 +361,7 @@ class UsersManagementTest extends TestCase
 
     public function test_the_list_does_not_show_the_document_number(): void
     {
-        User::factory()->create(['name' => 'Ana Activa', 'document_number' => '87654321']);
+        User::factory()->withAllPermissions()->create(['name' => 'Ana Activa', 'document_number' => '87654321']);
 
         $this->actingAs($this->admin)
             ->get(route('intranet.users.index'))
@@ -368,7 +371,7 @@ class UsersManagementTest extends TestCase
 
     public function test_the_document_and_the_branch_of_a_user_can_be_edited(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->withAllPermissions()->create();
         $identity = Identity::factory()->create();
         $branch = Branch::factory()->create();
 
@@ -395,8 +398,8 @@ class UsersManagementTest extends TestCase
     public function test_editing_cannot_take_the_document_of_another_user(): void
     {
         $identity = Identity::factory()->create();
-        User::factory()->recycle($identity)->create(['document_number' => '11111111']);
-        $user = User::factory()->recycle($identity)->create(['document_number' => '22222222']);
+        User::factory()->withAllPermissions()->recycle($identity)->create(['document_number' => '11111111']);
+        $user = User::factory()->withAllPermissions()->recycle($identity)->create(['document_number' => '22222222']);
 
         $this->actingAs($this->admin);
 
@@ -411,7 +414,7 @@ class UsersManagementTest extends TestCase
 
     public function test_a_deactivated_user_can_still_be_opened_for_editing(): void
     {
-        $user = User::factory()->trashed()->create(['name' => 'Dora Desactivada']);
+        $user = User::factory()->withAllPermissions()->trashed()->create(['name' => 'Dora Desactivada']);
 
         $this->actingAs($this->admin);
 
@@ -423,7 +426,7 @@ class UsersManagementTest extends TestCase
 
     public function test_deactivating_keeps_the_record_and_blocks_the_login(): void
     {
-        $user = User::factory()->create(['email' => 'baja@example.com']);
+        $user = User::factory()->withAllPermissions()->create(['email' => 'baja@example.com']);
 
         $this->actingAs($this->admin);
 
@@ -440,7 +443,7 @@ class UsersManagementTest extends TestCase
 
     public function test_deactivating_closes_the_open_session_of_that_user(): void
     {
-        $user = User::factory()->create();
+        $user = User::factory()->withAllPermissions()->create();
 
         $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password']);
         $this->get(route('intranet.dashboard'))->assertOk();
@@ -453,7 +456,7 @@ class UsersManagementTest extends TestCase
 
     public function test_reactivating_lets_the_user_log_in_again(): void
     {
-        $user = User::factory()->trashed()->create(['email' => 'vuelve@example.com']);
+        $user = User::factory()->withAllPermissions()->trashed()->create(['email' => 'vuelve@example.com']);
 
         $this->actingAs($this->admin);
 
@@ -470,7 +473,7 @@ class UsersManagementTest extends TestCase
 
     public function test_a_user_of_a_deactivated_branch_cannot_be_reactivated_until_moved(): void
     {
-        $user = User::factory()->trashed()->create();
+        $user = User::factory()->withAllPermissions()->trashed()->create();
         $user->branch()->firstOrFail()->delete();
 
         $this->actingAs($this->admin);
@@ -490,7 +493,7 @@ class UsersManagementTest extends TestCase
 
     public function test_deactivating_an_already_deactivated_user_only_warns(): void
     {
-        $user = User::factory()->trashed()->create();
+        $user = User::factory()->withAllPermissions()->trashed()->create();
         $deletedAt = $user->deleted_at;
 
         $this->actingAs($this->admin);
@@ -527,6 +530,36 @@ class UsersManagementTest extends TestCase
         $this->assertSoftDeleted($this->admin);
     }
 
+    public function test_users_cannot_change_their_own_role(): void
+    {
+        $ownRole = $this->admin->roles->first();
+        $otherRole = Role::query()->create(['name' => 'Otro rol', 'guard_name' => 'web']);
+
+        $this->actingAs($this->admin);
+
+        Livewire::test(EditModal::class)
+            ->dispatch('edit-user', userId: $this->admin->id)
+            ->assertSeeText('No puedes cambiar tu propio rol.')
+            ->set('form.roleId', (string) $otherRole->id)
+            ->call('save')
+            ->assertHasErrors(['form.roleId']);
+
+        $this->assertTrue($this->admin->fresh()->hasRole($ownRole));
+    }
+
+    public function test_users_can_edit_their_own_data_keeping_their_role(): void
+    {
+        $this->actingAs($this->admin);
+
+        Livewire::test(EditModal::class)
+            ->dispatch('edit-user', userId: $this->admin->id)
+            ->set('form.name', 'Mi Nombre Nuevo')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame('Mi Nombre Nuevo', $this->admin->fresh()->name);
+    }
+
     public function test_the_menu_links_to_the_users_list(): void
     {
         $this->actingAs($this->admin)
@@ -542,6 +575,7 @@ class UsersManagementTest extends TestCase
         return $component
             ->set('form.identityId', Identity::factory()->create()->id)
             ->set('form.documentNumber', $documentNumber)
-            ->set('form.branchId', (string) Branch::factory()->create()->id);
+            ->set('form.branchId', (string) Branch::factory()->create()->id)
+            ->set('form.roleId', (string) Role::query()->where('key', 'warehouse')->value('id'));
     }
 }

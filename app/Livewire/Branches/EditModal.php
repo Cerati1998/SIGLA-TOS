@@ -3,12 +3,15 @@
 namespace App\Livewire\Branches;
 
 use App\Actions\Session\StoreCompanyAndBranchInSession;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\BranchForm;
 use App\Models\Branch;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::BranchesManage)]
 class EditModal extends Component
 {
     public BranchForm $form;

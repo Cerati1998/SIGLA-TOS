@@ -151,7 +151,7 @@
                                         <span class="text-xs text-ink-muted">Reemplazó a <s>{{ $replacement->removedDevice->serial_number }}</s> · {{ $replacement->created_at?->timezone('America/Lima')->format('d/m/Y H:i') }}</span>
                                     @endif
                                 </span>
-                                @if ($reinspection === null && in_array($device->lot->security_device_type_id, $extras['unusedTypeIds'], true))
+                                @if ($reinspection === null && in_array($device->lot->security_device_type_id, $extras['unusedTypeIds'], true) && \Illuminate\Support\Facades\Gate::allows(\App\Enums\Permission::CertificationsReplaceDevice->value))
                                     <button type="button" x-show="canCapture" x-on:click="$dispatch('replace-security-device', { deviceId: {{ $device->id }} })"
                                         class="inline-flex h-11 flex-none items-center gap-1.5 rounded-control border border-brand bg-white px-3 text-sm font-medium text-brand">
                                         <i class="fa-solid fa-right-left text-xs" aria-hidden="true"></i>

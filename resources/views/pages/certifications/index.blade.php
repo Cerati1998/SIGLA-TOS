@@ -6,6 +6,7 @@
             'icon' => 'link',
             'tone' => 'bg-table-head text-brand',
             'route' => route('intranet.certifications.create'),
+            'permission' => \App\Enums\Permission::CertificationsStart,
             'count' => null,
         ],
         [
@@ -14,6 +15,7 @@
             'icon' => 'box',
             'tone' => 'bg-badge-purple text-badge-purple-ink',
             'route' => route('intranet.inspections.index', 'internal'),
+            'permission' => \App\Enums\Permission::CertificationsInspect,
             'count' => $pending['internal'],
         ],
         [
@@ -22,6 +24,7 @@
             'icon' => 'truck',
             'tone' => 'bg-badge-info text-badge-info-ink',
             'route' => route('intranet.inspections.index', 'external'),
+            'permission' => \App\Enums\Permission::CertificationsInspect,
             'count' => $pending['external'],
         ],
         [
@@ -30,10 +33,13 @@
             'icon' => 'list',
             'tone' => 'bg-badge-success text-badge-success-ink',
             'route' => route('intranet.certifications.list'),
+            'permission' => \App\Enums\Permission::CertificationsView,
             'count' => null,
             'readyToClose' => $readyToClose,
         ],
     ];
+
+    $cards = array_filter($cards, fn (array $card): bool => \Illuminate\Support\Facades\Gate::allows($card['permission']->value));
 @endphp
 
 <x-layouts::app title="Certificaciones" :breadcrumbs="[

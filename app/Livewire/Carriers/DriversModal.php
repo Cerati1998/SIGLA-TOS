@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Carriers;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Carrier;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
@@ -11,6 +13,7 @@ use Livewire\Component;
 /**
  * The drivers of one carrier, with the way to add more.
  */
+#[RequiresPermission(Permission::CarriersManage, Permission::CarriersDeactivate)]
 class DriversModal extends Component
 {
     public bool $openModal = false;

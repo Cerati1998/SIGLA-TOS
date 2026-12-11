@@ -2,10 +2,13 @@
 
 namespace App\Livewire\GpsDeviceModels;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\GpsDeviceModelForm;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::GpsDeviceModelsManage)]
 class CreateModal extends Component
 {
     public GpsDeviceModelForm $form;

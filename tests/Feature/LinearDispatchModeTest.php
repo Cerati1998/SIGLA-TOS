@@ -44,7 +44,7 @@ class LinearDispatchModeTest extends TestCase
     {
         parent::setUp();
 
-        $this->user = User::factory()->create();
+        $this->user = User::factory()->withAllPermissions()->create();
         $this->actingAs($this->user);
 
         $this->chiquita = ShippingLine::factory()->linear()->create(['code' => 'CHQT', 'name' => 'Chiquita Brands International']);

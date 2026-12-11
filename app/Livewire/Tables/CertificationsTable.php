@@ -5,6 +5,8 @@ namespace App\Livewire\Tables;
 use App\Actions\Certifications\CloseCertification;
 use App\Actions\Reinspections\CloseReinspection;
 use App\Enums\CertificationStatus;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Certification;
 use App\Models\ShippingLine;
 use App\Models\User;
@@ -12,6 +14,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
@@ -24,6 +27,7 @@ use Throwable;
  * reopened (H19), and where its reinspection is closed (H35). The state, the progress and the actions go first, so
  * they fit on the phone without scrolling.
  */
+#[RequiresPermission(Permission::CertificationsView)]
 class CertificationsTable extends BaseTable
 {
     /**
@@ -57,8 +61,17 @@ class CertificationsTable extends BaseTable
         return Certification::query()
             ->withInspectionProgress()
             ->with(['shippingLine', 'tractor', 'kit' => fn ($kits) => $kits->withCount('devices'), 'openReinspection.devices'])
+            ->when(! $this->seesAll(), fn (Builder $certifications) => $certifications->where('certifications.certified_by', Auth::id()))
             ->orderByDesc('certifications.started_at')
             ->orderByDesc('certifications.id');
+    }
+
+    /**
+     * Whether the user sees the certifications of every inspector, or only the ones they started (H24, criterion 6).
+     */
+    private function seesAll(): bool
+    {
+        return Gate::allows(Permission::CertificationsViewAll->value);
     }
 
     /**
@@ -99,7 +112,7 @@ class CertificationsTable extends BaseTable
      */
     public function filters(): array
     {
-        return [
+        return array_values(array_filter([
             DateFilter::make('Fecha de asignación', 'started_on')
                 ->setInputAttributes(self::CONTROL_ATTRIBUTES)
                 ->filter(function (Builder $builder, string $value): void {
@@ -114,21 +127,21 @@ class CertificationsTable extends BaseTable
                     ->all())
                 ->setInputAttributes(self::CONTROL_ATTRIBUTES)
                 ->filter(fn (Builder $builder, string $value) => $builder->where('certifications.shipping_line_id', (int) $value)),
-            SelectFilter::make('Inspector', 'inspector')
+            $this->seesAll() ? SelectFilter::make('Inspector', 'inspector')
                 ->options(['' => 'Todos'] + User::withTrashed()
                     ->whereIn('id', Certification::query()->select('certified_by'))
                     ->orderBy('name')
                     ->pluck('name', 'id')
                     ->all())
                 ->setInputAttributes(self::CONTROL_ATTRIBUTES)
-                ->filter(fn (Builder $builder, string $value) => $builder->where('certifications.certified_by', (int) $value)),
+                ->filter(fn (Builder $builder, string $value) => $builder->where('certifications.certified_by', (int) $value)) : null,
             SelectFilter::make('Estado', 'status')
                 ->options(['' => 'Todas'] + collect(CertificationStatus::cases())
                     ->mapWithKeys(fn (CertificationStatus $status): array => [$status->value => $status->label()])
                     ->all())
                 ->setInputAttributes(self::CONTROL_ATTRIBUTES)
                 ->filter(fn (Builder $builder, string $value) => $builder->whereStatus(CertificationStatus::from($value))),
-        ];
+        ]));
     }
 
     /**
@@ -142,6 +155,7 @@ class CertificationsTable extends BaseTable
     /**
      * Close a certification once the inspector confirmed it, with its kit and devices as Usado (H19, criteria 1 to 5).
      */
+    #[RequiresPermission(Permission::CertificationsClose)]
     public function close(int $id, CloseCertification $closeCertification): void
     {
         /** @var Certification $certification */
@@ -169,6 +183,7 @@ class CertificationsTable extends BaseTable
      * Close the reinspection of a certification once the inspector confirmed it: the unit goes back to the checkpoint
      * (H35, criterion 7).
      */
+    #[RequiresPermission(Permission::CertificationsClose)]
     public function closeReinspection(int $id, CloseReinspection $closeReinspection): void
     {
         /** @var Certification $certification */

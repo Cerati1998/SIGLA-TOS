@@ -36,7 +36,7 @@ class CertificationAnnulmentTest extends TestCase
         parent::setUp();
 
         $this->app->setLocale('es');
-        $this->inspector = User::factory()->create(['name' => 'Inspector Uno']);
+        $this->inspector = User::factory()->withAllPermissions()->create(['name' => 'Inspector Uno']);
         $this->actingAs($this->inspector);
     }
 

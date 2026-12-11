@@ -12,7 +12,9 @@
                 <p class="m-0 text-sm text-ink-muted">Desactivar o reactivar solo afecta a este transportista. Editar cambia los datos del conductor en todos los transportistas.</p>
             </div>
 
-            <livewire:drivers.create-modal :carrier-id="$carrier->id" :key="'driver-create-'.$carrier->id" />
+            @can(\App\Enums\Permission::CarriersManage->value)
+                <livewire:drivers.create-modal :carrier-id="$carrier->id" :key="'driver-create-'.$carrier->id" />
+            @endcan
         @endif
     </x-wire-modal-card>
 </div>

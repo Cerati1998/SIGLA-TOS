@@ -23,7 +23,9 @@
         option-description="description"
     >
         <x-slot:corner>
-            <x-label-link x-on:click="$openModal('gps-device-model-create')">+ Agregar</x-label-link>
+            @can(\App\Enums\Permission::GpsDeviceModelsManage->value)
+                <x-label-link x-on:click="$openModal('gps-device-model-create')">+ Agregar</x-label-link>
+            @endcan
         </x-slot:corner>
     </x-wire-select>
     <span class="text-sm text-ink-muted">Solo modelos activos.</span>
@@ -59,7 +61,9 @@
         option-value="id"
     >
         <x-slot:corner>
-            <x-label-link x-on:click="$openModal('provider-create')">+ Agregar</x-label-link>
+            @can(\App\Enums\Permission::ProvidersManage->value)
+                <x-label-link x-on:click="$openModal('provider-create')">+ Agregar</x-label-link>
+            @endcan
         </x-slot:corner>
     </x-wire-select>
     <span class="text-sm text-ink-muted">Solo con «Alquilado». Solo proveedores activos.</span>

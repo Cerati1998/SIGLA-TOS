@@ -3,6 +3,8 @@
 namespace App\Livewire\SecurityDeviceLots;
 
 use App\Actions\SecurityDevices\ApproveSecurityDeviceLotRange;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\SecurityDeviceLotApprovalForm;
 use App\Models\SecurityDeviceLot;
 use App\Models\User;
@@ -12,6 +14,7 @@ use Livewire\Component;
 /**
  * Register the approval of a stretch of a lot, once its shipping line confirmed it (H29).
  */
+#[RequiresPermission(Permission::LotsApprove)]
 class ApproveModal extends Component
 {
     public SecurityDeviceLotApprovalForm $form;

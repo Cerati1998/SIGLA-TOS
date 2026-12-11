@@ -54,7 +54,7 @@ class SecurityDeviceReplacementTest extends TestCase
 
         $this->app->setLocale('es');
         Storage::fake('s3');
-        $this->inspector = User::factory()->create(['name' => 'Inspector Uno']);
+        $this->inspector = User::factory()->withAllPermissions()->create(['name' => 'Inspector Uno']);
         $this->containerSeal = SecurityDeviceType::factory()->create(['name' => 'Precinto de naviera']);
         $this->tape = SecurityDeviceType::factory()->create(['name' => 'Cinta de inspección']);
 

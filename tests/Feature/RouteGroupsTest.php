@@ -18,7 +18,7 @@ class RouteGroupsTest extends TestCase
 
     public function test_the_dashboard_is_only_available_under_the_intranet_prefix(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->withAllPermissions()->create());
 
         $this->get('/intranet/dashboard')->assertOk();
         $this->get('/dashboard')->assertNotFound();
@@ -26,7 +26,7 @@ class RouteGroupsTest extends TestCase
 
     public function test_the_profile_stays_outside_the_intranet_prefix(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->withAllPermissions()->create());
 
         $this->get('/settings/profile')->assertOk();
         $this->get('/intranet/settings/profile')->assertNotFound();
@@ -34,7 +34,7 @@ class RouteGroupsTest extends TestCase
 
     public function test_logged_in_users_visiting_the_login_screen_go_to_the_intranet(): void
     {
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->withAllPermissions()->create());
 
         $this->get(route('login'))->assertRedirect(route('intranet.dashboard'));
     }

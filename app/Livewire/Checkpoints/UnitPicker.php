@@ -5,6 +5,8 @@ namespace App\Livewire\Checkpoints;
 use App\Actions\Checkpoints\ListPendingCheckpoints;
 use App\Actions\Checkpoints\SaveContainerPhoto;
 use App\Actions\Checkpoints\StartCheckpoint;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -17,6 +19,7 @@ use Livewire\WithFileUploads;
  * filters the list already loaded, in the browser. The optional photo of the container is uploaded before choosing
  * the unit, and opening the unit saves it in its checkpoint, which is born then if nobody opened it before.
  */
+#[RequiresPermission(Permission::CheckpointsRecord)]
 class UnitPicker extends Component
 {
     use WithFileUploads;

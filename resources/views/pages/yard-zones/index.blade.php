@@ -6,6 +6,8 @@
         <livewire:tables.yard-zones-table />
     </x-panel.list-card>
 
-    <livewire:yard-zones.create-modal />
-    <livewire:yard-zones.edit-modal />
+    @can(\App\Enums\Permission::YardZonesManage->value)
+        <livewire:yard-zones.create-modal />
+        <livewire:yard-zones.edit-modal />
+    @endcan
 </x-layouts::app>

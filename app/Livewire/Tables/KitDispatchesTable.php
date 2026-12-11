@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Tables;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\KitDispatch;
 use App\Models\KitType;
 use App\Models\Worker;
@@ -14,6 +16,7 @@ use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 /**
  * The list of the dispatches of kits (H15, criterion 8). The bulk dispatches have their own list (H30).
  */
+#[RequiresPermission(Permission::DispatchesView)]
 class KitDispatchesTable extends BaseTable
 {
     /**

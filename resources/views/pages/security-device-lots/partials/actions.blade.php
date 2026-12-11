@@ -3,11 +3,13 @@
         <i class="fa-solid fa-eye text-sm" aria-hidden="true"></i>
     </x-wire-button>
 
-    <x-wire-button positive :href="route('intranet.security-device-lots.edit', $lot)" wire:navigate title="Editar lote" aria-label="Editar lote" xs>
-        <i class="fa-solid fa-pen text-sm" aria-hidden="true"></i>
-    </x-wire-button>
+    @can(\App\Enums\Permission::AnnouncementsUpdate->value)
+        <x-wire-button positive :href="route('intranet.security-device-lots.edit', $lot)" wire:navigate title="Editar lote" aria-label="Editar lote" xs>
+            <i class="fa-solid fa-pen text-sm" aria-hidden="true"></i>
+        </x-wire-button>
+    @endcan
 
-    @if ($canRemove)
+    @if ($canRemove && \Illuminate\Support\Facades\Gate::allows(\App\Enums\Permission::AnnouncementsUpdate->value))
         <x-wire-button
             negative
             x-on:click="confirmAction('¿Quitar este lote?', 'Se borran el lote ' + name + ' y sus dispositivos. No se deshace.', () => $wire.remove(id))"
