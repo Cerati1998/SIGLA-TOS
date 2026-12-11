@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Tables;
 
+use App\Enums\Permission;
 use App\Exports\CertificationReportExport;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Certification;
 use App\Models\ShippingLine;
 use App\Models\User;
@@ -21,6 +23,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  * The preview of the report of certifications (H55): one row per assignment started in the period, every one but the
  * annulled, with its summary on top. «Exportar a Excel» downloads the same rows with the same filters.
  */
+#[RequiresPermission(Permission::ReportsCertificationsView)]
 class CertificationReportTable extends BaseTable
 {
     /**

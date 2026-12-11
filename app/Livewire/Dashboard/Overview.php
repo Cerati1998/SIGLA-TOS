@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Dashboard;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Branch;
 use App\Models\Company;
 use App\Services\Reports\Dashboard;
@@ -18,6 +20,7 @@ use Livewire\Component;
  * @property-read array<string, mixed> $data
  * @property-read array<int, string> $branches
  */
+#[RequiresPermission(Permission::DashboardView)]
 class Overview extends Component
 {
     public ?int $branchId = null;

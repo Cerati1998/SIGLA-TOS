@@ -35,7 +35,7 @@ class KitDispatchReportTest extends TestCase
         parent::setUp();
 
         Carbon::setTestNow('2026-12-11 15:00:00');
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->withAllPermissions()->create());
         $this->reefer = KitType::factory()->create(['name' => 'Kit de seguridad reefer']);
         $this->seals = KitType::factory()->create(['name' => 'Kit de cambio de sellos']);
         $this->maersk = ShippingLine::factory()->create(['code' => 'MAEU', 'name' => 'Maersk Line']);

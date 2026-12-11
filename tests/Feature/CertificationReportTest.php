@@ -30,7 +30,7 @@ class CertificationReportTest extends TestCase
 
         Carbon::setTestNow('2026-12-11 15:00:00');
         Company::factory()->create(['certification_time_limit_minutes' => 45]);
-        $this->inspector = User::factory()->create(['name' => 'Inspector Uno']);
+        $this->inspector = User::factory()->withAllPermissions()->create(['name' => 'Inspector Uno']);
         $this->actingAs($this->inspector);
     }
 

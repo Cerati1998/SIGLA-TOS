@@ -42,6 +42,18 @@ class DashboardTest extends TestCase
             ->assertSeeText('Sin datos en este período');
     }
 
+    public function test_a_user_without_the_permissions_sees_the_welcome_and_cannot_open_the_reports(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->get(route('intranet.dashboard'))
+            ->assertOk()
+            ->assertSeeText('Bienvenido a SIGLA 2.0.')
+            ->assertDontSeeText('Candados GPS por estado');
+        $this->get(route('intranet.reports.certifications'))->assertForbidden();
+        $this->get(route('intranet.reports.kit-dispatches'))->assertForbidden();
+    }
+
     public function test_the_indicators_and_the_charts_follow_the_branch_the_period_and_the_time_limit(): void
     {
         Carbon::setTestNow('2026-12-11 15:00:00');
@@ -90,7 +102,7 @@ class DashboardTest extends TestCase
         Company::factory()->create(['certification_time_limit_minutes' => 45]);
         $branch = Branch::factory()->create();
         $zone = YardZone::factory()->create(['branch_id' => $branch->id]);
-        $this->actingAs(User::factory()->create(['branch_id' => $branch->id]));
+        $this->actingAs(User::factory()->withAllPermissions()->create(['branch_id' => $branch->id]));
         Certification::factory()->create(['yard_zone_id' => $zone->id, 'started_at' => '2026-11-20 13:00:00', 'closed_at' => '2026-11-20 13:30:00']);
 
         Livewire::test(Overview::class)

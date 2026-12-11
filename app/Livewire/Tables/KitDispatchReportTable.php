@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Tables;
 
+use App\Enums\Permission;
 use App\Exports\KitDispatchReportExport;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Kit;
 use App\Models\KitDispatch;
 use App\Models\KitType;
@@ -23,6 +25,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
  * The preview of the report of kit dispatches (H56): one row per dispatch of kits made in the period, with its summary
  * on top. «Exportar a Excel» downloads one row per kit with the same filters.
  */
+#[RequiresPermission(Permission::ReportsKitDispatchesView)]
 class KitDispatchReportTable extends BaseTable
 {
     /**

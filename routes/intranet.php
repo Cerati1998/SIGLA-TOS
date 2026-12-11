@@ -154,9 +154,9 @@ Route::middleware(['auth', 'verified'])->group(function () use ($can) {
 
     Route::get('certifications/{certification}', [CertificationController::class, 'show'])->name('certifications.show')->middleware($can(Permission::CertificationsView));
 
-    Route::view('reports/certifications', 'pages.reports.certifications')->name('reports.certifications');
+    Route::view('reports/certifications', 'pages.reports.certifications')->name('reports.certifications')->middleware($can(Permission::ReportsCertificationsView));
 
-    Route::view('reports/kit-dispatches', 'pages.reports.kit-dispatches')->name('reports.kit-dispatches');
+    Route::view('reports/kit-dispatches', 'pages.reports.kit-dispatches')->name('reports.kit-dispatches')->middleware($can(Permission::ReportsKitDispatchesView));
 
     Route::get('certifications/{certification}/pdf', [CertificationController::class, 'pdf'])->name('certifications.pdf')->middleware($can(Permission::CertificationsView));
 
