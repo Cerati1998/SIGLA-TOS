@@ -8,7 +8,7 @@
             negative
             x-on:click="users > 0
                 ? $dispatch('toast', { icon: 'warning', title: 'No se puede eliminar', text: 'El rol ' + name + (users === 1 ? ' lo tiene 1 usuario.' : ' lo tienen ' + users + ' usuarios.') + ' Cámbiales el rol primero.' })
-                : confirmAction('¿Eliminar el rol ' + name + '?', 'Ningún usuario lo tiene. No se puede deshacer.', () => $wire.delete(id))"
+                : confirmAction('¿Eliminar el rol ' + name + '?', 'Ningún usuario lo tiene. No se puede deshacer.', () => $wire.delete(id), 'Sí, eliminar')"
             wire:loading.attr="disabled"
             wire:target="delete"
             title="Eliminar"

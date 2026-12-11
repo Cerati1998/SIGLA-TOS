@@ -1,15 +1,16 @@
 import Swal from 'sweetalert2';
 
 /**
- * Ask for confirmation with SweetAlert2 and run the callback when it is accepted.
+ * Ask for confirmation with SweetAlert2 and run the callback when it is accepted. The confirm button says
+ * «Sí, continuar» unless another text is given, such as «Sí, eliminar».
  */
-window.confirmAction = (title, text, onConfirm) =>
+window.confirmAction = (title, text, onConfirm, confirmButtonText = 'Sí, continuar') =>
     Swal.fire({
         titleText: title,
         text,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Sí, continuar',
+        confirmButtonText,
         cancelButtonText: 'Cancelar',
         reverseButtons: true,
         buttonsStyling: false,
