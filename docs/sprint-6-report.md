@@ -20,7 +20,7 @@
 | Historias descartadas | La alerta de batería baja (primer H54), quitada el 2026-12-10 antes de entrar al backlog |
 | Historias pendientes del sprint | Ninguna; quedan T119 (roles en producción) y T123 (tablas con Desde y Hasta) |
 | PR del sprint | 11 (#162 a #172), todos mergeados; #165 es de Dependabot |
-| Pruebas automáticas | 862 pasan al cierre (10 se saltan desde antes); eran 809 al cierre del Sprint 5 |
+| Pruebas automáticas | 862 al cierre: 852 pasan y 10 se saltan desde antes, sin fallas; eran 809 al cierre del Sprint 5 |
 
 ## 2. Resultado frente al Sprint Goal
 
