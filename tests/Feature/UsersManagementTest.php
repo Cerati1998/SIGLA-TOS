@@ -530,6 +530,36 @@ class UsersManagementTest extends TestCase
         $this->assertSoftDeleted($this->admin);
     }
 
+    public function test_users_cannot_change_their_own_role(): void
+    {
+        $ownRole = $this->admin->roles->first();
+        $otherRole = Role::query()->create(['name' => 'Otro rol', 'guard_name' => 'web']);
+
+        $this->actingAs($this->admin);
+
+        Livewire::test(EditModal::class)
+            ->dispatch('edit-user', userId: $this->admin->id)
+            ->assertSeeText('No puedes cambiar tu propio rol.')
+            ->set('form.roleId', (string) $otherRole->id)
+            ->call('save')
+            ->assertHasErrors(['form.roleId']);
+
+        $this->assertTrue($this->admin->fresh()->hasRole($ownRole));
+    }
+
+    public function test_users_can_edit_their_own_data_keeping_their_role(): void
+    {
+        $this->actingAs($this->admin);
+
+        Livewire::test(EditModal::class)
+            ->dispatch('edit-user', userId: $this->admin->id)
+            ->set('form.name', 'Mi Nombre Nuevo')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame('Mi Nombre Nuevo', $this->admin->fresh()->name);
+    }
+
     public function test_the_menu_links_to_the_users_list(): void
     {
         $this->actingAs($this->admin)

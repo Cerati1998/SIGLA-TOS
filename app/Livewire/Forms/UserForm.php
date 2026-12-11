@@ -9,7 +9,9 @@ use App\Models\Identity;
 use App\Models\Role;
 use App\Models\User;
 use App\Services\SunatLookupResult;
+use Closure;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -75,8 +77,35 @@ class UserForm extends Form
                 Rule::unique(User::class, 'document_number')->where('identity_id', $this->identityId)->ignore($this->userId),
             ],
             'branchId' => ['required', 'integer', Rule::exists(Branch::class, 'id')->withoutTrashed()],
-            'roleId' => ['required', 'integer', Rule::exists(Role::class, 'id')],
+            'roleId' => ['required', 'integer', Rule::exists(Role::class, 'id'), $this->keepsOwnRole(...)],
         ];
+    }
+
+    /**
+     * Fail when the signed-in user tries to change their own role, so that nobody locks themselves out of the users
+     * and roles screens (decision of the user of 2026-12-11).
+     *
+     * @param  Closure(string): void  $fail
+     */
+    private function keepsOwnRole(string $attribute, mixed $value, Closure $fail): void
+    {
+        if (! $this->isEditingThemselves()) {
+            return;
+        }
+
+        $currentRoleId = User::withTrashed()->findOrFail($this->userId)->roles->first()?->getKey();
+
+        if ((int) $value !== $currentRoleId) {
+            $fail('No puedes cambiar tu propio rol.');
+        }
+    }
+
+    /**
+     * Whether the user being edited is the signed-in user, whose role cannot be changed.
+     */
+    public function isEditingThemselves(): bool
+    {
+        return $this->userId !== null && $this->userId === Auth::id();
     }
 
     /**
