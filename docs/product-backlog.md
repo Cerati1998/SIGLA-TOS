@@ -28,10 +28,12 @@
 
 **Pedida por el usuario el 2026-12-07, al planificar el Sprint 6:** H53 (reservar un candado, E10). El usuario confirmó sus suposiciones y aprobó su diseño en el lienzo ese día (T124). Se construye en el Sprint 6 (T125), a cargo de un colega del equipo. Cambia H40, H44, H47, H48 y H49.
 
+**Pedida por el usuario el 2026-12-11, en la revisión del módulo de reportes (T129):** E11 (reportes y dashboard), con H54 (dashboard de Inicio), H55 (reporte de certificaciones) y H56 (reporte de despachos de kits). El usuario aprobó sus diseños en el lienzo ese día; sus suposiciones siguen por confirmar. Se planifican en el Sprint 7. H55 cambia H27 y H43.
+
 Product Goal: ver `docs/product-goal.md`.
 
 ## Orden de las épicas (aprobado)
-E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6.
+E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6. E11 se agregó el 2026-12-11, después de E10.
 
 ## Roles del módulo (todos INTRANET)
 - Admin
@@ -293,6 +295,7 @@ Cambios frente a la planilla, decididos por el usuario el 2026-12-10: el Inspect
      - Es un comando de Artisan, `photos:purge-expired`, que la programación llama cada día y que también se puede correr a mano por SSH.
      - Si SILO no responde, lo anota en el log y esas fotos se reintentan al día siguiente.)
 - Diseño: el campo nuevo en la pantalla de la empresa (H27) y el recuadro «Foto vencida» van al lienzo, y el usuario los aprueba antes de construir.
+- Cambio del 2026-12-11 (H55, T129), aprobado por el usuario con su diseño: la sección «Fotos de evidencia» de la empresa pasa a llamarse «Plazos» y suma, en la misma fila, el plazo de certificación. El párrafo sobre el borrado de las fotos pasa a la ayuda del campo de retención, con el mismo contenido.
 - Fuera:
   - mover o borrar las fotos que quedaron en el disco local antes de T99;
   - el logo de la empresa y las fotos de perfil, que siguen en el disco `public`;
@@ -1286,6 +1289,84 @@ Cambios frente a la planilla, decididos por el usuario el 2026-12-10: el Inspect
 - Diseño: «H53 · Inventario con la reserva (cambia H49)», «H53 · Reservar un candado», «H53 · Liberar la reserva», «H53 · Estados de la reserva», «H53 · Móvil · Inventario y menú de un Reservado» y «H53 · Móvil · Reservar un candado», página «E10 · Candados GPS» del lienzo, aprobados por el usuario el 2026-12-07. La etiqueta «Reservado» es azul de la marca, llena, y su contador va justo después de Disponible. En el menú de un Reservado, «Enviar a mantenimiento» y «Desactivar» se ven desactivados con la nota «Libera la reserva primero» (decisión del usuario del 2026-12-07); en «Editar», la sucursal queda bloqueada con la misma nota. En la ficha, cada reserva es un bloque propio del recorrido. El despacho de kits y la reasignación no llevan aviso nuevo: un Reservado no aparece en sus selectores.
 - Fuera: la reserva para alguien en particular, su vencimiento y despachar un candado reservado sin liberarlo.
 - Depende de: H40, H44, H47, H48 y H49.
+
+### E11 · Reportes y dashboard (pedida por el usuario el 2026-12-11)
+- Que la gerencia, los supervisores y la bodega vean cómo va la operación sin pedir datos a mano: un dashboard en Inicio con indicadores y gráficos, y reportes con vista previa en pantalla que se exportan a Excel.
+- Sale de la revisión del módulo de reportes con el usuario (T129, 10 y 11 de diciembre de 2026) y de lo que quedaba pendiente del diseño del dashboard y de los reportes gerenciales (daily del 2026-11-27).
+- Decisiones del usuario del 2026-12-11:
+  - **Gráficos con Apache ECharts**, como estándar de todo el proyecto (rule «Gráficos con Apache ECharts»). Se compararon en el lienzo ECharts y ApexCharts con el mismo dashboard; ApexCharts quedó descartada porque es de pago para empresas con más de US$ 2 millones de ingresos o presupuesto al año.
+  - **Exportación a Excel con Laravel Excel** (`maatwebsite/excel`), aprobado por el usuario para esta épica. Al instalarlo se comprueba que funcione con Laravel 13.
+  - **Dos reportes:** el de certificaciones, que reemplaza el reporte de inspección de BUMMOCK (un resumen de cada asignación con su PDF y su detalle), y el de despachos de kits. Los dos tienen vista previa en pantalla y exportación a Excel.
+  - **Plazo de certificación de 45 minutos**, como dato de la empresa, junto a la retención de fotos (H55). El dashboard y el reporte de certificaciones marcan lo que salió dentro y fuera del plazo.
+  - Los reportes van en un grupo nuevo del menú, **«Reportes»**, con «Certificaciones» y «Despachos de kits».
+- Orden propuesto por Claude Code: H55 (trae el plazo de certificación, que usa el dashboard), H56 y H54. Se planifican en el Sprint 7, salvo que el usuario decida otra cosa.
+- Diseño: página «E11 · Reportes y dashboard» del lienzo, aprobada por el usuario el 2026-12-11. Las propuestas con ApexCharts quedan en la página, marcadas como descartadas.
+
+**H54 · Dashboard de Inicio** (pedida por el usuario el 2026-12-11, en T129; diseño aprobado por el usuario ese día)
+- Como administrador o supervisor, quiero ver en Inicio los indicadores y gráficos de las certificaciones, la bodega y los candados GPS, para saber cómo va la operación sin armar reportes a mano.
+- Criterios de aceptación:
+  1. Inicio tiene los filtros Sucursal, Desde y Hasta, en una fila arriba de todo. Abre con la sucursal del usuario y los últimos 14 días, hoy incluido.
+  2. Cuatro indicadores: certificaciones cerradas en el período, tiempo promedio de certificación, porcentaje dentro del plazo de la empresa (H55) y candados instalados hoy, con cuántos están conectados y cuántos sin señal (H42).
+  3. Siete gráficos:
+     - certificaciones cerradas por día, dentro y fuera del plazo (barras apiladas);
+     - candados GPS por estado, hoy (barras horizontales);
+     - tiempo promedio de certificación por día, con la línea del plazo;
+     - conectividad de los candados instalados (anillo, con el total al medio);
+     - kits despachados y kits certificados por día;
+     - kits en bodega por naviera, listos para despachar;
+     - certificaciones cerradas por inspector en el período.
+  4. Los gráficos se hacen con ECharts, como dice su rule: colores de la identidad visual y sin animación al cargar. Al pasar el mouse, o al tocar en el celular, cada gráfico muestra un globo con sus valores.
+  5. Al cambiar un filtro, el servidor vuelve a calcular los indicadores y los gráficos.
+  6. Se usa bien desde el celular: los filtros y los indicadores se acomodan en dos columnas y los gráficos van uno debajo del otro.
+- Suposiciones por confirmar (propuestas de Claude Code):
+  1. **Qué día cuenta una certificación:** el de su último cierre. Las anuladas no cuentan, y una reaperturada vuelve a contar cuando se cierra de nuevo.
+  2. **Cómo se mide el tiempo:** del inicio de la certificación a su último cierre, en minutos, igual que en el reporte de certificaciones (H55).
+  3. **Qué no depende de las fechas:** los candados por estado, su conectividad y los kits en bodega muestran la situación de hoy; solo los filtra la sucursal.
+  4. **Período sin datos:** cada gráfico dice «Sin datos en este período» en lugar de quedar vacío, y los indicadores muestran «—». El diseño no cubre este caso.
+  5. **Quién lo ve:** el Administrador y el Supervisor. Los demás roles siguen viendo Inicio con el mensaje de bienvenida. El permiso se suma a la tabla de H24.
+  6. **Sucursal:** el filtro ofrece las sucursales del usuario.
+- Precisión técnica de Claude Code: se instala `echarts` por npm (aprobado por el usuario el 2026-12-11 como estándar del proyecto) y se importan solo los gráficos que se usan, para que pese menos.
+- Diseño: «H54 · Dashboard de Inicio con ECharts · escritorio» y «H54 · Móvil · Dashboard de Inicio con ECharts», página «E11 · Reportes y dashboard» del lienzo, aprobados por el usuario el 2026-12-11. Los datos del diseño son de ejemplo.
+- Fuera: la actualización en tiempo real (se recalcula al cargar o al cambiar un filtro), exportar el dashboard, metas por naviera, el checkpoint y las reinspecciones, y comparar un período con otro.
+- Depende de: H42 y H55.
+
+**H55 · Reporte de certificaciones** (pedida por el usuario el 2026-12-11, en T129; diseño aprobado por el usuario ese día; cambia H27 y H43)
+- Como administrador o supervisor, quiero ver en pantalla y exportar a Excel el resumen de las asignaciones de un período, con su PDF y su detalle, para dejar de usar el reporte de inspección de BUMMOCK.
+- Criterios de aceptación:
+  1. En Reportes → Certificaciones están los filtros Desde, Hasta, Línea naviera, Inspector y Estado. Abre en el día de hoy, como el resumen diario de BUMMOCK.
+  2. Arriba de la vista previa hay un resumen: asignaciones del período, cuántas están cerradas, el tiempo promedio y cuántas de las cerradas quedaron dentro del plazo.
+  3. La vista previa trae una fila por asignación: contenedor, estado, naviera, booking y cliente, kit, inspector, inicio y cierre, y duración. Si la duración pasa el plazo de la empresa, lleva la etiqueta «Fuera del plazo». Es una lista paginada, como las demás del sistema.
+  4. Cada fila tiene «Ver detalle», que abre el detalle de la asignación (H20). Las cerradas tienen además «Descargar PDF», el mismo PDF de H20.
+  5. «Exportar a Excel» descarga un archivo .xlsx con las mismas filas y los mismos filtros que la vista previa, de todas las páginas. En el Excel, booking y cliente van en columnas separadas, igual que inicio y cierre; la duración va en minutos, con una columna que dice si quedó dentro o fuera del plazo.
+  6. **Plazo de certificación:** es un dato nuevo de la empresa, «Plazo de certificación (minutos)». Va en la misma fila que «Retención de fotos (días)», dentro de la sección «Plazos», que reemplaza a «Fotos de evidencia» (H43). Es un número entero entre 10 y 240, con 45 por defecto. Lo valida Alpine en el navegador y Livewire en el servidor, con el error junto al campo, como la retención de fotos.
+  7. Se usa bien desde el celular. La tabla de la vista previa se desliza de lado.
+- Decisiones del usuario del 2026-12-11 (T129): Laravel Excel para el archivo; un plazo de 45 minutos como dato de la empresa, en la misma fila que la retención de fotos y con 45 por defecto; el rango de 10 a 240 minutos y el nombre «Plazos» para la sección, aprobados con el diseño.
+- Suposiciones por confirmar (propuestas de Claude Code):
+  1. **Qué asignaciones entran:** las que se iniciaron dentro del período, en cualquier estado. Las anuladas no salen.
+  2. **Cómo se mide la duración:** del inicio al último cierre. Una asignación sin cerrar no tiene duración y no cuenta para el plazo.
+  3. **Nombre del archivo:** `certificaciones_AAAA-MM-DD_AAAA-MM-DD.xlsx`, con las fechas del período.
+  4. **Cómo se genera:** en el momento, al tocar el botón. Si con el tiempo los archivos pesan demasiado, se pasa a una cola.
+  5. **Quién lo ve:** el Administrador y el Supervisor. El permiso se suma a la tabla de H24.
+- Diseño: «H55 · Reporte de certificaciones con vista previa y Excel · escritorio», «H55 · Móvil · Reporte de certificaciones», «H55 · Empresa con el plazo de certificación junto a la retención de fotos, sección «Plazos»» y «H55 · Móvil · Empresa con el plazo de certificación», página «E11 · Reportes y dashboard» del lienzo, aprobados por el usuario el 2026-12-11.
+- Fuera: el reporte en PDF, enviarlo por correo, programarlo y elegir las columnas.
+- Depende de: H17, H19, H20, H27 y H43.
+
+**H56 · Reporte de despachos de kits** (pedida por el usuario el 2026-12-11, en T129; diseño aprobado por el usuario ese día)
+- Como administrador, supervisor o usuario de bodega, quiero ver en pantalla y exportar a Excel los despachos de kits de un período, para controlar qué se entregó, a quién y cuánto ya se certificó.
+- Criterios de aceptación:
+  1. En Reportes → Despachos de kits están los filtros Desde, Hasta, Trabajador que recibe, Tipo de kit y Línea naviera. Abre en los últimos 7 días.
+  2. Arriba de la vista previa hay un resumen: despachos, kits despachados, trabajadores que recibieron y kits ya certificados.
+  3. La vista previa trae una fila por despacho: número, fecha, trabajador que recibe, kits (la cantidad y el detalle por tipo), naviera y quién despachó, con el PDF del despacho (H15).
+  4. «Exportar a Excel» descarga un .xlsx con los mismos filtros y **una fila por kit**: despacho, fecha, trabajador que recibe, quién despachó, kit, tipo de kit, naviera, candado GPS (H44) y, si ya se certificó, el contenedor de su certificación.
+  5. Se usa bien desde el celular. La tabla de la vista previa se desliza de lado.
+- Suposiciones por confirmar (propuestas de Claude Code):
+  1. **Qué despachos entran:** solo los de kits. Los despachos a granel (H30) quedan fuera.
+  2. **Kit certificado:** el que tiene una certificación que no está anulada, en cualquier estado.
+  3. **Nombre del archivo:** `despachos-de-kits_AAAA-MM-DD_AAAA-MM-DD.xlsx`.
+  4. **Quién lo ve:** el Administrador, el Supervisor y el Usuario de bodega. El permiso se suma a la tabla de H24.
+- Diseño: «H56 · Reporte de despachos de kits con vista previa y Excel · escritorio» y «H56 · Móvil · Reporte de despachos de kits», página «E11 · Reportes y dashboard» del lienzo, aprobados por el usuario el 2026-12-11.
+- Fuera: los despachos a granel, el reporte en PDF, enviarlo por correo y programarlo.
+- Depende de: H15, H44 y H55 (Laravel Excel y el grupo «Reportes» del menú llegan con H55).
 
 ## Fuera del Product Goal (ideas para después, sin historias)
 - Estimaciones.
