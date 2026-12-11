@@ -1554,6 +1554,18 @@ Lo que 24HM reportó de un candado en un viaje, de su instalación a su retiro (
 | `draft` | json (null) | Lo que va llegando, día por día; se vacía al terminar o al fallar. |
 | `timestamps` | | `updated_at` dice cuándo avanzó por última vez: a los 15 minutos sin avance se puede volver a pedir. |
 
+### 5.39 Roles y permisos (`roles`, `permissions` y sus tablas pivote) · `en código`
+
+Las crea `laravel-permission` (H24), con su migración publicada. Los roles y los 64 permisos los carga `RolesAndPermissionsSeeder`, que también llama una migración para que lleguen a producción. Cada usuario tiene un solo rol (decisión del usuario del 2026-12-10).
+
+| Tabla | Qué guarda |
+| --- | --- |
+| `permissions` | Un permiso por fila. `name` es el nombre técnico en inglés (`gps-devices.reserve`), el del enum `App\Enums\Permission`, que también da su texto y su módulo en pantalla. `guard_name` es `web`. Los define el sistema: no se crean desde la pantalla. |
+| `roles` | Un rol por fila. `name` es el nombre que se ve en pantalla y que el Administrador puede cambiar. `key` (varchar(40), único, null) marca los cinco roles base (`admin`, `supervisor`, `warehouse`, `certified_inspector`, `checkpoint_inspector`); los creados en pantalla no la tienen. El rol con `key` = `admin` no se elimina y siempre conserva «Gestionar usuarios» y «Gestionar roles». |
+| `role_has_permissions` | Qué permisos tiene cada rol. |
+| `model_has_roles` | El rol de cada usuario (`model_type` = `App\Models\User`). |
+| `model_has_permissions` | Permisos dados directo a un usuario. SIGLA no los usa: todo va por el rol. |
+
 ## 6. Cambios del ER original que ya aplican
 
 - `int` → `bigint`; casi todo nulo → `NOT NULL`.
