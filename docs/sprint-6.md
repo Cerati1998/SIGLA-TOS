@@ -72,7 +72,7 @@ Sumados por el usuario el 2026-12-07. Las horas son una propuesta de Claude Code
 ### Roles y permisos (H24)
 Al final del sprint, después de los pedidos del 2026-12-07 y de los ajustes (decisión del usuario del 2026-12-07).
 
-- [ ] **T117** · Armar y aprobar H24 · Roles y permisos. Cerrar con el usuario las suposiciones de H24 en el backlog:
+- [x] **T117** · Armar y aprobar H24 · Roles y permisos. Cerrar con el usuario las suposiciones de H24 en el backlog:
   - si va un rol por usuario o puede tener varios;
   - qué ve y qué hace cada rol (admin, supervisor, usuario de bodega, inspector certificado e inspector checkpoint), pantalla por pantalla y acción por acción, como una tabla de permisos que el usuario aprueba;
   - qué rol anula asignaciones (H32) y descarta dispositivos (T65);
@@ -82,7 +82,7 @@ Al final del sprint, después de los pedidos del 2026-12-07 y de los ajustes (de
   - si los roles y permisos se gestionan en pantalla o quedan fijos en el código;
   - qué ve un usuario que entra a una pantalla que no le toca, y qué pasa con el menú.
 
-  El rol en la pantalla de usuarios, y lo que se vea de roles, van al lienzo y se aprueban antes de construir. Quién: Scrum Master con Claude Code. 1.5 h. Frena a T118.
+  El rol en la pantalla de usuarios, y lo que se vea de roles, van al lienzo y se aprueban antes de construir. Quién: Scrum Master con Claude Code. 1.5 h. Frena a T118. (Hecho el 2026-12-11, PR #169)
 - [ ] **T118** · H24 · Construir roles y permisos. Instala `laravel-permission`, aprobado por el usuario el 2026-11-03 para esta historia. Incluye:
   - los roles y permisos en un seeder, que también llega a producción con una migración que lo llama, porque el despliegue no corre seeders (decisión del usuario del 2026-12-10);
   - el rol en la pantalla de usuarios (H04);
