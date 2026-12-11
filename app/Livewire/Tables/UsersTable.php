@@ -2,7 +2,10 @@
 
 namespace App\Livewire\Tables;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Branch;
+use App\Models\Role;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -10,6 +13,7 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
+#[RequiresPermission(Permission::UsersManage)]
 class UsersTable extends BaseTable
 {
     /**
@@ -36,7 +40,7 @@ class UsersTable extends BaseTable
      */
     public function builder(): Builder
     {
-        return User::withTrashed()->with(['branch' => fn ($query) => $query->withTrashed()]);
+        return User::withTrashed()->with(['branch' => fn ($query) => $query->withTrashed(), 'roles']);
     }
 
     /**
@@ -51,6 +55,8 @@ class UsersTable extends BaseTable
             Column::make('Correo electrónico', 'email')->searchable(),
             Column::make('Sucursal')
                 ->label(fn (User $row): string => $row->branch->name),
+            Column::make('Rol')
+                ->label(fn (User $row): View => view('pages.users.partials.role', ['user' => $row])),
             Column::make('Estado', 'deleted_at')
                 ->format(fn ($value, User $row): View => view('pages.users.partials.status', ['user' => $row])),
             Column::make('Acciones')
@@ -66,16 +72,22 @@ class UsersTable extends BaseTable
     public function filters(): array
     {
         return [
+            SelectFilter::make('Rol', 'role')
+                ->options(['' => 'Todos'] + Role::query()->orderBy('id')->pluck('name', 'id')->all() + ['none' => 'Sin rol'])
+                ->setInputAttributes(self::CONTROL_ATTRIBUTES)
+                ->filter(fn (Builder $builder, string $value) => $value === 'none'
+                    ? $builder->whereDoesntHave('roles')
+                    : $builder->whereHas('roles', fn (Builder $roles) => $roles->whereKey((int) $value))),
+            SelectFilter::make('Sucursal', 'branch')
+                ->options(['' => 'Todas'] + Branch::withTrashed()->orderBy('name')->pluck('name', 'id')->all())
+                ->setInputAttributes(self::CONTROL_ATTRIBUTES)
+                ->filter(fn (Builder $builder, string $value) => $builder->where('branch_id', $value)),
             SelectFilter::make('Estado', 'status')
                 ->options(['' => 'Todos', 'active' => 'Activo', 'inactive' => 'Inactivo'])
                 ->setInputAttributes(self::CONTROL_ATTRIBUTES)
                 ->filter(fn (Builder $builder, string $value) => $value === 'active'
                     ? $builder->whereNull('deleted_at')
                     : $builder->whereNotNull('deleted_at')),
-            SelectFilter::make('Sucursal', 'branch')
-                ->options(['' => 'Todas'] + Branch::withTrashed()->orderBy('name')->pluck('name', 'id')->all())
-                ->setInputAttributes(self::CONTROL_ATTRIBUTES)
-                ->filter(fn (Builder $builder, string $value) => $builder->where('branch_id', $value)),
         ];
     }
 

@@ -2,6 +2,7 @@
     'idPrefix',
     'identities',
     'branches',
+    'roles',
     'lookup' => false,
 ])
 
@@ -23,3 +24,4 @@
 
 <x-wire-input id="{{ $idPrefix }}-email" wire:model="form.email" label="Correo electrónico" type="email" required autocomplete="off" />
 <x-wire-native-select id="{{ $idPrefix }}-branch" wire:model="form.branchId" label="Sucursal" placeholder="Selecciona" :options="$branches" option-value="id" option-label="name" required />
+<x-wire-native-select id="{{ $idPrefix }}-role" wire:model="form.roleId" label="Rol" placeholder="Selecciona" :options="$roles" option-value="id" option-label="name" description="Define qué pantallas y acciones puede usar." required />
