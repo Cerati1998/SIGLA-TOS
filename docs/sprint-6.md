@@ -63,7 +63,7 @@ Sumados por el usuario el 2026-12-07. Las horas son una propuesta de Claude Code
 - [x] **T125** · H53 · Reservar un candado. Construir lo aprobado en T124: el estado Reservado, la acción de reservar con su motivo, la liberación, sus movimientos y el bloqueo en el despacho masivo de kits (H44) y en la reasignación (H48). Quién: el usuario con Claude Code (cambio del usuario del 2026-12-07; antes, un colega del equipo). 1.5 h. Empieza con H53 en `main` y su diseño aprobado. (Hecho el 2026-12-10, PR #166)
 
 **Módulo de reportes**
-- [ ] **T129** · Revisar el módulo de reportes con el usuario el jueves 10 y el viernes 11: qué reportes lleva, para quién, con qué filtros y en qué formato. Lo revisado queda como épica e historias en el backlog, con sus suposiciones; su construcción se planifica en el sprint siguiente, salvo que el usuario decida otra cosa. Incluye lo pendiente del diseño del dashboard y de los reportes gerenciales (daily del 2026-11-27). Quién: Scrum Master con Claude Code. 2 h.
+- [x] **T129** · Revisar el módulo de reportes con el usuario el jueves 10 y el viernes 11: qué reportes lleva, para quién, con qué filtros y en qué formato. Lo revisado queda como épica e historias en el backlog, con sus suposiciones; su construcción se planifica en el sprint siguiente, salvo que el usuario decida otra cosa. Incluye lo pendiente del diseño del dashboard y de los reportes gerenciales (daily del 2026-11-27). Quién: Scrum Master con Claude Code. 4 h (eran 2 h; el usuario la extendió el 2026-12-11 para cerrar también el diseño del dashboard). (Hecho el 2026-12-11 con Claude Code, PR pendiente de número. Queda la épica E11 con H54 (dashboard de Inicio), H55 (reporte de certificaciones) y H56 (reporte de despachos de kits), y sus diseños aprobados en la página «E11 · Reportes y dashboard» del lienzo. El usuario eligió Apache ECharts como estándar de gráficos, anotado en las rules, y Laravel Excel para los archivos; el plazo de certificación es de 45 minutos, como dato de la empresa.)
 
 ### Pedido del 2026-12-10
 Sumado por el usuario el 2026-12-10, antes de empezar T129. Las horas son una propuesta de Claude Code.
@@ -118,12 +118,12 @@ Al final del sprint, junto con H24 (decisión del usuario del 2026-12-07).
 | Bloque | Tareas | Horas |
 | --- | --- | --- |
 | Reservar un candado (H53) | T124, T125 | 2 h |
-| Módulo de reportes | T129 | 2 h |
+| Módulo de reportes | T129 | 4 h |
 | Tamaño de letra en escritorio | T130 | 1.5 h |
 | Ajustes del Sprint 5 | T122, T123 | 2.25 h |
 | Roles y permisos (H24) | T117, T118, T119 | 9 h |
 | Manual de SIGLA 2.0 (H52) | T120, T121 | 4.5 h |
-| **Total** | | **21.25 h** |
+| **Total** | | **23.25 h** |
 
 Capacidad para tareas: unas 22 h. Sin la alerta de batería baja, quitada el 2026-12-10, con T130, sumada ese mismo día, y con las 3 h que T118 sumó ese día por la pantalla de roles, el plan deja menos de 1 h de margen, así que lo que salga de la Review del Sprint 5, de la prueba de los roles o de los pedidos del sprint entra solo si sale otra tarea; lo decide el usuario. Como H24 y el manual van al final, son lo que queda afuera si el plan se atrasa. Propuesta de Claude Code para ese caso: el manual se arma en este sprint (T120) y se escribe en el siguiente (T121), y T123 pasa al Sprint 7; si H24 tampoco entra, pasa entera al Sprint 7. Lo decide el usuario.
 
