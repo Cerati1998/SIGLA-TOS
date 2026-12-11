@@ -78,7 +78,7 @@ Sumado por el usuario el 2026-12-10, antes de empezar T129. Las horas son una pr
 ### Roles y permisos (H24)
 Al final del sprint, después de los pedidos del 2026-12-07 y de los ajustes (decisión del usuario del 2026-12-07).
 
-- [ ] **T117** · Armar y aprobar H24 · Roles y permisos. Cerrar con el usuario las suposiciones de H24 en el backlog:
+- [x] **T117** · Armar y aprobar H24 · Roles y permisos. Cerrar con el usuario las suposiciones de H24 en el backlog:
   - si va un rol por usuario o puede tener varios;
   - qué ve y qué hace cada rol (admin, supervisor, usuario de bodega, inspector certificado e inspector checkpoint), pantalla por pantalla y acción por acción, como una tabla de permisos que el usuario aprueba;
   - qué rol anula asignaciones (H32) y descarta dispositivos (T65);
@@ -88,15 +88,17 @@ Al final del sprint, después de los pedidos del 2026-12-07 y de los ajustes (de
   - si los roles y permisos se gestionan en pantalla o quedan fijos en el código;
   - qué ve un usuario que entra a una pantalla que no le toca, y qué pasa con el menú.
 
-  El rol en la pantalla de usuarios, y lo que se vea de roles, van al lienzo y se aprueban antes de construir. Quién: Scrum Master con Claude Code. 1.5 h. Frena a T118.
+  El rol en la pantalla de usuarios, y lo que se vea de roles, van al lienzo y se aprueban antes de construir. Quién: Scrum Master con Claude Code. 1.5 h. Frena a T118. (Hecho el 2026-12-11, PR #169)
 - [ ] **T118** · H24 · Construir roles y permisos. Instala `laravel-permission`, aprobado por el usuario el 2026-11-03 para esta historia. Incluye:
-  - los roles y permisos con una migración de datos, porque el despliegue no corre seeders;
+  - los roles y permisos en un seeder, que también llega a producción con una migración que lo llama, porque el despliegue no corre seeders (decisión del usuario del 2026-12-10);
   - el rol en la pantalla de usuarios (H04);
-  - el menú, las rutas y cada acción de Livewire validados en el servidor;
-  - el usuario admin actual con el rol admin, para que nadie quede fuera al desplegar;
+  - la pantalla de roles, para que el Administrador cambie los permisos de cada rol (decisión del usuario del 2026-12-10);
+  - el menú y los botones con `@can`, y las rutas y cada acción de Livewire validados en el servidor;
+  - la página propia de «sin permiso»;
+  - el usuario admin actual con el rol Administrador, para que nadie quede fuera al desplegar;
   - pruebas por rol de las pantallas y acciones principales.
 
-  Quién: Claude Code. 4 h. Empieza cuando T117 esté cerrada.
+  Quién: Claude Code. 7 h (antes 4 h: el usuario eligió el 2026-12-10 que la pantalla de roles vaya en T118, con 3 h más). Empieza cuando T117 esté cerrada.
 - [ ] **T119** · Roles en producción. Con T118 desplegada, el usuario asigna el rol a cada usuario real y prueba con un usuario de cada rol que vea solo lo suyo. Lo que se encuentre se anota como tarea propia. Quién: Scrum Master. 0.5 h. Empieza con T118 en producción.
 
 ### Manual de SIGLA 2.0 (H52)
@@ -119,11 +121,11 @@ Al final del sprint, junto con H24 (decisión del usuario del 2026-12-07).
 | Módulo de reportes | T129 | 2 h |
 | Tamaño de letra en escritorio | T130 | 1.5 h |
 | Ajustes del Sprint 5 | T122, T123 | 2.25 h |
-| Roles y permisos (H24) | T117, T118, T119 | 6 h |
+| Roles y permisos (H24) | T117, T118, T119 | 9 h |
 | Manual de SIGLA 2.0 (H52) | T120, T121 | 4.5 h |
-| **Total** | | **18.25 h** |
+| **Total** | | **21.25 h** |
 
-Capacidad para tareas: unas 22 h. Sin la alerta de batería baja, quitada el 2026-12-10, y con T130, sumada ese mismo día, el plan deja unas 4 h de margen, así que lo que salga de la Review del Sprint 5, de la prueba de los roles o de los pedidos del sprint entra solo si sale otra tarea; lo decide el usuario. Como H24 y el manual van al final, son lo que queda afuera si el plan se atrasa. Propuesta de Claude Code para ese caso: el manual se arma en este sprint (T120) y se escribe en el siguiente (T121), y T123 pasa al Sprint 7; si H24 tampoco entra, pasa entera al Sprint 7. Lo decide el usuario.
+Capacidad para tareas: unas 22 h. Sin la alerta de batería baja, quitada el 2026-12-10, con T130, sumada ese mismo día, y con las 3 h que T118 sumó ese día por la pantalla de roles, el plan deja menos de 1 h de margen, así que lo que salga de la Review del Sprint 5, de la prueba de los roles o de los pedidos del sprint entra solo si sale otra tarea; lo decide el usuario. Como H24 y el manual van al final, son lo que queda afuera si el plan se atrasa. Propuesta de Claude Code para ese caso: el manual se arma en este sprint (T120) y se escribe en el siguiente (T121), y T123 pasa al Sprint 7; si H24 tampoco entra, pasa entera al Sprint 7. Lo decide el usuario.
 
 ## Orden de trabajo
 Ninguna tarea espera un merge. Lo que frena el trabajo son las decisiones de T117, T120, T123, T124 y T130.
@@ -148,8 +150,8 @@ El lunes 7 se avanza T124 y T125. El jueves 10 empieza la revisión del módulo 
 - **Viernes:** Sprint Review y Retrospectiva; reporte en `docs/sprint-6-report.md`, con las horas estimadas y las reales de cada tarea.
 
 ## Impedimentos y dependencias
-- **H24 toca todas las pantallas.** Cada pantalla y acción pasa a validar el rol, así que las ramas que estén abiertas mientras se construye T118 tienen que sumar su permiso antes del merge. Al ir al final del sprint, con unas 4 h de margen, es la tarea con más riesgo de no entrar.
-- **Nadie queda fuera.** Al desplegar T118, el usuario admin de producción debe tener el rol admin; si no, nadie puede asignar roles. T118 lo deja en su migración de datos.
+- **H24 toca todas las pantallas.** Cada pantalla y acción pasa a validar el rol, así que las ramas que estén abiertas mientras se construye T118 tienen que sumar su permiso antes del merge. Al ir al final del sprint, con menos de 1 h de margen, es la tarea con más riesgo de no entrar.
+- **Nadie queda fuera.** Al desplegar T118, el usuario admin de producción debe tener el rol admin; si no, nadie puede asignar roles. T118 lo deja en la migración que llama al seeder de roles.
 - **El manual depende de H24** si va por rol, y de pantallas estables: si una pantalla cambia después, su parte del manual se actualiza.
 - **Acceso al cPanel:** T122 la hace el usuario; Claude Code no tiene acceso al servidor.
 - **Feriados:** el martes 8 y el miércoles 9 no se trabaja. Las aprobaciones y la prueba del usuario solo pueden hacerse el lunes 7, el jueves 10 y el viernes 11.
