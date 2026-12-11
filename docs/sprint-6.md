@@ -1,6 +1,7 @@
 # Sprint 6 · SIGLA 2.0 (TOS)
 
 **Estado:** aprobado por el Scrum Master el 2026-12-07.
+**Cerrado:** viernes 11 de diciembre de 2026. Reporte en `docs/sprint-6-report.md`.
 **Fechas:** lunes 7 al viernes 11 de diciembre de 2026 (1 semana; la planificación es el lunes 7). El martes 8 y el miércoles 9 son feriados y no se trabaja: quedan 3 días hábiles, el lunes 7, el jueves 10 y el viernes 11 (dicho por el usuario el 2026-12-07).
 **Capacidad:** 24 horas en total, 8 por cada día hábil (lunes 7, jueves 10 y viernes 11), por los feriados del martes 8 y el miércoles 9 (decisión del usuario del 2026-12-07; antes de los feriados se había confirmado 30 h, como en el Sprint 5). Unas 2 horas se reservan para los eventos del sprint; quedan unas 22 para tareas.
 **Unidad de estimación:** horas.
@@ -95,7 +96,7 @@ Sumado por el usuario el 2026-12-11, al cerrar T129, para terminarse ese mismo d
 
 ### Ajustes del Sprint 5 (`docs/sprint-5-report.md`, sección 10)
 - [ ] **T122** · Producción · Cron de las tareas programadas. El cPanel todavía no tiene el cron de `schedule:run`, así que `photos:purge-expired` (H43) no corre solo. Claude Code da la línea del cron, con el PHP de cPanel y la carpeta `current`; el usuario la agrega y comprueba que corre. Quién: Scrum Master con Claude Code. 0.25 h. (Pasa al Sprint 7 por decisión del usuario del 2026-12-11.)
-- [ ] **T123** · Tablas que crecen con el tiempo. Pasar a la rule (Desde y Hasta, con los últimos 30 días al abrir) las tablas que ya existen: Asignaciones, Checkpoints, Despachos de kits y a granel, Kits y Anuncios. Primero el usuario decide si se hace y cómo se ven los pendientes de más de 30 días; Retirados queda sin corte. Si no se hace, se descarta. Quién: Claude Code. 2 h.
+- [ ] **T123** · Tablas que crecen con el tiempo. Pasar a la rule (Desde y Hasta, con los últimos 30 días al abrir) las tablas que ya existen: Asignaciones, Checkpoints, Despachos de kits y a granel, Kits y Anuncios. Primero el usuario decide si se hace y cómo se ven los pendientes de más de 30 días; Retirados queda sin corte. Si no se hace, se descarta. Quién: Claude Code. 2 h. (Pasa al Sprint 7 al cerrar el sprint el 2026-12-11, todavía sin decisión del usuario.)
 
 ### Roles y permisos (H24)
 Al final del sprint, después de los pedidos del 2026-12-07 y de los ajustes (decisión del usuario del 2026-12-07).
@@ -121,7 +122,7 @@ Al final del sprint, después de los pedidos del 2026-12-07 y de los ajustes (de
   - pruebas por rol de las pantallas y acciones principales.
 
   Quién: Claude Code. 7 h (antes 4 h: el usuario eligió el 2026-12-10 que la pantalla de roles vaya en T118, con 3 h más). Empieza cuando T117 esté cerrada. (Hecho el 2026-12-11, PR #171; la construyó un colega del equipo, como dijo el usuario ese día.)
-- [ ] **T119** · Roles en producción. Con T118 desplegada, el usuario asigna el rol a cada usuario real y prueba con un usuario de cada rol que vea solo lo suyo. Lo que se encuentre se anota como tarea propia. Quién: Scrum Master. 0.5 h. Empieza con T118 en producción.
+- [ ] **T119** · Roles en producción. Con T118 desplegada, el usuario asigna el rol a cada usuario real y prueba con un usuario de cada rol que vea solo lo suyo. Lo que se encuentre se anota como tarea propia. Quién: Scrum Master. 0.5 h. Empieza con T118 en producción. (Pasa al Sprint 7 al cerrar el sprint el 2026-12-11: T118 todavía no está desplegada.)
 
 ### Manual de SIGLA 2.0 (H52)
 Al final del sprint, junto con H24 (decisión del usuario del 2026-12-07). T120 y T121 pasan al Sprint 7 por decisión del usuario del 2026-12-11.
