@@ -25,7 +25,10 @@
             </button>
 
             <flux:menu>
-                <div class="px-3.75 py-2.5 text-sm font-medium text-ink">{{ auth()->user()->name }}</div>
+                <div class="flex flex-col gap-0.5 px-3.75 py-2.5 text-sm">
+                    <span class="font-medium text-ink">{{ auth()->user()->name }}</span>
+                    <span class="text-ink-muted">{{ auth()->user()->roles->first()?->name ?? 'Sin rol' }}</span>
+                </div>
 
                 <flux:menu.separator />
 

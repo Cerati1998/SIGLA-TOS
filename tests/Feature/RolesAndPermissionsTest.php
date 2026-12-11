@@ -68,6 +68,7 @@ class RolesAndPermissionsTest extends TestCase
 
         $this->actingAs($user)->get(route('intranet.dashboard'))
             ->assertOk()
+            ->assertSeeText('Sin rol')
             ->assertDontSeeText('Usuarios')
             ->assertDontSeeText('Bodega');
 
@@ -82,6 +83,7 @@ class RolesAndPermissionsTest extends TestCase
         $user = User::factory()->withRole('checkpoint_inspector')->create();
 
         $this->actingAs($user)->get(route('intranet.dashboard'))
+            ->assertSeeText('Inspector checkpoint')
             ->assertSeeText('Registrar checkpoint')
             ->assertSeeText('Checkpoints')
             ->assertDontSeeText('Solicitudes de retiro')
