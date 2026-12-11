@@ -76,7 +76,7 @@ Sumado por el usuario el 2026-12-10, antes de empezar T129. Las horas son una pr
 ### Pedido del 2026-12-11: construir E11 (reportes y dashboard)
 Sumado por el usuario el 2026-12-11, al cerrar T129, para terminarse ese mismo día. Las horas son una propuesta de Claude Code, ya con el acuerdo 2. Cada tarea empieza cerrando con el usuario las suposiciones de su historia en el backlog, de a una pregunta.
 
-- [ ] **T131** · H55 · Reporte de certificaciones. Incluye:
+- [x] **T131** · H55 · Reporte de certificaciones. Incluye:
   - instalar Laravel Excel (`maatwebsite/excel`, aprobado por el usuario el 2026-12-11), comprobando que funcione con Laravel 13;
   - el plazo de certificación como dato de la empresa, en la sección «Plazos», junto a la retención de fotos (cambia H27 y H43);
   - el grupo «Reportes» del menú;
@@ -84,14 +84,14 @@ Sumado por el usuario el 2026-12-11, al cerrar T129, para terminarse ese mismo d
   - la exportación a Excel;
   - pruebas.
 
-  Quién: el usuario con Claude Code. 4 h. Frena a T132 y T133.
-- [ ] **T132** · H56 · Reporte de despachos de kits: la vista previa por despacho, con su resumen y su PDF, y el Excel con una fila por kit; pruebas. Quién: el usuario con Claude Code. 2.5 h. Empieza con T131, que trae Laravel Excel y el grupo «Reportes».
-- [ ] **T133** · H54 · Dashboard de Inicio. Incluye:
+  Quién: el usuario con Claude Code. 4 h. Frena a T132 y T133. (Hecho el 2026-12-11, PR #172. Las tres historias de E11 van en un solo PR, propuesto por Claude Code, porque sus ramas iban una sobre otra y tuvieron que adaptarse juntas a H24, que entró a `main` ese día: cada pantalla suma su permiso.)
+- [x] **T132** · H56 · Reporte de despachos de kits: la vista previa por despacho, con su resumen y su PDF, y el Excel con una fila por kit; pruebas. Quién: el usuario con Claude Code. 2.5 h. Empieza con T131, que trae Laravel Excel y el grupo «Reportes». (Hecho el 2026-12-11, PR #172.)
+- [x] **T133** · H54 · Dashboard de Inicio. Incluye:
   - instalar `echarts` por npm (aprobado por el usuario el 2026-12-11 como estándar), importando solo los gráficos que se usan;
   - los filtros, los 4 indicadores y los 7 gráficos;
   - pruebas de los cálculos.
 
-  Quién: el usuario con Claude Code. 4 h. Empieza con T131, que trae el plazo de certificación.
+  Quién: el usuario con Claude Code. 4 h. Empieza con T131, que trae el plazo de certificación. (Hecho el 2026-12-11, PR #172.)
 
 ### Ajustes del Sprint 5 (`docs/sprint-5-report.md`, sección 10)
 - [ ] **T122** · Producción · Cron de las tareas programadas. El cPanel todavía no tiene el cron de `schedule:run`, así que `photos:purge-expired` (H43) no corre solo. Claude Code da la línea del cron, con el PHP de cPanel y la carpeta `current`; el usuario la agrega y comprueba que corre. Quién: Scrum Master con Claude Code. 0.25 h. (Pasa al Sprint 7 por decisión del usuario del 2026-12-11.)
