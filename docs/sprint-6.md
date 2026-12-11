@@ -20,6 +20,8 @@ El 2026-12-07, al planificar, el usuario sumó:
 - **Reservar un candado.** Un dispositivo GPS Disponible se puede reservar con un motivo; reservado, no se puede despachar.
 - **Módulo de reportes.** Se revisa con el usuario el jueves 10 y el viernes 11.
 
+El 2026-12-11, al cerrar T129, el usuario sumó la construcción de E11 (reportes y dashboard: H54, H55 y H56) para ese mismo día, y pasó al Sprint 7 el manual (T120 y T121) y el cron de producción (T122). H24 (T118 y T119) sigue en el sprint, a cargo de un colega del equipo. Por esta vez se saltan dos acuerdos del Sprint 4, con el aviso de Claude Code y la decisión del usuario: «nada de épicas nuevas el último día» y «tareas sumadas en `main` primero» (las tareas nuevas van a `main` en un PR propio, pero H55 empieza sin esperar su merge).
+
 El 2026-12-10 el usuario quitó del sprint todo lo de la alerta de batería baja, que también se había sumado al planificar: la plataforma de Hunter ya la tiene en su web, y hacerla en SIGLA sería redundante. Queda para más adelante, si se vuelve a pedir. Antes de quitarla se había hecho la revisión de 24HM (T126, unas 0.25 h reales, PR #162): el xservice no da el nivel de batería, solo `VoltajeAlimentacion`, que SIGLA ya guarda (H42). En la revisión del 2026-12-10, 29 de los 50 candados marcaban 0 V y los demás entre 4.45 y 4.5 V.
 
 ## Sprint Goal
@@ -63,7 +65,7 @@ Sumados por el usuario el 2026-12-07. Las horas son una propuesta de Claude Code
 - [x] **T125** · H53 · Reservar un candado. Construir lo aprobado en T124: el estado Reservado, la acción de reservar con su motivo, la liberación, sus movimientos y el bloqueo en el despacho masivo de kits (H44) y en la reasignación (H48). Quién: el usuario con Claude Code (cambio del usuario del 2026-12-07; antes, un colega del equipo). 1.5 h. Empieza con H53 en `main` y su diseño aprobado. (Hecho el 2026-12-10, PR #166)
 
 **Módulo de reportes**
-- [x] **T129** · Revisar el módulo de reportes con el usuario el jueves 10 y el viernes 11: qué reportes lleva, para quién, con qué filtros y en qué formato. Lo revisado queda como épica e historias en el backlog, con sus suposiciones; su construcción se planifica en el sprint siguiente, salvo que el usuario decida otra cosa. Incluye lo pendiente del diseño del dashboard y de los reportes gerenciales (daily del 2026-11-27). Quién: Scrum Master con Claude Code. 4 h (eran 2 h; el usuario la extendió el 2026-12-11 para cerrar también el diseño del dashboard). (Hecho el 2026-12-11 con Claude Code, PR pendiente de número. Queda la épica E11 con H54 (dashboard de Inicio), H55 (reporte de certificaciones) y H56 (reporte de despachos de kits), y sus diseños aprobados en la página «E11 · Reportes y dashboard» del lienzo. El usuario eligió Apache ECharts como estándar de gráficos, anotado en las rules, y Laravel Excel para los archivos; el plazo de certificación es de 45 minutos, como dato de la empresa.)
+- [x] **T129** · Revisar el módulo de reportes con el usuario el jueves 10 y el viernes 11: qué reportes lleva, para quién, con qué filtros y en qué formato. Lo revisado queda como épica e historias en el backlog, con sus suposiciones; su construcción se planifica en el sprint siguiente, salvo que el usuario decida otra cosa. Incluye lo pendiente del diseño del dashboard y de los reportes gerenciales (daily del 2026-11-27). Quién: Scrum Master con Claude Code. 4 h (eran 2 h; el usuario la extendió el 2026-12-11 para cerrar también el diseño del dashboard). (Hecho el 2026-12-11 con Claude Code, PR #170. Queda la épica E11 con H54 (dashboard de Inicio), H55 (reporte de certificaciones) y H56 (reporte de despachos de kits), y sus diseños aprobados en la página «E11 · Reportes y dashboard» del lienzo. El usuario eligió Apache ECharts como estándar de gráficos, anotado en las rules, y Laravel Excel para los archivos; el plazo de certificación es de 45 minutos, como dato de la empresa.)
 
 ### Pedido del 2026-12-10
 Sumado por el usuario el 2026-12-10, antes de empezar T129. Las horas son una propuesta de Claude Code.
@@ -71,8 +73,28 @@ Sumado por el usuario el 2026-12-10, antes de empezar T129. Las horas son una pr
 - [x] **T130** · Tamaño de letra en escritorio. En pantallas lg en adelante (desde 1024 px) los textos se ven muy grandes: bajarlos a un tamaño menor, sin cambiar el celular ni la tablet. Primero se aprueba en el lienzo previo (https://claude.ai/artifact/Ky51vHcEbiogkJcqmrHBuN) cuál propuesta va: A, solo los textos (base de 16 a 14 px), o B, todo al 87.5 % como la plantilla. Con eso se actualiza la escala de la página «Identidad visual» del lienzo y se ajusta el tema en `resources/css/app.css`, más los tamaños fijos en px de las vistas que no siguen la escala. Se revisan las pantallas principales en escritorio y en el celular. Quién: Scrum Master con Claude Code (0.5 h, lienzo y aprobación) y Claude Code (1 h, ajuste). 1.5 h.
   (Hecho el 2026-12-10 con Claude Code, PR #168. El usuario aprobó la propuesta A: desde 1024 px el texto baja a una base de 14 px (xs 11, sm 13, 2xl 22) y los títulos h2 y h3 no cambian. Sin estar en el lienzo, también bajan text-lg (18 a 16) y text-xl (20 a 18), y los tamaños fijos de 13 y 15 px de las vistas pasan a los tokens `caption` y `lead`. La página «Identidad visual» del lienzo quedó con la escala de escritorio.)
 
+### Pedido del 2026-12-11: construir E11 (reportes y dashboard)
+Sumado por el usuario el 2026-12-11, al cerrar T129, para terminarse ese mismo día. Las horas son una propuesta de Claude Code, ya con el acuerdo 2. Cada tarea empieza cerrando con el usuario las suposiciones de su historia en el backlog, de a una pregunta.
+
+- [x] **T131** · H55 · Reporte de certificaciones. Incluye:
+  - instalar Laravel Excel (`maatwebsite/excel`, aprobado por el usuario el 2026-12-11), comprobando que funcione con Laravel 13;
+  - el plazo de certificación como dato de la empresa, en la sección «Plazos», junto a la retención de fotos (cambia H27 y H43);
+  - el grupo «Reportes» del menú;
+  - la vista previa de las asignaciones, con su resumen, «Ver detalle» y el PDF de las cerradas;
+  - la exportación a Excel;
+  - pruebas.
+
+  Quién: el usuario con Claude Code. 4 h. Frena a T132 y T133. (Hecho el 2026-12-11, PR #172. Las tres historias de E11 van en un solo PR, propuesto por Claude Code, porque sus ramas iban una sobre otra y tuvieron que adaptarse juntas a H24, que entró a `main` ese día: cada pantalla suma su permiso.)
+- [x] **T132** · H56 · Reporte de despachos de kits: la vista previa por despacho, con su resumen y su PDF, y el Excel con una fila por kit; pruebas. Quién: el usuario con Claude Code. 2.5 h. Empieza con T131, que trae Laravel Excel y el grupo «Reportes». (Hecho el 2026-12-11, PR #172.)
+- [x] **T133** · H54 · Dashboard de Inicio. Incluye:
+  - instalar `echarts` por npm (aprobado por el usuario el 2026-12-11 como estándar), importando solo los gráficos que se usan;
+  - los filtros, los 4 indicadores y los 7 gráficos;
+  - pruebas de los cálculos.
+
+  Quién: el usuario con Claude Code. 4 h. Empieza con T131, que trae el plazo de certificación. (Hecho el 2026-12-11, PR #172.)
+
 ### Ajustes del Sprint 5 (`docs/sprint-5-report.md`, sección 10)
-- [ ] **T122** · Producción · Cron de las tareas programadas. El cPanel todavía no tiene el cron de `schedule:run`, así que `photos:purge-expired` (H43) no corre solo. Claude Code da la línea del cron, con el PHP de cPanel y la carpeta `current`; el usuario la agrega y comprueba que corre. Quién: Scrum Master con Claude Code. 0.25 h.
+- [ ] **T122** · Producción · Cron de las tareas programadas. El cPanel todavía no tiene el cron de `schedule:run`, así que `photos:purge-expired` (H43) no corre solo. Claude Code da la línea del cron, con el PHP de cPanel y la carpeta `current`; el usuario la agrega y comprueba que corre. Quién: Scrum Master con Claude Code. 0.25 h. (Pasa al Sprint 7 por decisión del usuario del 2026-12-11.)
 - [ ] **T123** · Tablas que crecen con el tiempo. Pasar a la rule (Desde y Hasta, con los últimos 30 días al abrir) las tablas que ya existen: Asignaciones, Checkpoints, Despachos de kits y a granel, Kits y Anuncios. Primero el usuario decide si se hace y cómo se ven los pendientes de más de 30 días; Retirados queda sin corte. Si no se hace, se descarta. Quién: Claude Code. 2 h.
 
 ### Roles y permisos (H24)
@@ -98,11 +120,11 @@ Al final del sprint, después de los pedidos del 2026-12-07 y de los ajustes (de
   - el usuario admin actual con el rol Administrador, para que nadie quede fuera al desplegar;
   - pruebas por rol de las pantallas y acciones principales.
 
-  Quién: Claude Code. 7 h (antes 4 h: el usuario eligió el 2026-12-10 que la pantalla de roles vaya en T118, con 3 h más). Empieza cuando T117 esté cerrada. (Hecho el 2026-12-11, PR #171)
+  Quién: Claude Code. 7 h (antes 4 h: el usuario eligió el 2026-12-10 que la pantalla de roles vaya en T118, con 3 h más). Empieza cuando T117 esté cerrada. (Hecho el 2026-12-11, PR #171; la construyó un colega del equipo, como dijo el usuario ese día.)
 - [ ] **T119** · Roles en producción. Con T118 desplegada, el usuario asigna el rol a cada usuario real y prueba con un usuario de cada rol que vea solo lo suyo. Lo que se encuentre se anota como tarea propia. Quién: Scrum Master. 0.5 h. Empieza con T118 en producción.
 
 ### Manual de SIGLA 2.0 (H52)
-Al final del sprint, junto con H24 (decisión del usuario del 2026-12-07).
+Al final del sprint, junto con H24 (decisión del usuario del 2026-12-07). T120 y T121 pasan al Sprint 7 por decisión del usuario del 2026-12-11.
 
 - [ ] **T120** · Armar y aprobar H52 · Manual de SIGLA 2.0. Cerrar con el usuario:
   - para quién es: uno solo o uno por rol;
@@ -123,9 +145,14 @@ Al final del sprint, junto con H24 (decisión del usuario del 2026-12-07).
 | Ajustes del Sprint 5 | T122, T123 | 2.25 h |
 | Roles y permisos (H24) | T117, T118, T119 | 9 h |
 | Manual de SIGLA 2.0 (H52) | T120, T121 | 4.5 h |
-| **Total** | | **23.25 h** |
+| Reportes y dashboard (E11) | T131, T132, T133 | 10.5 h |
+| **Total planificado** | | **33.75 h** |
+| Pasan al Sprint 7 | T120, T121, T122 | −4.75 h |
+| **Total en el Sprint 6** | | **29 h** |
 
 Capacidad para tareas: unas 22 h. Sin la alerta de batería baja, quitada el 2026-12-10, con T130, sumada ese mismo día, y con las 3 h que T118 sumó ese día por la pantalla de roles, el plan deja menos de 1 h de margen, así que lo que salga de la Review del Sprint 5, de la prueba de los roles o de los pedidos del sprint entra solo si sale otra tarea; lo decide el usuario. Como H24 y el manual van al final, son lo que queda afuera si el plan se atrasa. Propuesta de Claude Code para ese caso: el manual se arma en este sprint (T120) y se escribe en el siguiente (T121), y T123 pasa al Sprint 7; si H24 tampoco entra, pasa entera al Sprint 7. Lo decide el usuario.
+
+Cambio del 2026-12-11: con T129 en 4 h y E11 sumada (10.5 h), y sin el manual ni el cron, que pasan al Sprint 7, el sprint queda en unas 29 h contra unas 22 h de capacidad. La diferencia la absorben dos cosas: H24 (T118 y T119, 7.5 h), que hace un colega del equipo, y la decisión del usuario de cerrar E11 ese mismo día.
 
 ## Orden de trabajo
 Ninguna tarea espera un merge. Lo que frena el trabajo son las decisiones de T117, T120, T123, T124 y T130.
@@ -145,6 +172,11 @@ El lunes 7 se avanza T124 y T125. El jueves 10 empieza la revisión del módulo 
 | 9 | T119 · Roles en producción | — | — | T118 desplegada |
 | 10 | T120 · Aprobar H52 | `docs/T120-manual` | `main` | nada |
 | 11 | T121 · H52 · Manual | `docs/H52-manual` o `feature/H52-manual` | `main` | T120; T118 si va por rol |
+| 12 | T131 · H55 · Reporte de certificaciones | `feature/H55-reporte-certificaciones` | `main` | suposiciones de H55 |
+| 13 | T132 · H56 · Reporte de despachos de kits | `feature/H56-reporte-despachos` | `feature/H55-reporte-certificaciones` | T131 |
+| 14 | T133 · H54 · Dashboard de Inicio | `feature/H54-dashboard` | `feature/H55-reporte-certificaciones` | T131 |
+
+T120, T121 y T122 pasan al Sprint 7 (decisión del usuario del 2026-12-11). T132 y T133 parten de la rama de T131 para no esperar su merge; sus PR van a `main` después del de T131.
 
 - **Orden de merge:** este plan va en el mismo PR que el reporte del Sprint 5, porque su rama parte de `docs/sprint-5-report`.
 - **Viernes:** Sprint Review y Retrospectiva; reporte en `docs/sprint-6-report.md`, con las horas estimadas y las reales de cada tarea.

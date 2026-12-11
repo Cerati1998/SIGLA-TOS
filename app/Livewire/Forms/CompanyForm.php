@@ -46,6 +46,11 @@ class CompanyForm extends Form
     public string $photoRetentionDays = '';
 
     /**
+     * Minutes a certification should take at most, as typed, 45 by default (H55).
+     */
+    public string $certificationTimeLimitMinutes = '45';
+
+    /**
      * Fill the form with the company. The credentials stay out: the properties of the form reach the browser.
      */
     public function setCompany(Company $company): void
@@ -62,6 +67,7 @@ class CompanyForm extends Form
         $this->clientId = (string) $company->client_id;
         $this->production = (bool) $company->production;
         $this->photoRetentionDays = (string) $company->photo_retention_days;
+        $this->certificationTimeLimitMinutes = (string) $company->certification_time_limit_minutes;
     }
 
     /**
@@ -88,6 +94,7 @@ class CompanyForm extends Form
             'certificate' => ['bail', 'nullable', 'file', 'max:32', new PemCertificate],
             'production' => ['boolean'],
             'photoRetentionDays' => ['nullable', 'integer', 'min:'.Company::MIN_PHOTO_RETENTION_DAYS, 'max:'.Company::MAX_PHOTO_RETENTION_DAYS],
+            'certificationTimeLimitMinutes' => ['required', 'integer', 'min:'.Company::MIN_CERTIFICATION_TIME_LIMIT_MINUTES, 'max:'.Company::MAX_CERTIFICATION_TIME_LIMIT_MINUTES],
         ];
     }
 
@@ -102,6 +109,9 @@ class CompanyForm extends Form
             'photoRetentionDays.integer' => 'La retención de fotos debe ser un número entero de días.',
             'photoRetentionDays.min' => 'La retención de fotos debe ser de al menos :min días.',
             'photoRetentionDays.max' => 'La retención de fotos no puede ser mayor que :max días.',
+            'certificationTimeLimitMinutes.integer' => 'El plazo de certificación debe ser un número entero de minutos.',
+            'certificationTimeLimitMinutes.min' => 'El plazo de certificación debe ser de al menos :min minutos.',
+            'certificationTimeLimitMinutes.max' => 'El plazo de certificación no puede ser mayor que :max minutos.',
         ];
     }
 
@@ -129,6 +139,7 @@ class CompanyForm extends Form
             'certificate' => 'certificado',
             'production' => 'modo de producción',
             'photoRetentionDays' => 'retención de fotos',
+            'certificationTimeLimitMinutes' => 'plazo de certificación',
         ];
     }
 
@@ -170,6 +181,7 @@ class CompanyForm extends Form
             'client_id' => $this->clientId ?: null,
             'production' => $this->production,
             'photo_retention_days' => filled($this->photoRetentionDays) ? (int) $this->photoRetentionDays : null,
+            'certification_time_limit_minutes' => (int) $this->certificationTimeLimitMinutes,
         ];
     }
 

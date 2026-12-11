@@ -28,6 +28,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $certificate
  * @property bool $production
  * @property int|null $photo_retention_days
+ * @property int $certification_time_limit_minutes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
@@ -48,6 +49,7 @@ use Illuminate\Support\Carbon;
     'certificate',
     'production',
     'photo_retention_days',
+    'certification_time_limit_minutes',
 ])]
 #[Hidden(['sol_pass', 'client_secret', 'certificate'])]
 class Company extends Model
@@ -71,6 +73,21 @@ class Company extends Model
     public const int MAX_PHOTO_RETENTION_DAYS = 730;
 
     /**
+     * Minutes a certification should take at most, from its start to its last closing, when nothing else was set (H55).
+     */
+    public const int DEFAULT_CERTIFICATION_TIME_LIMIT_MINUTES = 45;
+
+    /**
+     * Fewest minutes the time limit of a certification can be (H55).
+     */
+    public const int MIN_CERTIFICATION_TIME_LIMIT_MINUTES = 10;
+
+    /**
+     * Most minutes the time limit of a certification can be (H55).
+     */
+    public const int MAX_CERTIFICATION_TIME_LIMIT_MINUTES = 240;
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -83,6 +100,7 @@ class Company extends Model
             'certificate' => 'encrypted',
             'production' => 'boolean',
             'photo_retention_days' => 'integer',
+            'certification_time_limit_minutes' => 'integer',
         ];
     }
 
@@ -123,5 +141,14 @@ class Company extends Model
     public function photoRetentionDays(): int
     {
         return $this->photo_retention_days ?? self::DEFAULT_PHOTO_RETENTION_DAYS;
+    }
+
+    /**
+     * Get the minutes a certification should take at most, for the company of the system, or 45 when there is no
+     * company yet (H55).
+     */
+    public static function certificationTimeLimitMinutes(): int
+    {
+        return (int) (self::query()->value('certification_time_limit_minutes') ?? self::DEFAULT_CERTIFICATION_TIME_LIMIT_MINUTES);
     }
 }

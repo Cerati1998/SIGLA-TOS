@@ -72,6 +72,9 @@ enum Permission: string
     case RolesManage = 'roles.manage';
     case BranchesManage = 'branches.manage';
     case CompanyManage = 'company.manage';
+    case DashboardView = 'dashboard.view';
+    case ReportsCertificationsView = 'reports.certifications.view';
+    case ReportsKitDispatchesView = 'reports.kit-dispatches.view';
 
     /**
      * Get the text shown on the roles screen.
@@ -142,7 +145,10 @@ enum Permission: string
             self::UsersManage => 'Gestionar usuarios',
             self::RolesManage => 'Gestionar roles',
             self::BranchesManage => 'Gestionar sucursales',
-            self::CompanyManage => 'Modificar los datos de la empresa, incluida la retención de fotos',
+            self::CompanyManage => 'Modificar los datos de la empresa, incluida la retención de fotos y el plazo de certificación',
+            self::DashboardView => 'Ver el dashboard de Inicio, con sus indicadores y gráficos',
+            self::ReportsCertificationsView => 'Consultar y exportar el reporte de certificaciones',
+            self::ReportsKitDispatchesView => 'Consultar y exportar el reporte de despachos de kits',
         };
     }
 
@@ -161,6 +167,7 @@ enum Permission: string
             self::ShippingLinesManage, self::ShippingLinesDeactivate, self::ProvidersManage, self::ProvidersDeactivate, self::ClientsManage, self::ClientsDeactivate, self::WorkersManage, self::WorkersDeactivate, self::YardZonesManage, self::YardZonesDeactivate, self::SecurityDeviceTypesManage, self::SecurityDeviceTypesDeactivate, self::GpsDeviceModelsManage, self::GpsDeviceModelsDeactivate, self::CertificationSectionsManage, self::CertificationSectionsDeactivate, self::CarriersManage, self::CarriersDeactivate, self::VehiclesManage, self::VehiclesDeactivate, self::VehicleBodiesManage, self::VehicleBodiesDeactivate => 'Datos maestros',
             self::DriversViewDocuments, self::WorkersViewDocuments => 'Datos personales',
             self::UsersManage, self::RolesManage, self::BranchesManage, self::CompanyManage => 'Administración',
+            self::DashboardView, self::ReportsCertificationsView, self::ReportsKitDispatchesView => 'Reportes',
         };
     }
 }

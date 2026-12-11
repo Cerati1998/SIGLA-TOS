@@ -16,4 +16,5 @@ import './photo-capture';
 import './photo-field';
 import './photo-uploads';
 import './map-view';
+import './chart-view';
 import '../../vendor/rappasoft/laravel-livewire-tables/resources/imports/laravel-livewire-tables';

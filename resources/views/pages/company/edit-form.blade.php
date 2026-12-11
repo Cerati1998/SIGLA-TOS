@@ -23,19 +23,30 @@
     </x-panel.form-card>
 
     <x-panel.form-card>
-        <x-slot:heading>Fotos de evidencia</x-slot:heading>
+        <x-slot:heading>Plazos</x-slot:heading>
 
-        <flux:text class="col-span-full">Las fotos de la inspección, la anulación, el reemplazo y el descarte de dispositivos y el checkpoint se borran solas del S3 de SILO al cumplir este plazo, contado desde que se guardó cada foto. La foto de los dispositivos GPS no se borra.</flux:text>
-
-        <div x-digits-only x-on:change="keepRetentionInRange">
+        <div x-digits-only x-on:change="keepInRange">
             <x-wire-number
                 id="company-photo-retention-days"
                 wire:model="form.photoRetentionDays"
                 label="Retención de fotos (días)"
-                description="Entre {{ \App\Models\Company::MIN_PHOTO_RETENTION_DAYS }} y {{ \App\Models\Company::MAX_PHOTO_RETENTION_DAYS }} días, sin decimales. Vacío: {{ \App\Models\Company::DEFAULT_PHOTO_RETENTION_DAYS }} días (2 años)."
+                description="Entre {{ \App\Models\Company::MIN_PHOTO_RETENTION_DAYS }} y {{ \App\Models\Company::MAX_PHOTO_RETENTION_DAYS }} días, sin decimales. Vacío: {{ \App\Models\Company::DEFAULT_PHOTO_RETENTION_DAYS }} días (2 años). Las fotos de la inspección, la anulación, el reemplazo y el descarte de dispositivos y el checkpoint se borran solas del S3 de SILO al cumplir este plazo, contado desde que se guardó cada foto. La foto de los dispositivos GPS no se borra."
                 placeholder="{{ \App\Models\Company::DEFAULT_PHOTO_RETENTION_DAYS }}"
                 min="{{ \App\Models\Company::MIN_PHOTO_RETENTION_DAYS }}"
                 max="{{ \App\Models\Company::MAX_PHOTO_RETENTION_DAYS }}"
+                step="1"
+                autocomplete="off"
+            />
+        </div>
+
+        <div x-digits-only x-on:change="keepInRange">
+            <x-wire-number
+                id="company-certification-time-limit"
+                wire:model="form.certificationTimeLimitMinutes"
+                label="Plazo de certificación (minutos)"
+                description="Entre {{ \App\Models\Company::MIN_CERTIFICATION_TIME_LIMIT_MINUTES }} y {{ \App\Models\Company::MAX_CERTIFICATION_TIME_LIMIT_MINUTES }} minutos, sin decimales. Por defecto, {{ \App\Models\Company::DEFAULT_CERTIFICATION_TIME_LIMIT_MINUTES }}. Una certificación que tarda más, del inicio al cierre, sale «Fuera del plazo» en el dashboard y en el reporte de certificaciones."
+                min="{{ \App\Models\Company::MIN_CERTIFICATION_TIME_LIMIT_MINUTES }}"
+                max="{{ \App\Models\Company::MAX_CERTIFICATION_TIME_LIMIT_MINUTES }}"
                 step="1"
                 autocomplete="off"
             />
@@ -100,11 +111,11 @@
 <script>
     Alpine.data('companyForm', () => ({
         /**
-         * Keep the retention of the photos between its limits when the field is left (H43): a value below the minimum
-         * becomes the minimum and one above the maximum becomes the maximum. Empty stays empty, for 730 days. The
-         * server validates it again when it is saved.
+         * Keep a number between the limits of its field when the field is left: the retention of the photos (H43) and
+         * the time limit of a certification (H55). A value below the minimum becomes the minimum and one above the
+         * maximum becomes the maximum. Empty stays empty. The server validates it again when it is saved.
          */
-        keepRetentionInRange(event) {
+        keepInRange(event) {
             const input = event.target;
 
             if (input.type !== 'number' || input.value === '') {

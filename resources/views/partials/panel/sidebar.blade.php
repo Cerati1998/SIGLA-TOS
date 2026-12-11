@@ -96,6 +96,21 @@
                 ],
             ],
         ],
+        ['header' => 'Reportes'],
+        [
+            'name' => 'Certificaciones',
+            'icon' => 'bar-chart-2',
+            'route' => route('intranet.reports.certifications'),
+            'can' => Permission::ReportsCertificationsView->value,
+            'active' => request()->routeIs('intranet.reports.certifications'),
+        ],
+        [
+            'name' => 'Despachos de kits',
+            'icon' => 'bar-chart-2',
+            'route' => route('intranet.reports.kit-dispatches'),
+            'can' => Permission::ReportsKitDispatchesView->value,
+            'active' => request()->routeIs('intranet.reports.kit-dispatches'),
+        ],
         ['header' => 'Maestros'],
         [
             'name' => 'Líneas navieras',

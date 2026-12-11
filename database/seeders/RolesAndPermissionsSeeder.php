@@ -24,6 +24,9 @@ class RolesAndPermissionsSeeder extends Seeder
         'admin' => [
             'name' => 'Administrador',
             'permissions' => [
+                PermissionName::DashboardView,
+                PermissionName::ReportsCertificationsView,
+                PermissionName::ReportsKitDispatchesView,
                 PermissionName::AnnouncementsView,
                 PermissionName::AnnouncementsCreate,
                 PermissionName::AnnouncementsUpdate,
@@ -85,6 +88,9 @@ class RolesAndPermissionsSeeder extends Seeder
         'supervisor' => [
             'name' => 'Supervisor',
             'permissions' => [
+                PermissionName::DashboardView,
+                PermissionName::ReportsCertificationsView,
+                PermissionName::ReportsKitDispatchesView,
                 PermissionName::AnnouncementsView,
                 PermissionName::AnnouncementsCreate,
                 PermissionName::AnnouncementsUpdate,
@@ -133,6 +139,7 @@ class RolesAndPermissionsSeeder extends Seeder
         'warehouse' => [
             'name' => 'Usuario de bodega',
             'permissions' => [
+                PermissionName::ReportsKitDispatchesView,
                 PermissionName::AnnouncementsView,
                 PermissionName::AnnouncementsCreate,
                 PermissionName::AnnouncementsUpdate,
