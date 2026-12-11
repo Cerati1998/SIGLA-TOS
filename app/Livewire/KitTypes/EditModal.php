@@ -2,12 +2,15 @@
 
 namespace App\Livewire\KitTypes;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\KitTypeForm;
 use App\Models\KitType;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::KitTypesManage)]
 class EditModal extends Component
 {
     public KitTypeForm $form;

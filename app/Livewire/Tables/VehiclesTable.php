@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Tables;
 
+use App\Enums\Permission;
 use App\Enums\VehicleCategory;
 use App\Enums\VehicleKind;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Vehicle;
 use App\Models\VehicleBody;
 use Illuminate\Contracts\View\View;
@@ -12,6 +14,7 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
+#[RequiresPermission(Permission::VehiclesManage, Permission::VehiclesDeactivate)]
 class VehiclesTable extends BaseTable
 {
     /**
@@ -95,6 +98,7 @@ class VehiclesTable extends BaseTable
     /**
      * Deactivate the given vehicle.
      */
+    #[RequiresPermission(Permission::VehiclesDeactivate)]
     public function deactivate(int $id): void
     {
         $vehicle = Vehicle::withTrashed()->findOrFail($id);
@@ -113,6 +117,7 @@ class VehiclesTable extends BaseTable
     /**
      * Reactivate the given vehicle.
      */
+    #[RequiresPermission(Permission::VehiclesDeactivate)]
     public function reactivate(int $id): void
     {
         $vehicle = Vehicle::withTrashed()->findOrFail($id);

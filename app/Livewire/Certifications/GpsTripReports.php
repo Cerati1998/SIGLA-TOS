@@ -5,6 +5,8 @@ namespace App\Livewire\Certifications;
 use App\Actions\GpsDevices\DescribeGpsTripReport;
 use App\Actions\GpsDevices\ListGpsTrips;
 use App\Actions\GpsDevices\RequestGpsTripReport;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Certification;
 use App\Services\GpsTrip;
 use Illuminate\Contracts\View\View;
@@ -15,6 +17,7 @@ use Livewire\Component;
  * The GPS locks of a certification in its detail: each one the unit carried installed, with how its GPS report is and
  * the button to ask for it again (H50, criterion 6), and the one it has now if it is not installed yet (H44).
  */
+#[RequiresPermission(Permission::CertificationsView)]
 class GpsTripReports extends Component
 {
     #[Locked]

@@ -2,12 +2,15 @@
 
 namespace App\Livewire\Users;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\UserForm;
 use App\Services\SunatService;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::UsersManage)]
 class CreateModal extends Component
 {
     public UserForm $form;

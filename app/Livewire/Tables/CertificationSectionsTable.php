@@ -3,6 +3,8 @@
 namespace App\Livewire\Tables;
 
 use App\Enums\CertificationSectionType;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\CertificationSection;
 use App\Services\CertificationSectionOrder;
 use Illuminate\Contracts\View\View;
@@ -11,6 +13,7 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
+#[RequiresPermission(Permission::CertificationSectionsManage, Permission::CertificationSectionsDeactivate)]
 class CertificationSectionsTable extends BaseTable
 {
     /**
@@ -91,6 +94,7 @@ class CertificationSectionsTable extends BaseTable
     /**
      * Deactivate the given section, taking it out of the order.
      */
+    #[RequiresPermission(Permission::CertificationSectionsDeactivate)]
     public function deactivate(int $id, CertificationSectionOrder $order): void
     {
         $certificationSection = CertificationSection::withTrashed()->findOrFail($id);
@@ -109,6 +113,7 @@ class CertificationSectionsTable extends BaseTable
     /**
      * Reactivate the given section at the end of the order.
      */
+    #[RequiresPermission(Permission::CertificationSectionsDeactivate)]
     public function reactivate(int $id, CertificationSectionOrder $order): void
     {
         $certificationSection = CertificationSection::withTrashed()->findOrFail($id);

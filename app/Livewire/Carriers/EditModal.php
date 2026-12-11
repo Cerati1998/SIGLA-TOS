@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Carriers;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\CarrierForm;
 use App\Models\Carrier;
 use App\Services\SunatService;
@@ -9,6 +11,7 @@ use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::CarriersManage)]
 class EditModal extends Component
 {
     public CarrierForm $form;

@@ -3,6 +3,8 @@
 namespace App\Livewire\GpsDevices;
 
 use App\Actions\GpsDevices\SendGpsDeviceToMaintenance;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\GpsDeviceMaintenanceForm;
 use App\Models\GpsDevice;
 use App\Models\User;
@@ -14,6 +16,7 @@ use Livewire\Component;
 /**
  * The window that sends a GPS lock to maintenance (H47).
  */
+#[RequiresPermission(Permission::GpsDevicesMaintenance)]
 class MaintenanceModal extends Component
 {
     public GpsDeviceMaintenanceForm $form;

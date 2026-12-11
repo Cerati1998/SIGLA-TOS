@@ -2,11 +2,14 @@
 
 namespace App\Livewire\Workers;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\WorkerForm;
 use App\Services\SunatService;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::WorkersManage)]
 class CreateModal extends Component
 {
     public WorkerForm $form;

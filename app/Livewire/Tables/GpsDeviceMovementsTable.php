@@ -3,6 +3,8 @@
 namespace App\Livewire\Tables;
 
 use App\Enums\GpsDeviceMovementType;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\GpsDevice;
 use App\Models\GpsDeviceMovement;
 use App\Models\User;
@@ -17,6 +19,7 @@ use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 /**
  * The movements of all the GPS devices (H49, criterion 3).
  */
+#[RequiresPermission(Permission::GpsDevicesView)]
 class GpsDeviceMovementsTable extends BaseTable
 {
     /**

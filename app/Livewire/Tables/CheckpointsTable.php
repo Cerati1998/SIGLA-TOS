@@ -3,6 +3,8 @@
 namespace App\Livewire\Tables;
 
 use App\Enums\CheckpointStatus;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Certification;
 use App\Models\Checkpoint;
 use App\Models\CheckpointMark;
@@ -12,6 +14,8 @@ use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\DateFilter;
@@ -22,6 +26,7 @@ use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
  * far it went and who works on it. Only to read: the checkpoint is done in «Registrar checkpoint». The state, the
  * progress and the action go first, so they fit on the phone without scrolling, as in the list of assignments.
  */
+#[RequiresPermission(Permission::CheckpointsView)]
 class CheckpointsTable extends BaseTable
 {
     /**
@@ -52,6 +57,7 @@ class CheckpointsTable extends BaseTable
     public function builder(): Builder
     {
         return Checkpoint::query()
+            ->when(! $this->seesAll(), fn (Builder $checkpoints) => $checkpoints->workedOnBy((int) Auth::id()))
             ->withExists('openReinspection')
             ->with([
                 'certification:id,container,booking,shipping_line_id,tractor_id',
@@ -69,6 +75,14 @@ class CheckpointsTable extends BaseTable
             ])
             ->orderByDesc('checkpoints.created_at')
             ->orderByDesc('checkpoints.id');
+    }
+
+    /**
+     * Whether the user sees the checkpoints of every inspector, or only the ones they worked on (H24, criterion 6).
+     */
+    private function seesAll(): bool
+    {
+        return Gate::allows(Permission::CheckpointsViewAll->value);
     }
 
     /**
@@ -112,7 +126,7 @@ class CheckpointsTable extends BaseTable
      */
     public function filters(): array
     {
-        return [
+        return array_values(array_filter([
             DateFilter::make('Fecha del checkpoint', 'started_on')
                 ->setInputAttributes(self::CONTROL_ATTRIBUTES)
                 ->filter(function (Builder $builder, string $value): void {
@@ -127,7 +141,7 @@ class CheckpointsTable extends BaseTable
                     ->all())
                 ->setInputAttributes(self::CONTROL_ATTRIBUTES)
                 ->filter(fn (Builder $builder, string $value) => $builder->whereHas('certification', fn (Builder $certifications) => $certifications->where('certifications.shipping_line_id', (int) $value))),
-            SelectFilter::make('Inspector', 'inspector')
+            $this->seesAll() ? SelectFilter::make('Inspector', 'inspector')
                 ->options(['' => 'Todos'] + User::withTrashed()
                     ->where(fn (Builder $users) => $users
                         ->whereIn('id', Checkpoint::query()->select('started_by'))
@@ -138,14 +152,13 @@ class CheckpointsTable extends BaseTable
                     ->pluck('name', 'id')
                     ->all())
                 ->setInputAttributes(self::CONTROL_ATTRIBUTES)
-                ->filter(fn (Builder $builder, string $value) => $builder->whereIn('checkpoints.id', Checkpoint::query()->workedOnBy((int) $value)->select('checkpoints.id'))),
+                ->filter(fn (Builder $builder, string $value) => $builder->whereIn('checkpoints.id', Checkpoint::query()->workedOnBy((int) $value)->select('checkpoints.id'))) : null,
             SelectFilter::make('Estado', 'status')
                 ->options(['' => 'Todos'] + collect(CheckpointStatus::cases())
                     ->mapWithKeys(fn (CheckpointStatus $status): array => [$status->value => $status->label()])
                     ->all())
                 ->setInputAttributes(self::CONTROL_ATTRIBUTES)
-                ->filter(fn (Builder $builder, string $value) => $builder->whereStatus(CheckpointStatus::from($value))),
-        ];
+                ->filter(fn (Builder $builder, string $value) => $builder->whereStatus(CheckpointStatus::from($value))),        ]));
     }
 
     /**

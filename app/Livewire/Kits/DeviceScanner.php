@@ -5,12 +5,15 @@ namespace App\Livewire\Kits;
 use App\Actions\Kits\AddSecurityDeviceToKit;
 use App\Actions\Kits\RemoveSecurityDeviceFromKit;
 use App\Enums\KitAssignment;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Kit;
 use App\Models\SecurityDevice;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::KitsView)]
 class DeviceScanner extends Component
 {
     public Kit $kit;
@@ -20,6 +23,7 @@ class DeviceScanner extends Component
      *
      * @return array{ok: bool, message: string}
      */
+    #[RequiresPermission(Permission::KitsCreate)]
     public function add(AddSecurityDeviceToKit $addDevice, string $slotKey, string $serialNumber): array
     {
         $serialNumber = mb_strtoupper(trim($serialNumber));
@@ -43,6 +47,7 @@ class DeviceScanner extends Component
     /**
      * Take a device out of the kit: it becomes available again.
      */
+    #[RequiresPermission(Permission::KitsCreate)]
     public function remove(RemoveSecurityDeviceFromKit $removeDevice, int $securityDeviceId): void
     {
         $serialNumber = SecurityDevice::query()->whereKey($securityDeviceId)->value('serial_number');

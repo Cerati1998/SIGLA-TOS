@@ -2,7 +2,9 @@
 
 namespace App\Livewire\SecurityDevices;
 
+use App\Enums\Permission;
 use App\Enums\SecurityDeviceStatus;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\SecurityDevice;
 use App\Models\SecurityDeviceLot;
 use Illuminate\Contracts\View\View;
@@ -16,6 +18,7 @@ use Livewire\Component;
  *
  * @property-read SecurityDevice|null $device
  */
+#[RequiresPermission(Permission::AnnouncementsView)]
 class DiscardDetailModal extends Component
 {
     public bool $openModal = false;

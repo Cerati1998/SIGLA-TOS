@@ -2,11 +2,14 @@
 
 namespace App\Livewire\SecurityDeviceTypes;
 
+use App\Enums\Permission;
 use App\Enums\SecurityDeviceKind;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\SecurityDeviceTypeForm;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::SecurityDeviceTypesManage)]
 class CreateModal extends Component
 {
     public SecurityDeviceTypeForm $form;

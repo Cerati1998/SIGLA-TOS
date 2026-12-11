@@ -3,6 +3,8 @@
 namespace App\Livewire\GpsDevices;
 
 use App\Enums\GpsDeviceStatus;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\GpsDevice;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
@@ -12,6 +14,7 @@ use Livewire\Component;
  * How many GPS devices are in each status, without the search or the other filters of the list; touching one filters the
  * list by it (H49, criterion 2). It counts again when the list changes.
  */
+#[RequiresPermission(Permission::GpsDevicesView)]
 class StatusCounters extends Component
 {
     /**

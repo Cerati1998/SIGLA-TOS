@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Tables;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Provider;
 use App\Models\SecurityDevice;
 use App\Models\SecurityDeviceAnnouncement;
@@ -16,6 +18,7 @@ use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 /**
  * The list of the announcements of the entry of lots (H37, criterion 9).
  */
+#[RequiresPermission(Permission::AnnouncementsView)]
 class SecurityDeviceAnnouncementsTable extends BaseTable
 {
     /**

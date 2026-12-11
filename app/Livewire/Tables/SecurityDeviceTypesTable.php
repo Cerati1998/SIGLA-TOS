@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Tables;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\SecurityDeviceType;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -9,6 +11,7 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
+#[RequiresPermission(Permission::SecurityDeviceTypesManage, Permission::SecurityDeviceTypesDeactivate)]
 class SecurityDeviceTypesTable extends BaseTable
 {
     /**
@@ -79,6 +82,7 @@ class SecurityDeviceTypesTable extends BaseTable
     /**
      * Deactivate the given security device type.
      */
+    #[RequiresPermission(Permission::SecurityDeviceTypesDeactivate)]
     public function deactivate(int $id): void
     {
         $securityDeviceType = $this->builder()->findOrFail($id);
@@ -97,6 +101,7 @@ class SecurityDeviceTypesTable extends BaseTable
     /**
      * Reactivate the given security device type.
      */
+    #[RequiresPermission(Permission::SecurityDeviceTypesDeactivate)]
     public function reactivate(int $id): void
     {
         $securityDeviceType = $this->builder()->findOrFail($id);

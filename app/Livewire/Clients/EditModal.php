@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Clients;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\ClientForm;
 use App\Models\Client;
 use App\Services\SunatService;
@@ -9,6 +11,7 @@ use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::ClientsManage)]
 class EditModal extends Component
 {
     public ClientForm $form;

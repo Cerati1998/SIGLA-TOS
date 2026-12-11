@@ -4,6 +4,8 @@ namespace App\Livewire\Tables;
 
 use App\Enums\GpsDeviceOwnership;
 use App\Enums\GpsDeviceStatus;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Branch;
 use App\Models\GpsDevice;
 use App\Models\GpsDeviceModel;
@@ -14,6 +16,7 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
+#[RequiresPermission(Permission::GpsDevicesView)]
 class GpsDevicesTable extends BaseTable
 {
     /**
@@ -136,6 +139,7 @@ class GpsDevicesTable extends BaseTable
      * Deactivate the given device: it is discharged. Only an available one, checked in the same query, in case it was
      * dispatched meanwhile (H44, criterion 8).
      */
+    #[RequiresPermission(Permission::GpsDevicesDeactivate)]
     public function deactivate(int $id): void
     {
         $gpsDevice = $this->builder()->findOrFail($id);
@@ -161,6 +165,7 @@ class GpsDevicesTable extends BaseTable
     /**
      * Reactivate the given device.
      */
+    #[RequiresPermission(Permission::GpsDevicesDeactivate)]
     public function reactivate(int $id): void
     {
         $gpsDevice = $this->builder()->findOrFail($id);

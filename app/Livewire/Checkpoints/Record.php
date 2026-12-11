@@ -3,6 +3,8 @@
 namespace App\Livewire\Checkpoints;
 
 use App\Actions\Checkpoints\DescribeCheckpoint;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Checkpoint;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
@@ -13,6 +15,7 @@ use Livewire\Component;
  * reinspection, each step with its photos or with its series marked, and the observations with the extra photos.
  * Once closed, it goes at the end of the PDF of the certification (T97).
  */
+#[RequiresPermission(Permission::CheckpointsView)]
 class Record extends Component
 {
     #[Locked]

@@ -2,11 +2,14 @@
 
 namespace App\Livewire\SecurityDevices;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\SecurityDevice;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::SecurityDevicesSearch)]
 class SerialNumberSearch extends Component
 {
     public string $serialNumber = '';

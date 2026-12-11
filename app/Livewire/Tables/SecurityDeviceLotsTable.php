@@ -3,7 +3,9 @@
 namespace App\Livewire\Tables;
 
 use App\Actions\SecurityDevices\RemoveSecurityDeviceLot;
+use App\Enums\Permission;
 use App\Enums\SecurityDeviceStatus;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\SecurityDeviceLot;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,6 +16,7 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 /**
  * The lots of an announcement of the entry of lots, in its detail (H37, criterion 10).
  */
+#[RequiresPermission(Permission::AnnouncementsView)]
 class SecurityDeviceLotsTable extends BaseTable
 {
     #[Locked]
@@ -124,6 +127,7 @@ class SecurityDeviceLotsTable extends BaseTable
      * Remove a lot from its announcement, with its devices, when none of them changed status and the announcement keeps
      * another lot (H37, criterion 12).
      */
+    #[RequiresPermission(Permission::AnnouncementsUpdate)]
     public function remove(int $id, RemoveSecurityDeviceLot $removeLot): void
     {
         $lot = $this->builder()->findOrFail($id);

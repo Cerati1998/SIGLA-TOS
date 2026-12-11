@@ -4,6 +4,8 @@ namespace App\Livewire\Inspections;
 
 use App\Actions\Certifications\ListExtraDevices;
 use App\Actions\Reinspections\ReplaceReinspectionDevice;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\ReinspectionDevice;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
@@ -20,6 +22,7 @@ use Livewire\WithFileUploads;
  *
  * @phpstan-import-type Extra from ListExtraDevices
  */
+#[RequiresPermission(Permission::CertificationsInspect)]
 class ReinspectionDeviceForm extends Component
 {
     use WithFileUploads;
@@ -50,6 +53,7 @@ class ReinspectionDeviceForm extends Component
     /**
      * Replace the device and tell the inspection to reload its sections, or show why it was not replaced.
      */
+    #[RequiresPermission(Permission::CertificationsReplaceDevice)]
     public function replace(ReplaceReinspectionDevice $replaceDevice): void
     {
         $this->serialNumber = mb_strtoupper(trim($this->serialNumber));

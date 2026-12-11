@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Vehicles;
 
+use App\Enums\Permission;
 use App\Enums\VehicleCategory;
 use App\Enums\VehicleKind;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\VehicleForm;
 use App\Models\Vehicle;
 use App\Models\VehicleBody;
@@ -11,6 +13,7 @@ use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::VehiclesManage)]
 class EditModal extends Component
 {
     public VehicleForm $form;

@@ -3,6 +3,8 @@
 namespace App\Livewire\Company;
 
 use App\Actions\Session\StoreCompanyAndBranchInSession;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\CompanyForm;
 use App\Models\Company;
 use Illuminate\Contracts\View\View;
@@ -13,6 +15,7 @@ use Livewire\WithFileUploads;
 /**
  * @property-read Company $company
  */
+#[RequiresPermission(Permission::CompanyManage)]
 class EditForm extends Component
 {
     use WithFileUploads;

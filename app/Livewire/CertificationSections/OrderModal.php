@@ -2,6 +2,8 @@
 
 namespace App\Livewire\CertificationSections;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\CertificationSection;
 use App\Services\CertificationSectionOrder;
 use Illuminate\Contracts\View\View;
@@ -11,6 +13,7 @@ use Livewire\Component;
  * Changes the order of the active sections: dragging on a computer, with up and down buttons on a phone.
  * Each move is saved at once.
  */
+#[RequiresPermission(Permission::CertificationSectionsManage)]
 class OrderModal extends Component
 {
     public bool $openModal = false;

@@ -3,6 +3,8 @@
 namespace App\Livewire\GpsDevices;
 
 use App\Actions\GpsDevices\RemoveGpsDeviceManually;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\GpsDeviceRemovalForm;
 use App\Models\GpsDevice;
 use App\Models\User;
@@ -14,6 +16,7 @@ use Livewire\Component;
 /**
  * The window that removes by hand an installed GPS lock whose certification is closed (H46).
  */
+#[RequiresPermission(Permission::GpsDevicesRemove)]
 class RemovalModal extends Component
 {
     public GpsDeviceRemovalForm $form;

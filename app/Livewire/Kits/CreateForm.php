@@ -3,6 +3,8 @@
 namespace App\Livewire\Kits;
 
 use App\Actions\Kits\CreateKit;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\KitForm;
 use App\Models\KitType;
 use App\Models\ShippingLine;
@@ -17,6 +19,7 @@ use Livewire\Component;
  * @property-read Collection<int, KitType> $kitTypes
  * @property-read Collection<int, ShippingLine> $shippingLines
  */
+#[RequiresPermission(Permission::KitsCreate)]
 class CreateForm extends Component
 {
     public KitForm $form;

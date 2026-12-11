@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Tables;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\VehicleBody;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -9,6 +11,7 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
+#[RequiresPermission(Permission::VehicleBodiesManage, Permission::VehicleBodiesDeactivate)]
 class VehicleBodiesTable extends BaseTable
 {
     /**
@@ -75,6 +78,7 @@ class VehicleBodiesTable extends BaseTable
     /**
      * Deactivate the given body. The vehicles that have it keep it.
      */
+    #[RequiresPermission(Permission::VehicleBodiesDeactivate)]
     public function deactivate(int $id): void
     {
         $vehicleBody = VehicleBody::withTrashed()->findOrFail($id);
@@ -93,6 +97,7 @@ class VehicleBodiesTable extends BaseTable
     /**
      * Reactivate the given body.
      */
+    #[RequiresPermission(Permission::VehicleBodiesDeactivate)]
     public function reactivate(int $id): void
     {
         $vehicleBody = VehicleBody::withTrashed()->findOrFail($id);

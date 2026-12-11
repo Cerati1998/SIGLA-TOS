@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Tables;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Branch;
 use App\Models\YardZone;
 use Illuminate\Contracts\View\View;
@@ -10,6 +12,7 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
+#[RequiresPermission(Permission::YardZonesManage, Permission::YardZonesDeactivate)]
 class YardZonesTable extends BaseTable
 {
     /**
@@ -84,6 +87,7 @@ class YardZonesTable extends BaseTable
     /**
      * Deactivate the given zone.
      */
+    #[RequiresPermission(Permission::YardZonesDeactivate)]
     public function deactivate(int $id): void
     {
         $yardZone = YardZone::withTrashed()->findOrFail($id);
@@ -102,6 +106,7 @@ class YardZonesTable extends BaseTable
     /**
      * Reactivate the given zone.
      */
+    #[RequiresPermission(Permission::YardZonesDeactivate)]
     public function reactivate(int $id): void
     {
         $yardZone = YardZone::withTrashed()->findOrFail($id);

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\CertificationPhoto;
 use App\Services\PhotoStorage;
+use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -16,6 +17,7 @@ class CertificationPhotoController extends Controller
      */
     public function show(CertificationPhoto $certificationPhoto, PhotoStorage $photoStorage): StreamedResponse
     {
+        Gate::authorize('viewPhotos', $certificationPhoto->step->certification);
         abort_if($certificationPhoto->isPurged(), 404);
 
         return $photoStorage->response($certificationPhoto->path);
@@ -26,6 +28,7 @@ class CertificationPhotoController extends Controller
      */
     public function thumbnail(CertificationPhoto $certificationPhoto, PhotoStorage $photoStorage): StreamedResponse
     {
+        Gate::authorize('viewPhotos', $certificationPhoto->step->certification);
         abort_if($certificationPhoto->isPurged(), 404);
 
         return $photoStorage->response($certificationPhoto->thumbnail_path);

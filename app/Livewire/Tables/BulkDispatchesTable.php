@@ -3,6 +3,8 @@
 namespace App\Livewire\Tables;
 
 use App\Enums\BulkDispatchReason;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\BulkDispatch;
 use App\Models\YardZone;
 use Illuminate\Contracts\View\View;
@@ -14,6 +16,7 @@ use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 /**
  * The list of the bulk dispatches (H30, criterion 1), apart from the dispatches of kits.
  */
+#[RequiresPermission(Permission::DispatchesView)]
 class BulkDispatchesTable extends BaseTable
 {
     /**

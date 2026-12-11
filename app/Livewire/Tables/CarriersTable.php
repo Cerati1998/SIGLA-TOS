@@ -2,6 +2,8 @@
 
 namespace App\Livewire\Tables;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Carrier;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -9,6 +11,7 @@ use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
+#[RequiresPermission(Permission::CarriersManage, Permission::CarriersDeactivate)]
 class CarriersTable extends BaseTable
 {
     /**
@@ -76,6 +79,7 @@ class CarriersTable extends BaseTable
     /**
      * Deactivate the given carrier.
      */
+    #[RequiresPermission(Permission::CarriersDeactivate)]
     public function deactivate(int $id): void
     {
         $carrier = $this->builder()->findOrFail($id);
@@ -94,6 +98,7 @@ class CarriersTable extends BaseTable
     /**
      * Reactivate the given carrier.
      */
+    #[RequiresPermission(Permission::CarriersDeactivate)]
     public function reactivate(int $id): void
     {
         $carrier = $this->builder()->findOrFail($id);

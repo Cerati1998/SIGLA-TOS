@@ -3,6 +3,8 @@
 namespace App\Livewire\SecurityDevices;
 
 use App\Actions\SecurityDevices\DiscardSecurityDevice;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\SecurityDeviceDiscardForm;
 use App\Models\SecurityDevice;
 use App\Models\SecurityDeviceLot;
@@ -17,6 +19,7 @@ use Livewire\WithFileUploads;
 /**
  * Discard a device of a lot, with a reason (T65) and a photo taken with the camera (T77).
  */
+#[RequiresPermission(Permission::SecurityDevicesDiscard)]
 class DiscardModal extends Component
 {
     use WithFileUploads;

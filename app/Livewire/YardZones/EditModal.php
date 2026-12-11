@@ -2,6 +2,8 @@
 
 namespace App\Livewire\YardZones;
 
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\YardZoneForm;
 use App\Models\Branch;
 use App\Models\YardZone;
@@ -9,6 +11,7 @@ use Illuminate\Contracts\View\View;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
+#[RequiresPermission(Permission::YardZonesManage)]
 class EditModal extends Component
 {
     public YardZoneForm $form;

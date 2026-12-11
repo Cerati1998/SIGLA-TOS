@@ -5,6 +5,8 @@ namespace App\Livewire\KitDispatches;
 use App\Actions\KitDispatches\DispatchKits;
 use App\Actions\KitDispatches\FindKitToDispatch;
 use App\Enums\KitStatus;
+use App\Enums\Permission;
+use App\Livewire\Attributes\RequiresPermission;
 use App\Livewire\Forms\KitDispatchForm;
 use App\Models\Kit;
 use App\Models\KitDispatch;
@@ -21,6 +23,7 @@ use Livewire\Component;
  * The window «Despacho masivo de kits» (H15): the worker who receives, the kits marked by scanning their pouch or with
  * their checkbox in the table of kits Armados, and the dispatch in a single step.
  */
+#[RequiresPermission(Permission::KitDispatchesCreate)]
 class CreateModal extends Component
 {
     /**

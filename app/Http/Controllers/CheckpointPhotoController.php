@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Checkpoint;
 use App\Models\CheckpointPhoto;
 use App\Services\PhotoStorage;
+use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CheckpointPhotoController extends Controller
@@ -14,6 +15,7 @@ class CheckpointPhotoController extends Controller
      */
     public function show(CheckpointPhoto $checkpointPhoto, PhotoStorage $photoStorage): StreamedResponse
     {
+        Gate::authorize('viewPhotos', $checkpointPhoto->checkpoint);
         abort_if($checkpointPhoto->isPurged(), 404);
 
         return $photoStorage->response($checkpointPhoto->path);
@@ -24,6 +26,7 @@ class CheckpointPhotoController extends Controller
      */
     public function thumbnail(CheckpointPhoto $checkpointPhoto, PhotoStorage $photoStorage): StreamedResponse
     {
+        Gate::authorize('viewPhotos', $checkpointPhoto->checkpoint);
         abort_if($checkpointPhoto->isPurged(), 404);
 
         return $photoStorage->response($checkpointPhoto->thumbnail_path);
@@ -34,6 +37,7 @@ class CheckpointPhotoController extends Controller
      */
     public function container(Checkpoint $checkpoint, PhotoStorage $photoStorage): StreamedResponse
     {
+        Gate::authorize('viewPhotos', $checkpoint);
         abort_if($checkpoint->container_photo_path === null || $checkpoint->isContainerPhotoPurged(), 404);
 
         return $photoStorage->response($checkpoint->container_photo_path);
@@ -44,6 +48,7 @@ class CheckpointPhotoController extends Controller
      */
     public function containerThumbnail(Checkpoint $checkpoint, PhotoStorage $photoStorage): StreamedResponse
     {
+        Gate::authorize('viewPhotos', $checkpoint);
         abort_if($checkpoint->container_thumbnail_path === null || $checkpoint->isContainerPhotoPurged(), 404);
 
         return $photoStorage->response($checkpoint->container_thumbnail_path);

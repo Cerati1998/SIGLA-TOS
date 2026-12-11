@@ -18,6 +18,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 
 class CertificationController extends Controller
 {
@@ -39,10 +40,13 @@ class CertificationController extends Controller
     }
 
     /**
-     * Show the detail of a certification, only to read (H20, criterion 4).
+     * Show the detail of a certification, only to read (H20, criterion 4). An inspector without the permission to see
+     * those of all sees only the ones they started (H24, criterion 6).
      */
     public function show(Certification $certification): View
     {
+        Gate::authorize('view', $certification);
+
         return view('pages.certifications.show', ['certification' => $certification]);
     }
 
@@ -55,6 +59,7 @@ class CertificationController extends Controller
      */
     public function pdf(Request $request, Certification $certification, DescribeCertification $describeCertification, DescribeCheckpoint $describeCheckpoint, ListGpsTrips $listGpsTrips, DescribeGpsTripReport $describeGpsTripReport, PhotoStorage $photoStorage): Response
     {
+        Gate::authorize('view', $certification);
         abort_unless($certification->isClosed() && ! $certification->isInReinspection(), 404);
 
         /** @var User $user */
