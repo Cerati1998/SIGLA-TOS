@@ -3,7 +3,7 @@
 ])
 
 <div class="grid gap-1.75">
-    <x-wire-input id="{{ $idPrefix }}-name" wire:model="form.name" label="Nombre" type="text" maxlength="100" required autofocus autocomplete="off" class="uppercase" />
+    <x-wire-input id="{{ $idPrefix }}-name" wire:model="form.name" label="Nombre" type="text" maxlength="100" required autofocus autocomplete="off" class="[&_input]:uppercase" />
     <span class="text-sm text-ink-muted">Se guarda en mayúsculas, con un solo espacio entre palabras. No se repite, aunque la otra esté desactivada.</span>
 </div>
 
@@ -16,7 +16,7 @@
     </div>
 
     <div x-alphanumeric-only class="grid content-start gap-1.75">
-        <x-wire-input id="{{ $idPrefix }}-call-sign" wire:model="form.callSign" label="Call sign (opcional)" type="text" maxlength="7" autocapitalize="characters" autocomplete="off" class="uppercase" />
+        <x-wire-input id="{{ $idPrefix }}-call-sign" wire:model="form.callSign" label="Call sign (opcional)" type="text" maxlength="7" autocapitalize="characters" autocomplete="off" class="[&_input]:uppercase" />
         <span class="text-sm text-ink-muted">Letras y números, hasta 7. Se guarda en mayúsculas.</span>
     </div>
 </div>
