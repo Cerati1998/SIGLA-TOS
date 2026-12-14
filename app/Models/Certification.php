@@ -35,7 +35,9 @@ use Illuminate\Support\Carbon;
  * @property string $container
  * @property string|null $client
  * @property string|null $product
+ * @property Carbon|null $gate_out_at
  * @property int $shipping_line_id
+ * @property int|null $shipper_id
  * @property int|null $carrier_id
  * @property int|null $driver_id
  * @property int|null $tractor_id
@@ -54,6 +56,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read ShippingLine $shippingLine
+ * @property-read Shipper|null $shipper
  * @property-read Carrier|null $carrier
  * @property-read Driver|null $driver
  * @property-read Vehicle|null $tractor
@@ -72,7 +75,7 @@ use Illuminate\Support\Carbon;
  * @property-read Reinspection|null $openReinspection
  */
 #[Fillable([
-    'source', 'gate_out_request_reference', 'booking', 'container', 'client', 'product', 'shipping_line_id', 'carrier_id', 'driver_id', 'tractor_id',
+    'source', 'gate_out_request_reference', 'booking', 'container', 'client', 'product', 'gate_out_at', 'shipping_line_id', 'shipper_id', 'carrier_id', 'driver_id', 'tractor_id',
     'semi_trailer_id', 'kit_id', 'inspection_sheet_code', 'yard_zone_id', 'certified_by', 'started_at', 'closed_at', 'closed_by',
     'annulled_at', 'annulled_by', 'annulment_reason', 'kit_decision',
 ])]
@@ -89,6 +92,7 @@ class Certification extends Model
     protected function casts(): array
     {
         return [
+            'gate_out_at' => 'datetime',
             'started_at' => 'datetime',
             'closed_at' => 'datetime',
             'annulled_at' => 'datetime',
@@ -105,6 +109,16 @@ class Certification extends Model
     public function shippingLine(): BelongsTo
     {
         return $this->belongsTo(ShippingLine::class)->withTrashed();
+    }
+
+    /**
+     * Get the shipper of the request (H60), even if it was deactivated afterwards.
+     *
+     * @return BelongsTo<Shipper, $this>
+     */
+    public function shipper(): BelongsTo
+    {
+        return $this->belongsTo(Shipper::class)->withTrashed();
     }
 
     /**

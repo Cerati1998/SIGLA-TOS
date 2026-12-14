@@ -15,6 +15,7 @@ use App\Models\KitDispatch;
 use App\Models\SecurityDevice;
 use App\Models\SecurityDeviceLot;
 use App\Models\SecurityDeviceType;
+use App\Models\Shipper;
 use App\Models\ShippingLine;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -376,6 +377,83 @@ class CertificationStartTest extends TestCase
             ->assertSeeText('OPERADOR DE EJEMPLO S.A.C.');
 
         Http::assertNothingSent();
+    }
+
+    public function test_the_assignment_links_the_shipper_of_the_request_and_keeps_its_gate_out_date_in_utc(): void
+    {
+        $this->startedWith($this->gateOutRequest());
+
+        $certification = Certification::query()->sole();
+        $shipper = Shipper::query()->sole();
+
+        $this->assertSame(['20000000002', 'EMBARCADOR DE EJEMPLO S.A.C.'], [$shipper->document_number, $shipper->business_name]);
+        $this->assertSame($shipper->id, $certification->shipper_id);
+        $this->assertSame('2026-11-10 17:44:47', $certification->gate_out_at?->utc()->format('Y-m-d H:i:s'));
+    }
+
+    public function test_a_deactivated_shipper_of_the_request_is_linked_and_reactivated_without_changing_its_data(): void
+    {
+        $shipper = Shipper::factory()->trashed()->create(['document_number' => '20000000002', 'business_name' => 'Razón Guardada S.A.C.']);
+
+        $this->startedWith($this->gateOutRequest());
+
+        $shipper->refresh();
+
+        $this->assertSame(1, Shipper::query()->count());
+        $this->assertFalse($shipper->trashed());
+        $this->assertSame('Razón Guardada S.A.C.', $shipper->business_name);
+        $this->assertSame($shipper->id, Certification::query()->sole()->shipper_id);
+    }
+
+    public function test_without_the_ruc_of_the_shipper_or_the_gate_out_date_the_certification_leaves_them_empty(): void
+    {
+        $this->startedWith($this->gateOutRequest(['ruc_shippers' => '', 'fecha_despacho' => '']));
+
+        $certification = Certification::query()->sole();
+
+        $this->assertNull($certification->shipper_id);
+        $this->assertNull($certification->gate_out_at);
+        $this->assertSame(0, Shipper::query()->count());
+    }
+
+    public function test_the_details_show_the_shipper_and_the_gate_out_date_in_lima_time(): void
+    {
+        $shipper = Shipper::factory()->create(['document_number' => '20601234567', 'business_name' => 'AQU ANQA II S.A.C.']);
+        $withShipper = Certification::factory()->create([
+            'shipper_id' => $shipper->id,
+            'gate_out_at' => '2026-10-16 23:53:00',
+            'yard_zone_id' => $this->yardZone->id,
+            'certified_by' => $this->inspector->id,
+        ]);
+        $withoutShipper = Certification::factory()->create(['yard_zone_id' => $this->yardZone->id, 'certified_by' => $this->inspector->id]);
+
+        $this->actingAs($this->inspector)
+            ->get(route('intranet.certifications.show', $withShipper))
+            ->assertOk()
+            ->assertSeeTextInOrder(['Embarcador', 'AQU ANQA II S.A.C.', 'RUC 20601234567', 'Fecha de retiro', '16/10/2026 18:53']);
+
+        $this->actingAs($this->inspector)
+            ->get(route('intranet.certifications.show', $withoutShipper))
+            ->assertOk()
+            ->assertSeeTextInOrder(['Embarcador', '—', 'Fecha de retiro', '—']);
+    }
+
+    /**
+     * Start the certification of the given request with a dispatched kit.
+     *
+     * @param  array<string, string>  $gateOutRequest
+     */
+    private function startedWith(array $gateOutRequest): void
+    {
+        $this->fakeSigla1([$gateOutRequest]);
+        $kit = $this->dispatchedKit('KIT-000046');
+
+        $this->lookedUp()
+            ->set('form.pouchCode', $kit->pouch_code)
+            ->call('findKit')
+            ->set('form.yardZoneId', (string) $this->yardZone->id)
+            ->call('start')
+            ->assertHasNoErrors();
     }
 
     /**

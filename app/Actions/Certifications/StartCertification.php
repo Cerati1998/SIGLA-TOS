@@ -10,6 +10,7 @@ use App\Models\Certification;
 use App\Models\Driver;
 use App\Models\Identity;
 use App\Models\Kit;
+use App\Models\Shipper;
 use App\Models\ShippingLine;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -17,6 +18,8 @@ use App\Models\YardZone;
 use App\Services\ShippingLineRegistry;
 use App\Services\Sigla1LookupResult;
 use App\Services\VehicleRegistry;
+use Carbon\Exceptions\InvalidFormatException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -37,8 +40,8 @@ class StartCertification
     /**
      * Start the certification of the unit of a gate out request with a dispatched kit (H17). Everything is saved or
      * nothing is (criterion 4). The certification keeps only the reference, the booking and the container of the
-     * request, which comes from SIGLA 1.0 (source `api`, T81), and links the shipping line, the carrier, the driver and the vehicles, registering the ones that are
-     * not in their catalogs yet (criterion 3). The shipping line is not registered: it is the active line squared
+     * request, which comes from SIGLA 1.0 (source `api`, T81), with its gate out date, and links the shipping line, the shipper (H60), the carrier, the
+     * driver and the vehicles, registering the ones that are not in their catalogs yet (criterion 3). The shipping line is not registered: it is the active line squared
      * with the request or chosen by the inspector, and the line remembers how SIGLA 1.0 writes it (T74). The kit
      * stays Despachado.
      *
@@ -73,7 +76,9 @@ class StartCertification
                 'container' => (string) $gateOutRequest['container'],
                 'client' => $gateOutRequest['client']['name'],
                 'product' => $gateOutRequest['product'],
+                'gate_out_at' => $this->gateOutAt($gateOutRequest['dispatched_at']),
                 'shipping_line_id' => $shippingLine->id,
+                'shipper_id' => $this->shipper($gateOutRequest['shipper'])?->id,
                 'carrier_id' => $carrier?->id,
                 'driver_id' => $driver?->id,
                 'tractor_id' => $this->vehicle($gateOutRequest['tractor'], VehicleKind::Tractor)?->id,
@@ -106,6 +111,55 @@ class StartCertification
                 ])
                 ->devices()
                 ->attach($step['deviceIds']);
+        }
+    }
+
+    /**
+     * Get the shipper with the RUC of the request, registering it when it is not in the catalog and reactivating it
+     * when it was deactivated (H60, criterion 7 and assumption 2). Without a RUC or a name there is nothing to link.
+     *
+     * @param  array{document_number: string|null, name: string|null}  $data
+     */
+    private function shipper(array $data): ?Shipper
+    {
+        if ($data['document_number'] === null || $data['name'] === null) {
+            return null;
+        }
+
+        $shipper = Shipper::withTrashed()
+            ->where('identity_id', Identity::RUC)
+            ->where('document_number', $data['document_number'])
+            ->first();
+
+        if ($shipper === null) {
+            return Shipper::query()->create([
+                'identity_id' => Identity::RUC,
+                'document_number' => $data['document_number'],
+                'business_name' => $data['name'],
+            ]);
+        }
+
+        if ($shipper->trashed()) {
+            $shipper->restore();
+        }
+
+        return $shipper;
+    }
+
+    /**
+     * Get the gate out date of the request (H60, criterion 8). SIGLA 1.0 sends it in Lima time; it is stored in UTC.
+     * Without a date, or with one that cannot be read, it stays empty.
+     */
+    private function gateOutAt(?string $value): ?Carbon
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        try {
+            return Carbon::parse($value, config('app.display_timezone'))->utc();
+        } catch (InvalidFormatException) {
+            return null;
         }
     }
 
