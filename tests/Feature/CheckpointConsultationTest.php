@@ -137,8 +137,11 @@ class CheckpointConsultationTest extends TestCase
         $table->set('search', 'temu 979')->assertSeeText('TEMU9795602')->assertDontSeeText('ABCU1234567');
         $table->set('search', 'BKG000000001')->assertSeeText('ABCU1234567')->assertDontSeeText('TEMU9795602');
         $table->set('search', 'eee555')->assertSeeText('TEMU9795602')->assertDontSeeText('ABCU1234567');
-        $table->set('search', '')->set('filterComponents.started_on', '2026-11-20')->assertSeeText('TEMU9795602')->assertDontSeeText('ABCU1234567');
-        $table->set('filterComponents.started_on', '')->set('filterComponents.shipping_line', (string) $seatrade->id)
+        $table->set('search', '')->set('filterComponents.from', '2026-11-20')->set('filterComponents.until', '2026-11-20')
+            ->assertSeeText('TEMU9795602')->assertDontSeeText('ABCU1234567');
+        $table->set('filterComponents.from', '2026-11-21')->set('filterComponents.until', '')
+            ->assertSeeText('TEMU9795602')->assertDontSeeText('ABCU1234567');
+        $table->set('filterComponents.from', '')->set('filterComponents.until', '')->set('filterComponents.shipping_line', (string) $seatrade->id)
             ->assertSeeText('ABCU1234567')->assertDontSeeText('TEMU9795602');
         $table->set('filterComponents.shipping_line', '')->set('filterComponents.inspector', (string) $other->id)
             ->assertSeeText('ABCU1234567')->assertDontSeeText('TEMU9795602');

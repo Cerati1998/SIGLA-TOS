@@ -20,6 +20,14 @@ use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 class BulkDispatchesTable extends BaseTable
 {
     /**
+     * Show the last 30 days at first (T123).
+     */
+    public function mount(): void
+    {
+        $this->showLastDays();
+    }
+
+    /**
      * Configure the table.
      */
     public function configure(): void
@@ -100,7 +108,7 @@ class BulkDispatchesTable extends BaseTable
     public function filters(): array
     {
         return [
-            $this->weekFilter('bulk_dispatches.created_at'),
+            ...$this->dateRangeFilters('bulk_dispatches.created_at'),
             SelectFilter::make('Motivo de salida', 'reason')
                 ->options(['' => 'Todos'] + collect(BulkDispatchReason::cases())->mapWithKeys(fn (BulkDispatchReason $reason): array => [$reason->value => $reason->label()])->all())
                 ->setInputAttributes(self::CONTROL_ATTRIBUTES)
