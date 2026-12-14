@@ -120,6 +120,13 @@
             'active' => request()->routeIs('intranet.shipping-lines.*'),
         ],
         [
+            'name' => 'Naves',
+            'icon' => 'navigation-2',
+            'route' => route('intranet.vessels.index'),
+            'can' => [Permission::VesselsManage->value, Permission::VesselsDeactivate->value],
+            'active' => request()->routeIs('intranet.vessels.*'),
+        ],
+        [
             'name' => 'Terceros',
             'icon' => 'book',
             'active' => request()->routeIs('intranet.providers.*', 'intranet.clients.*'),

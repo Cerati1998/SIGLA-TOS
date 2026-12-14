@@ -46,6 +46,8 @@ Route::middleware(['auth', 'verified'])->group(function () use ($can) {
 
     Route::view('shipping-lines', 'pages.shipping-lines.index')->name('shipping-lines.index')->middleware($can(Permission::ShippingLinesManage, Permission::ShippingLinesDeactivate));
 
+    Route::view('vessels', 'pages.vessels.index')->name('vessels.index')->middleware($can(Permission::VesselsManage, Permission::VesselsDeactivate));
+
     Route::view('providers', 'pages.providers.index')->name('providers.index')->middleware($can(Permission::ProvidersManage, Permission::ProvidersDeactivate));
 
     Route::post('providers/options', ProviderOptionsController::class)->name('providers.options')->middleware($can(Permission::ProvidersManage, Permission::GpsDeviceModelsManage, Permission::GpsDevicesManage, Permission::GpsDevicesMaintenance, Permission::WorkersManage));
