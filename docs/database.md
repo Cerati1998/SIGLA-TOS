@@ -881,6 +881,16 @@ Los datos de facturación solo se guardan: SIGLA no factura todavía y ningún p
 
 `ShippingLineSeeder` carga las 29 navieras iniciales dadas por el usuario el 2026-11-16 (de MAEU, Maersk Line, a DOLP, Dole Ocean Cargo Express) y 4 más de SIGLA 1.0 (SEAB, CSP, SVC y MLS, T74), cada una con su `sigla1_name` cuando SIGLA 1.0 la tiene. Todas nacen en `random`, salvo Chiquita Brands International (`CHQT`), en `linear` (T82). Si un código ya existe, aunque esté desactivado, no lo toca.
 
+### 5.6b `vessels` · `en código`
+
+Catálogo de naves (H57, 2026-12-14). Solo guarda el nombre: una nave no lleva código, ni número IMO, ni naviera, porque puede llevar carga de varias navieras. La asignación (H17) la busca por su nombre o la crea (firstOrCreate) con `VesselCallRegistry`, y reactiva una desactivada.
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `id` | bigint PK | |
+| `name` | varchar(100) | UK (criterio 2). Se guarda sin espacios a los lados, con un solo espacio entre palabras y en mayúsculas (`Vessel::normalizeName`). |
+| `timestamps`, `deleted_at` | | Desactivar = `deleted_at`. |
+
 ### 5.7 `providers` · `en código`
 
 Global (sin sucursal). Solo lo que pide H10; `cuenta_cte` y `detalle_servicio` del ER quedan fuera. `ProviderSeeder` carga AUTOSAFE SAC (RUC 20504292968), la marca de los modelos GPS de Hunter (H39, datos dados por el usuario el 2026-11-27); si el RUC ya existe, aunque esté desactivado, no lo toca.
@@ -910,6 +920,21 @@ Clientes (H31), global (sin sucursal). Copia de `providers` con un atributo más
 | `payment_condition` | varchar(20) | Enum `PaymentCondition`: `cash` (Contado) o `credit` (Crédito). Por defecto `cash` (criterio 2). |
 | `credit_days` | smallint unsigned (null) | Días de crédito, de 1 a 365. Obligatorio con `credit`; null con `cash` (criterio 2). |
 | `timestamps`, `deleted_at` | | Desactivar = `deleted_at` (criterio 5). |
+
+### 5.7c `shippers` · `en código`
+
+Catálogo de embarcadores, los dueños de la carga y clientes de la naviera (H60, 2026-12-14). Es una copia de `carriers` (H21): siempre RUC. La asignación (H17) lo busca por RUC o lo crea (firstOrCreate) con la razón social de SIGLA 1.0 (`ruc_shippers` y `nombre_shippers`), y reactiva uno desactivado.
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `id` | bigint PK | |
+| `identity_id` | varchar(50) FK → `identities.id` | Siempre RUC. UK junto con `document_number`. |
+| `document_number` | varchar(15) | El RUC. |
+| `business_name` | varchar(255) | Razón social. |
+| `address` | varchar(255) (null) | |
+| `email` | varchar(255) (null) | |
+| `phone` | varchar(20) (null) | |
+| `timestamps`, `deleted_at` | | Desactivar = `deleted_at`. |
 
 ### 5.8 `security_device_types` · `en código`
 
@@ -1261,7 +1286,10 @@ Certificaciones de contenedores (H17). Se crean en la Asignación, desde Inspecc
 | `container` | varchar(50) | El contenedor completo (ABCU1234567). En pantalla se escribe en dos partes, pero se guarda y se consulta junto. |
 | `client` | varchar(255) (null) | El cliente (operador) de la solicitud, como lo manda SIGLA 1.0 (T58). |
 | `product` | varchar(255) (null) | El producto de la solicitud, como lo manda SIGLA 1.0 (T58). |
+| `dispatched_at` | datetime (null) | La fecha de retiro de la unidad, `fecha_despacho` de SIGLA 1.0, que la manda en hora de Lima; se guarda en UTC como las demás fechas (H60, 2026-12-14). Null si no viene. En el futuro saldrá del módulo de despachos de contenedor de SIGLA 2.0. |
 | `shipping_line_id` | bigint FK → `shipping_lines.id` | La naviera de la solicitud, cuadrada con las navieras activas al buscarla: por `sigla1_name`, por nombre o código exactos, por el inicio del nombre y por el texto que contiene, solo si hay una única coincidencia. Si no, la elige el inspector y su elección queda en `sigla1_name`. Ya no se crean navieras al asignar (T74, 2026-11-23; antes se reactivaba o se creaba). |
+| `vessel_call_id` | bigint FK → `vessel_calls.id` (null) | El anuncio de la nave y el viaje de la solicitud, buscado o creado al asignar (H58, 2026-12-14). Null si la solicitud no trae nave o viaje, y en las asignaciones anteriores. |
+| `shipper_id` | bigint FK → `shippers.id` (null) | El embarcador de la solicitud, buscado por RUC o creado al asignar (H60, 2026-12-14). Null si SIGLA 1.0 no manda el RUC o la razón social. |
 | `carrier_id` | bigint FK → `carriers.id` (null) | Buscado por RUC o creado (criterio 3). Null si SIGLA 1.0 no manda el RUC o la razón social. |
 | `driver_id` | bigint FK → `drivers.id` (null) | Buscado por DNI o creado, y enlazado con el transportista en `carrier_driver` (criterio 3). Null si SIGLA 1.0 no manda el DNI, el nombre o el brevete. |
 | `tractor_id` | bigint FK → `vehicles.id` (null) | Remolcador, buscado por placa o creado con `VehicleRegistry`. Null si falta la placa, la marca o la carrocería. |
@@ -1294,6 +1322,18 @@ Las reaperturas de una certificación cerrada (H19, criterio 7). Cada una guarda
 | `closed_at` | datetime | Cuándo se había cerrado. |
 | `closed_by` | bigint FK → `users.id` | Quién la había cerrado. |
 | `timestamps` | | `created_at` es la fecha y hora de la reapertura. |
+
+### 5.22c `vessel_calls` · `en código`
+
+Anuncios de nave (H58, 2026-12-14): la llegada de una nave en un viaje, con su ETA. En pantalla se dice siempre «anuncio de nave», para no confundirlo con el anuncio de ingreso de lotes (`security_device_announcements`). La asignación (H17) lo busca por nave y viaje o lo crea sin ETA (firstOrCreate), y la ETA se completa en la pantalla de anuncios, porque SIGLA 1.0 no la trae.
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `id` | bigint PK | |
+| `vessel_id` | bigint FK → `vessels.id` | UK junto con `voyage` (criterio 3). |
+| `voyage` | varchar(30) | El viaje, sin espacios y en mayúsculas (`VesselCall::normalizeVoyage`): `643 N` y `643N` son el mismo. |
+| `eta` | date (null) | Índice. Solo la fecha. Null en un anuncio que creó la asignación, hasta completarla. |
+| `timestamps` | | No se desactiva: uno sin certificaciones se puede borrar. |
 
 ### 5.23 `certification_steps` · `en código`
 
