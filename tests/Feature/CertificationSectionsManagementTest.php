@@ -40,7 +40,7 @@ class CertificationSectionsManagementTest extends TestCase
 
         $this->get(route('intranet.certification-sections.index'))
             ->assertOk()
-            ->assertSeeInOrder(['Maestros', 'Tipos de dispositivo', 'Secciones de certificación', 'Configuración'])
+            ->assertSeeInOrder(['Maestros', 'Tipos de dispositivo', 'Secciones', 'Certificación', 'Reporte naviera', 'Configuración'])
             ->assertSeeTextInOrder(['Primera Sección', 'Externa', 'Activa', 'Segunda Sección', 'Interna', 'Sección Antigua', 'Desactivada']);
     }
 

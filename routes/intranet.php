@@ -20,6 +20,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SecurityDeviceAnnouncementController;
 use App\Http\Controllers\SecurityDeviceDiscardPhotoController;
 use App\Http\Controllers\SecurityDeviceLotController;
+use App\Http\Controllers\VesselOptionsController;
 use App\Http\Controllers\WorkerOptionsController;
 use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Middleware\PermissionMiddleware;
@@ -45,6 +46,8 @@ Route::middleware(['auth', 'verified'])->group(function () use ($can) {
     Route::view('branches', 'pages.branches.index')->name('branches.index')->middleware($can(Permission::BranchesManage));
 
     Route::view('shipping-lines', 'pages.shipping-lines.index')->name('shipping-lines.index')->middleware($can(Permission::ShippingLinesManage, Permission::ShippingLinesDeactivate));
+
+    Route::view('vessels', 'pages.vessels.index')->name('vessels.index')->middleware($can(Permission::VesselsManage, Permission::VesselsDeactivate));
 
     Route::view('providers', 'pages.providers.index')->name('providers.index')->middleware($can(Permission::ProvidersManage, Permission::ProvidersDeactivate));
 
@@ -120,6 +123,10 @@ Route::middleware(['auth', 'verified'])->group(function () use ($can) {
 
     Route::post('workers/options', WorkerOptionsController::class)->name('workers.options')->middleware($can(Permission::KitDispatchesCreate, Permission::BulkDispatchesCreate));
 
+    Route::view('vessel-calls', 'pages.vessel-calls.index')->name('vessel-calls.index')->middleware($can(Permission::VesselCallsManage));
+
+    Route::post('vessels/options', VesselOptionsController::class)->name('vessels.options')->middleware($can(Permission::VesselCallsManage));
+
     Route::view('gate-out-requests', 'pages.gate-out-requests.index')->name('gate-out-requests.index')->middleware($can(Permission::GateOutRequestsView));
 
     Route::get('certifications', [CertificationController::class, 'index'])->name('certifications.index')->middleware($can(Permission::CertificationsStart, Permission::CertificationsInspect, Permission::CertificationsView));
@@ -161,6 +168,8 @@ Route::middleware(['auth', 'verified'])->group(function () use ($can) {
     Route::get('certifications/{certification}/pdf', [CertificationController::class, 'pdf'])->name('certifications.pdf')->middleware($can(Permission::CertificationsView));
 
     Route::view('certification-sections', 'pages.certification-sections.index')->name('certification-sections.index')->middleware($can(Permission::CertificationSectionsManage, Permission::CertificationSectionsDeactivate));
+
+    Route::view('shipping-report-sections', 'pages.shipping-report-sections.index')->name('shipping-report-sections.index')->middleware($can(Permission::ShippingReportSectionsManage, Permission::ShippingReportSectionsDeactivate));
 
     Route::view('carriers', 'pages.carriers.index')->name('carriers.index')->middleware($can(Permission::CarriersManage, Permission::CarriersDeactivate));
 

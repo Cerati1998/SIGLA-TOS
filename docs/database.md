@@ -881,6 +881,19 @@ Los datos de facturación solo se guardan: SIGLA no factura todavía y ningún p
 
 `ShippingLineSeeder` carga las 29 navieras iniciales dadas por el usuario el 2026-11-16 (de MAEU, Maersk Line, a DOLP, Dole Ocean Cargo Express) y 4 más de SIGLA 1.0 (SEAB, CSP, SVC y MLS, T74), cada una con su `sigla1_name` cuando SIGLA 1.0 la tiene. Todas nacen en `random`, salvo Chiquita Brands International (`CHQT`), en `linear` (T82). Si un código ya existe, aunque esté desactivado, no lo toca.
 
+### 5.6b `vessels` · `en código`
+
+Catálogo de naves (H57, 2026-12-14). Guarda el nombre y, si se conocen, el tipo, el número IMO y el call sign. No lleva naviera, porque una nave puede llevar carga de varias. La asignación (H17) la busca por su nombre o la crea (firstOrCreate) con `VesselCallRegistry`, y reactiva una desactivada. La migración `load_vessel_catalog` carga con `VesselSeeder` las naves de la tabla `naves` de SIGLA 1.0 que pasó el usuario el 2026-12-14, 28 de las 35. El usuario pidió omitir las que no cumplen las reglas del IMO o del call sign: REGAL BAY, MAERSK JALAN, AS CASPRIA, SEABOARD VOYAGER, ST. JOHN y AUTUMN STREAM, con 9 dígitos en el IMO o en el call sign, y VENTA, que no es una nave. Si llegan en una solicitud, la asignación las crea solo con su nombre.
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `id` | bigint PK | |
+| `name` | varchar(100) | UK (criterio 2). Se guarda sin espacios a los lados, con un solo espacio entre palabras y en mayúsculas (`Vessel::normalizeName`). |
+| `type` | varchar(20) (null) | Enum de PHP `VesselType`: `container`, `bulk` o `tanker`. Null en una nave que creó la asignación. |
+| `imo_number` | varchar(7) (null) | UK. Solo números, 7 dígitos. |
+| `call_sign` | varchar(7) (null) | Letras y números en mayúsculas, hasta 7, como lo forma la ITU (VRIJ7, 3EJH2). |
+| `timestamps`, `deleted_at` | | Desactivar = `deleted_at`. |
+
 ### 5.7 `providers` · `en código`
 
 Global (sin sucursal). Solo lo que pide H10; `cuenta_cte` y `detalle_servicio` del ER quedan fuera. `ProviderSeeder` carga AUTOSAFE SAC (RUC 20504292968), la marca de los modelos GPS de Hunter (H39, datos dados por el usuario el 2026-11-27); si el RUC ya existe, aunque esté desactivado, no lo toca.
@@ -1029,6 +1042,18 @@ Las secciones internas o externas cuyas series muestra un paso de verificación 
 | `verified_section_id` | bigint FK | Sección interna o externa (`certification_sections`). Solo se eligen las activas, pero se conserva una desactivada que el paso ya verificaba, hasta que el admin la quita (H33, criterio 8). Una sección enlazada aquí no se puede cambiar al tipo checkpoint. |
 
 El catálogo acordado (17 internas y 16 externas del documento «Proceso de certificación de contenedores» y 12 de checkpoint del video, con sus enlaces) lo carga la migración `load_certification_section_catalog`, porque el despliegue corre migraciones y no seeders (decisión del usuario del 2026-11-24). Llama a `CertificationSectionCatalogSeeder`, que no duplica una sección con el mismo nombre y tipo, y las pruebas automáticas la saltan.
+
+### 5.12d `shipping_report_sections` · `en código`
+
+Las secciones del reporte que pide la naviera (H61, 2026-12-14), con el nombre de su archivo («Damper1 Superior»). Cada una es una columna del reporte GWF (H59) y toma del kit de la asignación un dispositivo de su tipo: los dispositivos de un mismo tipo, por número de serie de menor a mayor, se reparten entre las secciones de ese tipo en su orden. No son secciones de inspección (5.12). La migración que crea la tabla carga las 19 secciones iniciales con `ShippingReportSectionSeeder` (criterio 7); las pruebas automáticas no la cargan.
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `id` | bigint PK | |
+| `name` | varchar(100) | UK, aunque la otra esté desactivada (criterio 2). |
+| `security_device_type_id` | bigint FK → `security_device_types.id` | El tipo que toma del kit. Solo se elige uno activo; la sección conserva el suyo si después se desactiva. |
+| `sort_order` | smallint unsigned (null) | Su lugar entre las activas, desde 1 y sin huecos (`ShippingReportSectionOrder`), como en 5.12. Es el orden de las columnas y del reparto. Null en una desactivada; una nueva o reactivada va al final. |
+| `timestamps`, `deleted_at` | | Desactivar = `deleted_at`, y sale del orden y del reporte. |
 
 ### 5.13 `carriers` · `en código`
 
@@ -1262,6 +1287,7 @@ Certificaciones de contenedores (H17). Se crean en la Asignación, desde Inspecc
 | `client` | varchar(255) (null) | El cliente (operador) de la solicitud, como lo manda SIGLA 1.0 (T58). |
 | `product` | varchar(255) (null) | El producto de la solicitud, como lo manda SIGLA 1.0 (T58). |
 | `shipping_line_id` | bigint FK → `shipping_lines.id` | La naviera de la solicitud, cuadrada con las navieras activas al buscarla: por `sigla1_name`, por nombre o código exactos, por el inicio del nombre y por el texto que contiene, solo si hay una única coincidencia. Si no, la elige el inspector y su elección queda en `sigla1_name`. Ya no se crean navieras al asignar (T74, 2026-11-23; antes se reactivaba o se creaba). |
+| `vessel_call_id` | bigint FK → `vessel_calls.id` (null) | El anuncio de la nave y el viaje de la solicitud, buscado o creado al asignar (H58, 2026-12-14). Null si la solicitud no trae nave o viaje, y en las asignaciones anteriores. |
 | `carrier_id` | bigint FK → `carriers.id` (null) | Buscado por RUC o creado (criterio 3). Null si SIGLA 1.0 no manda el RUC o la razón social. |
 | `driver_id` | bigint FK → `drivers.id` (null) | Buscado por DNI o creado, y enlazado con el transportista en `carrier_driver` (criterio 3). Null si SIGLA 1.0 no manda el DNI, el nombre o el brevete. |
 | `tractor_id` | bigint FK → `vehicles.id` (null) | Remolcador, buscado por placa o creado con `VehicleRegistry`. Null si falta la placa, la marca o la carrocería. |
@@ -1294,6 +1320,18 @@ Las reaperturas de una certificación cerrada (H19, criterio 7). Cada una guarda
 | `closed_at` | datetime | Cuándo se había cerrado. |
 | `closed_by` | bigint FK → `users.id` | Quién la había cerrado. |
 | `timestamps` | | `created_at` es la fecha y hora de la reapertura. |
+
+### 5.22c `vessel_calls` · `en código`
+
+Anuncios de nave (H58, 2026-12-14): la llegada de una nave en un viaje, con su ETA. En pantalla se dice siempre «anuncio de nave», para no confundirlo con el anuncio de ingreso de lotes (`security_device_announcements`). La asignación (H17) lo busca por nave y viaje o lo crea sin ETA (firstOrCreate), y la ETA se completa en la pantalla de anuncios, porque SIGLA 1.0 no la trae.
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `id` | bigint PK | |
+| `vessel_id` | bigint FK → `vessels.id` | UK junto con `voyage` (criterio 3). |
+| `voyage` | varchar(30) | El viaje, sin espacios y en mayúsculas (`VesselCall::normalizeVoyage`): `643 N` y `643N` son el mismo. |
+| `eta` | date (null) | Índice. Solo la fecha. Null en un anuncio que creó la asignación, hasta completarla. |
+| `timestamps` | | No se desactiva: uno sin certificaciones se puede borrar. |
 
 ### 5.23 `certification_steps` · `en código`
 

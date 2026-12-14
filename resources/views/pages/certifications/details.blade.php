@@ -16,6 +16,8 @@
         'Producto' => $value($certification->product),
         'Línea naviera' => $certification->shippingLine->name,
         'Booking' => $certification->booking,
+        'Nave y viaje' => $certification->vesselCall === null ? '—' : $certification->vesselCall->vessel->name.' · '.$certification->vesselCall->voyage,
+        'ETA' => $certification->vesselCall?->eta?->format('d/m/Y') ?? '—',
     ];
     $transport = [
         'Transportista' => $value($certification->carrier?->business_name),

@@ -36,6 +36,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $client
  * @property string|null $product
  * @property int $shipping_line_id
+ * @property int|null $vessel_call_id The vessel and voyage of the request (H58).
  * @property int|null $carrier_id
  * @property int|null $driver_id
  * @property int|null $tractor_id
@@ -54,6 +55,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read ShippingLine $shippingLine
+ * @property-read VesselCall|null $vesselCall
  * @property-read Carrier|null $carrier
  * @property-read Driver|null $driver
  * @property-read Vehicle|null $tractor
@@ -72,7 +74,7 @@ use Illuminate\Support\Carbon;
  * @property-read Reinspection|null $openReinspection
  */
 #[Fillable([
-    'source', 'gate_out_request_reference', 'booking', 'container', 'client', 'product', 'shipping_line_id', 'carrier_id', 'driver_id', 'tractor_id',
+    'source', 'gate_out_request_reference', 'booking', 'container', 'client', 'product', 'shipping_line_id', 'vessel_call_id', 'carrier_id', 'driver_id', 'tractor_id',
     'semi_trailer_id', 'kit_id', 'inspection_sheet_code', 'yard_zone_id', 'certified_by', 'started_at', 'closed_at', 'closed_by',
     'annulled_at', 'annulled_by', 'annulment_reason', 'kit_decision',
 ])]
@@ -105,6 +107,16 @@ class Certification extends Model
     public function shippingLine(): BelongsTo
     {
         return $this->belongsTo(ShippingLine::class)->withTrashed();
+    }
+
+    /**
+     * Get the vessel call of the request: its vessel, its voyage and its ETA (H58).
+     *
+     * @return BelongsTo<VesselCall, $this>
+     */
+    public function vesselCall(): BelongsTo
+    {
+        return $this->belongsTo(VesselCall::class);
     }
 
     /**

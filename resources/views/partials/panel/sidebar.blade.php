@@ -65,6 +65,13 @@
             'active' => request()->routeIs('intranet.gate-out-requests.*'),
         ],
         [
+            'name' => 'Anuncios',
+            'icon' => 'calendar',
+            'route' => route('intranet.vessel-calls.index'),
+            'can' => Permission::VesselCallsManage->value,
+            'active' => request()->routeIs('intranet.vessel-calls.*'),
+        ],
+        [
             'name' => 'Inspección',
             'icon' => 'clipboard',
             'active' => request()->routeIs('intranet.certifications.*', 'intranet.inspections.*'),
@@ -120,6 +127,13 @@
             'active' => request()->routeIs('intranet.shipping-lines.*'),
         ],
         [
+            'name' => 'Naves',
+            'icon' => 'navigation-2',
+            'route' => route('intranet.vessels.index'),
+            'can' => [Permission::VesselsManage->value, Permission::VesselsDeactivate->value],
+            'active' => request()->routeIs('intranet.vessels.*'),
+        ],
+        [
             'name' => 'Terceros',
             'icon' => 'book',
             'active' => request()->routeIs('intranet.providers.*', 'intranet.clients.*'),
@@ -167,11 +181,23 @@
             'active' => request()->routeIs('intranet.gps-device-models.*'),
         ],
         [
-            'name' => 'Secciones de certificación',
+            'name' => 'Secciones',
             'icon' => 'layers',
-            'route' => route('intranet.certification-sections.index'),
-            'can' => [Permission::CertificationSectionsManage->value, Permission::CertificationSectionsDeactivate->value],
-            'active' => request()->routeIs('intranet.certification-sections.*'),
+            'active' => request()->routeIs('intranet.certification-sections.*', 'intranet.shipping-report-sections.*'),
+            'submenu' => [
+                [
+                    'name' => 'Certificación',
+                    'route' => route('intranet.certification-sections.index'),
+                    'can' => [Permission::CertificationSectionsManage->value, Permission::CertificationSectionsDeactivate->value],
+                    'active' => request()->routeIs('intranet.certification-sections.*'),
+                ],
+                [
+                    'name' => 'Reporte naviera',
+                    'route' => route('intranet.shipping-report-sections.index'),
+                    'can' => [Permission::ShippingReportSectionsManage->value, Permission::ShippingReportSectionsDeactivate->value],
+                    'active' => request()->routeIs('intranet.shipping-report-sections.*'),
+                ],
+            ],
         ],
         [
             'name' => 'Transporte',

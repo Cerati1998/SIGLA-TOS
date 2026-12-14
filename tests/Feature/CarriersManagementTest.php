@@ -51,7 +51,7 @@ class CarriersManagementTest extends TestCase
 
         $this->get(route('intranet.carriers.index'))
             ->assertOk()
-            ->assertSeeInOrder(['Maestros', 'Secciones de certificación', 'Transporte', 'Transportistas', 'Configuración'])
+            ->assertSeeInOrder(['Maestros', 'Secciones', 'Certificación', 'Reporte naviera', 'Transporte', 'Transportistas', 'Configuración'])
             ->assertSee(route('intranet.carriers.index'))
             ->assertSeeText('20000000011')
             ->assertSeeText('Transportes Activos')
