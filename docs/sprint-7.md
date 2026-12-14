@@ -133,6 +133,7 @@ Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24
 
 ### Ajustes que vienen del Sprint 6
 - [ ] **T123** · Tablas que crecen con el tiempo. Pasar a la rule (Desde y Hasta, con los últimos 30 días al abrir) las tablas que ya existen: Asignaciones, Checkpoints, Despachos de kits y a granel, Kits y Anuncios de ingreso de lotes. Si va, también la lista de anuncios de nave (H58). Primero el usuario decide en este Sprint Planning si se hace y cómo se ven los pendientes de más de 30 días (acuerdo 3 propuesto); Retirados queda sin corte. Si no se hace, se descarta. Quién: Claude Code. 2 h. (Viene del Sprint 6.)
+  Decidido por el usuario el 2026-12-14 («procede con T123», opción A y «confirmado»): se hace, y lo pendiente sale siempre, aunque sea anterior al «Desde», si cumple los demás filtros. Pendiente es, en Asignaciones, lo que no está cerrado ni anulado (o está en reinspección); en Checkpoints, lo que no está cerrado; en Kits, Armando, Armado y Despachado; en Ingreso de lotes, el que tiene algún dispositivo Inactivo. Los despachos no tienen pendientes. Desde y Hasta reemplazan los filtros de un día y de semana. Diseño: «T123 · Filtro Desde y Hasta en las tablas que crecen», página «Plantillas base» del lienzo, aprobado por el usuario el 2026-12-14.
 
 ## Total estimado
 | Bloque | Tareas | Horas |

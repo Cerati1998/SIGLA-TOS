@@ -12,13 +12,11 @@ use App\Models\ShippingLine;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
-use Rappasoft\LaravelLivewireTables\Views\Filters\DateFilter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 use Throwable;
 
@@ -30,6 +28,14 @@ use Throwable;
 #[RequiresPermission(Permission::CertificationsView)]
 class CertificationsTable extends BaseTable
 {
+    /**
+     * Show the last 30 days at first (T123).
+     */
+    public function mount(): void
+    {
+        $this->showLastDays();
+    }
+
     /**
      * Configure the table.
      */
@@ -113,12 +119,9 @@ class CertificationsTable extends BaseTable
     public function filters(): array
     {
         return array_values(array_filter([
-            DateFilter::make('Fecha de asignación', 'started_on')
-                ->setInputAttributes(self::CONTROL_ATTRIBUTES)
-                ->filter(function (Builder $builder, string $value): void {
-                    $day = Carbon::parse($value, 'America/Lima');
-                    $builder->whereBetween('certifications.started_at', [$day->copy()->startOfDay()->utc(), $day->copy()->endOfDay()->utc()]);
-                }),
+            ...$this->dateRangeFilters('certifications.started_at', fn (Builder $certifications) => $certifications
+                ->whereNull('certifications.annulled_at')
+                ->where(fn (Builder $open) => $open->whereNull('certifications.closed_at')->orHas('openReinspection'))),
             SelectFilter::make('Línea naviera', 'shipping_line')
                 ->options(['' => 'Todas'] + ShippingLine::withTrashed()
                     ->whereIn('id', Certification::query()->select('shipping_line_id'))

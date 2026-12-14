@@ -20,6 +20,14 @@ use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 class KitDispatchesTable extends BaseTable
 {
     /**
+     * Show the last 30 days at first (T123).
+     */
+    public function mount(): void
+    {
+        $this->showLastDays();
+    }
+
+    /**
      * Configure the table.
      */
     public function configure(): void
@@ -88,7 +96,7 @@ class KitDispatchesTable extends BaseTable
     public function filters(): array
     {
         return [
-            $this->weekFilter('kit_dispatches.created_at'),
+            ...$this->dateRangeFilters('kit_dispatches.created_at'),
             SelectFilter::make('Trabajador que recibe', 'receiver')
                 ->options(['' => 'Todos'] + Worker::withTrashed()
                     ->whereIn('id', KitDispatch::query()->select('receiver_id'))

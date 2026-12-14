@@ -54,17 +54,20 @@ class CertificationConsultationTest extends TestCase
         $table->set('search', 'aaa111')->assertSeeText('ABCU1234567')->assertDontSeeText('TGHU5550123');
     }
 
-    public function test_the_list_is_filtered_by_date_shipping_line_inspector_and_status(): void
+    public function test_the_list_is_filtered_by_dates_shipping_line_inspector_and_status_and_a_pending_one_shows_before_desde(): void
     {
         $other = User::factory()->withAllPermissions()->create(['name' => 'Otro Inspector']);
         $seatrade = ShippingLine::factory()->create(['code' => 'SEAT']);
         $this->certification('ABCU1234567', ['started_at' => '2026-11-20 13:40:00'], closed: true);
         $this->certification('TGHU5550123', ['started_at' => '2026-11-19 15:00:00', 'shipping_line_id' => $seatrade->id, 'certified_by' => $other->id]);
 
-        $table = Livewire::actingAs($this->inspector)->test(CertificationsTable::class);
+        $table = Livewire::actingAs($this->inspector)->test(CertificationsTable::class)
+            ->assertSet('appliedFilters.from', now('America/Lima')->subDays(29)->toDateString());
 
-        $table->set('filterComponents.started_on', '2026-11-20')->assertSeeText('ABCU1234567')->assertDontSeeText('TGHU5550123');
-        $table->set('filterComponents.started_on', '')->set('filterComponents.shipping_line', (string) $seatrade->id)
+        $table->set('filterComponents.from', '')->set('filterComponents.until', '2026-11-19')->assertSeeText('TGHU5550123')->assertDontSeeText('ABCU1234567');
+        $table->set('filterComponents.until', '2026-11-20')->set('filterComponents.from', '2026-11-20')->assertSeeText('ABCU1234567')
+            ->assertSeeText('TGHU5550123');
+        $table->set('filterComponents.from', '')->set('filterComponents.until', '')->set('filterComponents.shipping_line', (string) $seatrade->id)
             ->assertSeeText('TGHU5550123')->assertDontSeeText('ABCU1234567');
         $table->set('filterComponents.shipping_line', '')->set('filterComponents.inspector', (string) $other->id)
             ->assertSeeText('TGHU5550123')->assertDontSeeText('ABCU1234567');

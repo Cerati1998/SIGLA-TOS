@@ -13,12 +13,10 @@ use App\Models\ShippingLine;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
-use Rappasoft\LaravelLivewireTables\Views\Filters\DateFilter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
 /**
@@ -29,6 +27,14 @@ use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 #[RequiresPermission(Permission::CheckpointsView)]
 class CheckpointsTable extends BaseTable
 {
+    /**
+     * Show the last 30 days at first (T123).
+     */
+    public function mount(): void
+    {
+        $this->showLastDays();
+    }
+
     /**
      * Configure the table.
      */
@@ -127,12 +133,7 @@ class CheckpointsTable extends BaseTable
     public function filters(): array
     {
         return array_values(array_filter([
-            DateFilter::make('Fecha del checkpoint', 'started_on')
-                ->setInputAttributes(self::CONTROL_ATTRIBUTES)
-                ->filter(function (Builder $builder, string $value): void {
-                    $day = Carbon::parse($value, 'America/Lima');
-                    $builder->whereBetween('checkpoints.created_at', [$day->copy()->startOfDay()->utc(), $day->copy()->endOfDay()->utc()]);
-                }),
+            ...$this->dateRangeFilters('checkpoints.created_at', fn (Builder $checkpoints) => $checkpoints->whereNull('checkpoints.closed_at')),
             SelectFilter::make('Línea naviera', 'shipping_line')
                 ->options(['' => 'Todas'] + ShippingLine::withTrashed()
                     ->whereIn('id', Certification::query()->has('checkpoint')->select('shipping_line_id'))

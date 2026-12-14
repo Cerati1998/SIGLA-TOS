@@ -36,7 +36,7 @@ class KitsListTest extends TestCase
             ->assertDontSeeText('KIT-000047');
     }
 
-    public function test_the_list_filters_the_kits_by_kit_type_shipping_line_week_and_status(): void
+    public function test_the_list_filters_the_kits_by_kit_type_shipping_line_dates_and_status_and_a_pending_kit_shows_before_desde(): void
     {
         $reeferKit = KitType::factory()->create(['name' => 'Kit de seguridad reefer']);
         $sealsKit = KitType::factory()->create(['name' => 'Kit de cambio de sellos']);
@@ -46,6 +46,7 @@ class KitsListTest extends TestCase
         Kit::factory()->for($reeferKit)->for($maersk)->create(['pouch_code' => 'KIT-000046', 'status' => KitStatus::Built]);
         Kit::factory()->for($sealsKit)->for($hapag)->create(['pouch_code' => 'KIT-000047', 'status' => KitStatus::Dispatched]);
         Kit::factory()->for($reeferKit)->for($maersk)->create(['pouch_code' => 'KIT-000048', 'status' => KitStatus::Built, 'created_at' => now()->subWeeks(3)]);
+        Kit::factory()->for($reeferKit)->for($maersk)->create(['pouch_code' => 'KIT-000049', 'status' => KitStatus::Used, 'created_at' => now()->subWeeks(3)]);
 
         Livewire::test(KitsTable::class)
             ->set('filterComponents.kit_type', (string) $sealsKit->id)
@@ -58,10 +59,11 @@ class KitsListTest extends TestCase
             ->assertDontSeeText('KIT-000047');
 
         Livewire::test(KitsTable::class)
-            ->set('filterComponents.week', now('America/Lima')->format('o-\WW'))
+            ->set('filterComponents.from', now('America/Lima')->subDays(6)->toDateString())
             ->assertSeeText('KIT-000046')
             ->assertSeeText('KIT-000047')
-            ->assertDontSeeText('KIT-000048');
+            ->assertSeeText('KIT-000048')
+            ->assertDontSeeText('KIT-000049');
 
         Livewire::test(KitsTable::class)
             ->set('filterComponents.status', KitStatus::Dispatched->value)

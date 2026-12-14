@@ -21,6 +21,14 @@ use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 class KitsTable extends BaseTable
 {
     /**
+     * Show the last 30 days at first (T123).
+     */
+    public function mount(): void
+    {
+        $this->showLastDays();
+    }
+
+    /**
      * Configure the table.
      */
     public function configure(): void
@@ -95,7 +103,7 @@ class KitsTable extends BaseTable
                 ->options(['' => 'Todas'] + ShippingLine::withTrashed()->orderBy('code')->pluck('code', 'id')->all())
                 ->setInputAttributes(self::CONTROL_ATTRIBUTES)
                 ->filter(fn (Builder $builder, string $value) => $builder->where('kits.shipping_line_id', (int) $value)),
-            $this->weekFilter('kits.created_at'),
+            ...$this->dateRangeFilters('kits.created_at', fn (Builder $kits) => $kits->whereIn('kits.status', [KitStatus::Building, KitStatus::Built, KitStatus::Dispatched])),
             SelectFilter::make('Estado', 'status')
                 ->options(['' => 'Todos'] + collect(KitStatus::cases())->mapWithKeys(fn (KitStatus $status): array => [$status->value => $status->label()])->all())
                 ->setInputAttributes(self::CONTROL_ATTRIBUTES)
