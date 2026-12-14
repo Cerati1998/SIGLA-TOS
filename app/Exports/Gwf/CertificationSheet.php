@@ -7,7 +7,8 @@ use Illuminate\Support\Collection;
 
 /**
  * The sheet CERTIFICACIÓN of the GWF template (H59): each unit with its request, its vessel call and every device the
- * certification left, before the reinspection of the checkpoint.
+ * certification left, before the reinspection of the checkpoint. As in the file of the company, the date of the
+ * inspection has its title in yellow with red letters, and the devices the reinspection broke are highlighted.
  *
  * @phpstan-import-type GwfRow from GwfReport
  * @phpstan-import-type DeviceColumns from GwfReport
@@ -44,6 +45,11 @@ class CertificationSheet extends GwfSheet
     }
 
     /**
+     * The columns before the devices: from the week to the date of the inspection.
+     */
+    private const int FIRST_DEVICE_COLUMN = 12;
+
+    /**
      * The date the unit left the depot and its shipper stay empty until H60 brings them (T140).
      */
     protected function cells(array $row, int $number): array
@@ -71,5 +77,21 @@ class CertificationSheet extends GwfSheet
             $certification->kit->pouch_code,
             $certification->certifier->name,
         ];
+    }
+
+    /**
+     * The title of the date of the inspection goes in yellow with red letters, as in the file of the company.
+     */
+    protected function headingStyle(string $heading): array
+    {
+        return $heading === 'F. inspección' ? GwfStyle::heading(GwfStyle::YELLOW, GwfStyle::RED) : parent::headingStyle($heading);
+    }
+
+    /**
+     * Highlight the devices the reinspection broke.
+     */
+    protected function highlightedColumns(array $row): array
+    {
+        return self::columnsOf($row['certified'], $this->deviceColumns, self::FIRST_DEVICE_COLUMN, $row['broken']);
     }
 }

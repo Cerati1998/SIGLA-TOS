@@ -5,6 +5,7 @@ namespace App\Exports;
 use App\Exports\Gwf\CertificationSheet;
 use App\Exports\Gwf\CheckpointSheet;
 use App\Exports\Gwf\ConditioningSheet;
+use App\Exports\Gwf\GwfStyle;
 use App\Exports\Gwf\SummarySheet;
 use App\Models\Certification;
 use App\Models\Company;
@@ -14,16 +15,18 @@ use App\Services\Reports\GwfReport;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\Export;
+use Maatwebsite\Excel\Concerns\WithDefaultStyles;
 use Maatwebsite\Excel\Concerns\WithMultipleSheets;
+use PhpOffice\PhpSpreadsheet\Style\Style;
 
 /**
  * The Excel file of the GWF template (H59): the summary by vessel call, the devices of the certification, the devices
  * after the checkpoint and the tapes of each unit, in four sheets, with the same filters as the report of
- * certifications (H55).
+ * certifications (H55), with the font of the file of the company.
  *
  * @phpstan-import-type GwfRow from GwfReport
  */
-class GwfReportExport implements Export, WithMultipleSheets
+class GwfReportExport implements Export, WithDefaultStyles, WithMultipleSheets
 {
     /**
      * @param  array<string, mixed>  $filters  the filters chosen in the preview
@@ -47,6 +50,16 @@ class GwfReportExport implements Export, WithMultipleSheets
             new CheckpointSheet($rows, $report->deviceColumns(), $title),
             new ConditioningSheet($rows, $report->tapeCount(), $title),
         ];
+    }
+
+    /**
+     * Write every sheet in the font of the file of the company.
+     *
+     * @return array<string, array<string, int|string>>
+     */
+    public function defaultStyles(Style $defaultStyle): array
+    {
+        return ['font' => ['name' => GwfStyle::FONT, 'size' => 10]];
     }
 
     /**
