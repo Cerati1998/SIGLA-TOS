@@ -29,6 +29,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 use Tests\TestCase;
 
 class GwfReportTest extends TestCase
@@ -95,10 +98,10 @@ class GwfReportTest extends TestCase
         $checkpointSheet = $this->sheet($sheets, CheckpointSheet::class);
         $conditioningSheet = $this->sheet($sheets, ConditioningSheet::class);
 
-        $this->assertSame(['REPORTE SEMANAL - MACROMAR LOGISTICS SAC'], $certificationSheet[0]);
-        $this->assertSame(['CERTIFICACIÓN CHIQUITA'], $certificationSheet[1]);
-        $this->assertNotContains('Precinto Aduana', $certificationSheet[3]);
-        $row = array_combine($certificationSheet[3], $certificationSheet[4]);
+        $this->assertSame(['', '', '', 'REPORTE SEMANAL - MACROMAR LOGISTICS SAC
+CERTIFICACIÓN CHIQUITA'], $certificationSheet[2]);
+        $this->assertNotContains('Precinto Aduana', $certificationSheet[4]);
+        $row = array_combine($certificationSheet[4], $certificationSheet[5]);
         $this->assertSame(43, $row['Semana']);
         $this->assertSame(['', ''], [$row['F. retiro'], $row['Embarcador']]);
         $this->assertSame(['MAERSK JALAN', '643N', '23/10/2026', 'MAERSK JALAN - 643N'], [$row['Nave'], $row['Viaje'], $row['ETA'], $row['Nave - viaje']]);
@@ -106,14 +109,51 @@ class GwfReportTest extends TestCase
         $this->assertSame(['', 'CSP3733112B', 'CSP3733113B'], [$row['SELLO DE NAVIERA (CBP)'], $row['Precinto Vacio candado'], $row['Precinto Retorno Full Candado']]);
         $this->assertSame(['Reinspección OK', 'WXG6414877', 'WXG6415778', 'SPJU019289'], [$row['Observación'], $row['Sellos rotos'], $row['Sellos nuevos'], $row['Funda']]);
 
-        $after = array_combine($checkpointSheet[3], $checkpointSheet[4]);
+        $after = array_combine($checkpointSheet[4], $checkpointSheet[5]);
         $this->assertSame(['WXG6414878', 'WXG6415778'], [$after['Damper1 Superior'], $after['Damper1 Inferior']]);
         $this->assertSame(['Reinspección OK', 'Sin novedad'], [$after['Observación'], $after['Comentario']]);
 
         $this->assertStringStartsWith('PK', Excel::raw(new GwfReportExport(self::FILTERS), \Maatwebsite\Excel\Excel::XLSX));
 
-        $this->assertSame(['Contenedor', 'Nave - viaje', 'Fecha', 'CINTA1', 'CINTA2', 'CINTA3'], $conditioningSheet[3]);
-        $this->assertSame(['MCDU1104565', 'MAERSK JALAN - 643N', '17/10/2026 12:52', 'WXG6414877', 'WXG6414878', ''], $conditioningSheet[4]);
+        $this->assertSame(['Contenedor', 'Nave - viaje', 'Fecha', 'CINTA1', 'CINTA2', 'CINTA3'], $conditioningSheet[4]);
+        $this->assertSame(['MCDU1104565', 'MAERSK JALAN - 643N', '17/10/2026 12:52', 'WXG6414877', 'WXG6414878', ''], $conditioningSheet[5]);
+    }
+
+    public function test_the_file_has_the_logo_the_colors_and_the_highlights_of_the_file_of_the_company(): void
+    {
+        $jalan = VesselCall::factory()->create(['vessel_id' => Vessel::factory()->create(['name' => 'MAERSK JALAN'])->id, 'voyage' => '643N']);
+        $certification = $this->certification('MCDU1104565', '2026-10-17 17:52:00', $jalan, [$this->tape->id => ['WXG6414877', 'WXG6414878']]);
+        $checkpoint = Checkpoint::factory()->closed()->create(['certification_id' => $certification->id]);
+        $this->replace($certification, 'WXG6414877', 'WXG6415778', Reinspection::factory()->create(['checkpoint_id' => $checkpoint->id, 'closed_at' => now()]));
+        $path = tempnam(sys_get_temp_dir(), 'gwf');
+        file_put_contents($path, Excel::raw(new GwfReportExport(self::FILTERS), \Maatwebsite\Excel\Excel::XLSX));
+
+        $spreadsheet = IOFactory::load($path);
+        unlink($path);
+
+        foreach ($spreadsheet->getAllSheets() as $sheet) {
+            $this->assertCount(1, $sheet->getDrawingCollection(), $sheet->getTitle());
+            $this->assertFalse($sheet->getShowGridlines(), $sheet->getTitle());
+        }
+
+        $certificationSheet = $spreadsheet->getSheetByNameOrThrow('CERTIFICACIÓN');
+        $this->assertSame('Aptos Narrow', $certificationSheet->getStyle('C6')->getFont()->getName());
+        $this->assertContains('D3:H3', $certificationSheet->getMergeCells());
+        $this->assertSame('D6', $certificationSheet->getFreezePane());
+        $this->assertSame(['Contenedor', '156082', 'FFFFFF'], $this->heading($certificationSheet, 'C5'));
+        $this->assertSame(['F. inspección', 'FFFF00', 'FF0000'], $this->heading($certificationSheet, 'L5'));
+        $this->assertSame(['WXG6414877', 'FFFF00'], [$certificationSheet->getCell('M6')->getValue(), $certificationSheet->getStyle('M6')->getFill()->getStartColor()->getRGB()]);
+        $this->assertSame(Fill::FILL_NONE, $certificationSheet->getStyle('N6')->getFill()->getFillType());
+
+        $checkpointSheet = $spreadsheet->getSheetByNameOrThrow('CHECK POINT');
+        $this->assertSame(['Contenedor', '00B0F0', '000000'], $this->heading($checkpointSheet, 'C5'));
+        $this->assertSame(['F. checkpoint', 'AF5525', 'FFFFFF'], $this->heading($checkpointSheet, 'E5'));
+        $this->assertSame(['Damper1 Superior', 'A02B93', 'FFFFFF'], $this->heading($checkpointSheet, 'H5'));
+        $this->assertSame(['WXG6415778', 'FFFF00'], [$checkpointSheet->getCell('I6')->getValue(), $checkpointSheet->getStyle('I6')->getFill()->getStartColor()->getRGB()]);
+
+        $summarySheet = $spreadsheet->getSheetByNameOrThrow('Resumen');
+        $this->assertSame(['Nave - viaje', '002060', 'FFFFFF'], $this->heading($summarySheet, 'A6'));
+        $this->assertSame(['Total general', '002060', 'FFFFFF'], $this->heading($summarySheet, 'A8'));
     }
 
     public function test_the_summary_counts_the_units_of_each_call_by_observation(): void
@@ -127,8 +167,11 @@ class GwfReportTest extends TestCase
         $summary = $this->sheet((new GwfReportExport(self::FILTERS))->sheets(), SummarySheet::class);
 
         $this->assertSame([
-            ['REPORTE GWF'],
-            [],
+            [''],
+            [''],
+            ['', 'REPORTE GWF'],
+            [''],
+            [''],
             ['Nave - viaje', 'Observación', 'Contenedores'],
             ['MAERSK JALAN - 643N', 'Checkpoint OK', 1],
             ['', 'Sin checkpoint', 2],
@@ -220,6 +263,18 @@ class GwfReportTest extends TestCase
             'serial_number' => $serialNumber,
             'security_device_lot_id' => SecurityDeviceLot::factory()->create(['security_device_type_id' => $typeId])->id,
         ]);
+    }
+
+    /**
+     * Get the text, the fill and the color of the letters of the title of a column.
+     *
+     * @return array{string, string, string}
+     */
+    private function heading(Worksheet $sheet, string $coordinate): array
+    {
+        $style = $sheet->getStyle($coordinate);
+
+        return [(string) $sheet->getCell($coordinate)->getValue(), $style->getFill()->getStartColor()->getRGB(), $style->getFont()->getColor()->getRGB()];
     }
 
     /**
