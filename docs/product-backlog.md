@@ -980,6 +980,7 @@ Cambios frente a la planilla, decididos por el usuario el 2026-12-10: el Inspect
   5. Hay una lista de anuncios, ordenada por ETA, de la más reciente a la más antigua, que se puede buscar por nave o viaje. Cada fila dice cuántas certificaciones tiene enlazadas.
   6. **Al asignar una certificación (H17)**, con la nave ya enlazada (H57), el anuncio se busca por la nave y el viaje que trae la solicitud de retiro (`viaje_booking`). Si existe, la certificación se enlaza a él; si no, se crea solo, sin ETA (firstOrCreate), en la misma transacción de la asignación (H17, criterio 4). Si la solicitud no trae nave o viaje, la certificación queda sin anuncio.
   7. Un anuncio sin ETA se marca «Sin ETA» en la lista, para completarla.
+  7b. **Semana:** cada anuncio muestra su número de semana, que se calcula solo con la ETA: es la semana del año de esa fecha, la misma del reporte GWF (H59, suposición 4); la ETA del 23 de octubre de 2026 es la semana 43. Va como columna en la lista y como campo de solo lectura junto a la ETA en el modal, y cambia apenas cambia la ETA. Sin ETA no hay semana. No se guarda: se calcula (pedido del usuario del 2026-12-14, al revisar el diseño).
   8. El detalle de la certificación (H20) muestra la nave, el viaje y la ETA de su anuncio.
   9. La pantalla se usa bien desde el celular.
   10. La ven y la usan los roles con su permiso de H24, que llega con su propia migración.
