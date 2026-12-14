@@ -26,7 +26,7 @@ Registra el único nombre en inglés de cada término del negocio sin traducció
 | Embarcador | `shipper` | Dueño de la carga, cliente de la naviera (H05). Desde H60 tiene su catálogo, tabla `shippers` (2026-12-14). |
 | Nave | `vessel` | Buque que lleva la carga; catálogo `vessels` (H57, aprobado por el usuario el 2026-12-14). |
 | Número IMO | `imo_number` | Número de 7 dígitos que identifica a una nave (H57, 2026-12-14). |
-| Call sign | `call_sign` | Señal de llamada de la nave; en SIGLA, solo números (H57, 2026-12-14). |
+| Call sign | `call_sign` | Señal de llamada de la nave, con letras y números, como la forma la ITU (H57, 2026-12-14). |
 | Tipo de nave | `VesselType` | Enum: `container`, `bulk` y `tanker`, en pantalla Container, Bulk y Tanker (H57, 2026-12-14). |
 | Viaje (de la nave) | `voyage` | Número del viaje de una nave, como 643N (H58, aprobado por el usuario el 2026-12-14). |
 | Anuncio de nave | `vessel_call` | La llegada de una nave en un viaje, con su ETA; tabla `vessel_calls` (H58, aprobado por el usuario el 2026-12-14). En pantalla se dice siempre «anuncio de nave», para no confundirlo con el anuncio de ingreso de lotes. |

@@ -22,7 +22,7 @@ class VesselFactory extends Factory
             'name' => Vessel::normalizeName(fake()->unique()->lastName().' '.fake()->randomElement(['STAR', 'EXPRESS', 'JALAN', 'BAY', 'TRADER'])),
             'type' => fake()->randomElement(VesselType::cases()),
             'imo_number' => fake()->unique()->numerify('9######'),
-            'call_sign' => fake()->numerify('#######'),
+            'call_sign' => fake()->bothify('?#??#'),
         ];
     }
 

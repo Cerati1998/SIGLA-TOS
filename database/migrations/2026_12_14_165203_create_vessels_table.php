@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('name', 100)->unique();
             $table->string('type', 20)->nullable();
             $table->string('imo_number', 7)->nullable()->unique();
-            $table->string('call_sign', 10)->nullable();
+            $table->string('call_sign', 7)->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

@@ -891,7 +891,7 @@ Catálogo de naves (H57, 2026-12-14). Guarda el nombre y, si se conocen, el tipo
 | `name` | varchar(100) | UK (criterio 2). Se guarda sin espacios a los lados, con un solo espacio entre palabras y en mayúsculas (`Vessel::normalizeName`). |
 | `type` | varchar(20) (null) | Enum de PHP `VesselType`: `container`, `bulk` o `tanker`. Null en una nave que creó la asignación. |
 | `imo_number` | varchar(7) (null) | UK. Solo números, 7 dígitos. |
-| `call_sign` | varchar(10) (null) | Solo números, hasta 10 dígitos. |
+| `call_sign` | varchar(7) (null) | Letras y números en mayúsculas, hasta 7, como lo forma la ITU (VRIJ7, 3EJH2). |
 | `timestamps`, `deleted_at` | | Desactivar = `deleted_at`. |
 
 ### 5.7 `providers` · `en código`

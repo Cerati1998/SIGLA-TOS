@@ -21,7 +21,7 @@ use Illuminate\Support\Collection;
  * @property string $name
  * @property VesselType|null $type
  * @property string|null $imo_number Only digits, 7 of them; it does not repeat.
- * @property string|null $call_sign Only digits.
+ * @property string|null $call_sign Letters and digits in capitals, up to 7, as the ITU forms it.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
