@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\VesselType;
 use Database\Factories\VesselFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,17 +13,21 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * A vessel of the catalog (H57), known only by its name. SIGLA 1.0 sends it with each gate out request, and the
- * assignment registers it when it is not in the catalog yet.
+ * A vessel of the catalog (H57), known by its name, with its kind, its IMO number and its call sign when they are
+ * known. SIGLA 1.0 sends only its name with each gate out request, and the assignment registers it with that name when
+ * it is not in the catalog yet.
  *
  * @property int $id
  * @property string $name
+ * @property VesselType|null $type
+ * @property string|null $imo_number Only digits, 7 of them; it does not repeat.
+ * @property string|null $call_sign Only digits.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property Carbon|null $deleted_at
  * @property-read Collection<int, VesselCall> $calls
  */
-#[Fillable(['name'])]
+#[Fillable(['name', 'type', 'imo_number', 'call_sign'])]
 class Vessel extends Model
 {
     /** @use HasFactory<VesselFactory> */
@@ -35,6 +40,18 @@ class Vessel extends Model
     public static function normalizeName(string $name): string
     {
         return mb_strtoupper((string) preg_replace('/\s+/u', ' ', trim($name)));
+    }
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'type' => VesselType::class,
+        ];
     }
 
     /**

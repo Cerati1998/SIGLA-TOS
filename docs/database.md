@@ -883,12 +883,15 @@ Los datos de facturación solo se guardan: SIGLA no factura todavía y ningún p
 
 ### 5.6b `vessels` · `en código`
 
-Catálogo de naves (H57, 2026-12-14). Solo guarda el nombre: una nave no lleva código, ni número IMO, ni naviera, porque puede llevar carga de varias navieras. La asignación (H17) la busca por su nombre o la crea (firstOrCreate) con `VesselCallRegistry`, y reactiva una desactivada.
+Catálogo de naves (H57, 2026-12-14). Guarda el nombre y, si se conocen, el tipo, el número IMO y el call sign. No lleva naviera, porque una nave puede llevar carga de varias. La asignación (H17) la busca por su nombre o la crea (firstOrCreate) con `VesselCallRegistry`, y reactiva una desactivada.
 
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `id` | bigint PK | |
 | `name` | varchar(100) | UK (criterio 2). Se guarda sin espacios a los lados, con un solo espacio entre palabras y en mayúsculas (`Vessel::normalizeName`). |
+| `type` | varchar(20) (null) | Enum de PHP `VesselType`: `container`, `bulk` o `tanker`. Null en una nave que creó la asignación. |
+| `imo_number` | varchar(7) (null) | UK. Solo números, 7 dígitos. |
+| `call_sign` | varchar(10) (null) | Solo números, hasta 10 dígitos. |
 | `timestamps`, `deleted_at` | | Desactivar = `deleted_at`. |
 
 ### 5.7 `providers` · `en código`

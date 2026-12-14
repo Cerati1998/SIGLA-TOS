@@ -393,24 +393,25 @@ Cambios frente a la planilla, decididos por el usuario el 2026-12-10: el Inspect
 **H57 · Gestionar naves** (pedida por el usuario el 2026-12-14, al planificar el Sprint 7; cambia H17)
 - Como usuario de la intranet, quiero un catálogo de naves que se llene solo al asignar una certificación, para agrupar y filtrar por nave las certificaciones y sus reportes (H58 y H59).
 - Criterios de aceptación:
-  1. Se crea una nave con su nombre, por ejemplo MAERSK JALAN.
+  1. Se crea una nave con su nombre, por ejemplo MAERSK JALAN, y, si se conocen, su tipo, su número IMO y su call sign (pedido del usuario del 2026-12-14, al revisar el diseño). El tipo se elige entre Container, Bulk y Tanker. El nombre es obligatorio; los otros tres son opcionales, porque la asignación crea la nave solo con su nombre (criterio 6).
   2. No se pueden crear dos naves con el mismo nombre, aunque una esté desactivada. El nombre se guarda sin espacios a los lados, con un solo espacio entre palabras y en mayúsculas, así `Maersk  Jalan` y `MAERSK JALAN` son la misma nave.
-  3. Se edita el nombre de una nave.
+  3. Se editan el nombre, el tipo, el número IMO y el call sign de una nave, con las mismas reglas.
   4. Una nave se desactiva en vez de borrarla, con Soft Deletes, y se reactiva desde la lista. Una desactivada no aparece para elegir, pero se conserva en lo que ya existe.
-  5. Hay una lista de naves, ordenada por nombre, que se puede buscar por nombre y filtrar por estado.
+  5. Hay una lista de naves, ordenada por nombre, con su tipo, su número IMO y su call sign, que se puede buscar por nombre o número IMO y filtrar por estado. Lo que falta se ve «—».
   6. **Al asignar una certificación (H17)**, la nave que trae la solicitud de retiro de SIGLA 1.0 (`nave_booking`) se busca en el catálogo por su nombre, escrito como en el criterio 2. Si existe, se enlaza; si no, se crea sola (firstOrCreate), dentro de la misma transacción de la asignación (H17, criterio 4). Si la solicitud no trae nave, la asignación sigue sin ella.
   7. La pantalla se usa bien desde el celular.
   8. La ven y la usan los roles con su permiso de H24, que llega con su propia migración.
+  9. El número IMO y el call sign solo admiten números, y se validan en el navegador (Alpine) y en el servidor, con el error junto al campo. El número IMO tiene 7 dígitos y no se repite en otra nave; el call sign tiene hasta 10 dígitos.
 - Pedido del usuario del 2026-12-14: al importar la solicitud, la nave se comporta como la línea naviera, «es decir firstOrCreate». Precisión de Claude Code: desde T74 (2026-11-23) la naviera ya no se crea al asignar, sino que se cuadra con la maestra o la elige el inspector; la nave sigue la regla anterior de la naviera, la de crearse sola si no existe (H17, decisión del 2026-11-17).
 - En el menú va en el grupo «Maestros», debajo de Líneas navieras (suposición por confirmar).
 - Suposiciones (propuestas de Claude Code, aceptadas por el usuario el 2026-12-14: «procede con implementar el sprint 7 con lo expuesto»):
-  1. **Solo el nombre.** La nave no lleva código, ni número IMO, ni naviera: una misma nave puede llevar carga de varias navieras.
+  1. **Sin naviera.** La nave no lleva código ni naviera: una misma nave puede llevar carga de varias navieras. (Al revisar el diseño, el 2026-12-14, el usuario sumó el tipo, el número IMO y el call sign: ver criterio 1.)
   2. **Nave desactivada al asignar:** se enlaza igual y se reactiva, como hacía la naviera antes de T74.
   3. **Quién la usa:** el Administrador y el Supervisor, como las demás maestras de H24.
   4. **Asignaciones anteriores:** SIGLA 2.0 todavía no se usa en producción, así que ninguna asignación real queda sin nave; las de la base local sí quedan sin nave (aclarado por el usuario el 2026-12-14). No se vuelve a consultar SIGLA 1.0 para completarlas.
   5. **Diseño:** la lista y su modal parten de la plantilla «Lista con tabla» y del diseño de H31, pero van al lienzo y se aprueban antes de construir, como pide la rule «Diseño en el lienzo» (corrige la propuesta inicial de construir sin diseño propio, como H09).
 - Término nuevo para el glosario: nave → `vessel` (tabla `vessels`), aceptado con las suposiciones.
-- Fuera: pasar las naves de SIGLA 1.0, el número IMO y los datos técnicos de la nave.
+- Fuera: pasar las naves de SIGLA 1.0 y los demás datos técnicos de la nave (bandera, eslora, capacidad).
 - Depende de: H09, H17 y H24. La necesitan H58 y H59.
 
 **H60 · Gestionar embarcadores** (pedida por el usuario el 2026-12-14, al planificar el Sprint 7; cambia H17)
