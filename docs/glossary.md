@@ -24,6 +24,12 @@ Registra el único nombre en inglés de cada término del negocio sin traducció
 | Solicitud de retiro | `gate_out_request` | Solicitud de SIGLA 1.0 que se consulta por booking y contenedor (H05). Su número es `reference`. |
 | Cliente (operador) | `client` | Operador de la solicitud de retiro (H05). |
 | Embarcador | `shipper` | Dueño de la carga, cliente de la naviera (H05). |
+| Nave | `vessel` | Buque que lleva la carga; catálogo `vessels` (H57, aprobado por el usuario el 2026-12-14). |
+| Número IMO | `imo_number` | Número de 7 dígitos que identifica a una nave (H57, 2026-12-14). |
+| Call sign | `call_sign` | Señal de llamada de la nave, con letras y números, como la forma la ITU (H57, 2026-12-14). |
+| Tipo de nave | `VesselType` | Enum: `container`, `bulk` y `tanker`, en pantalla Container, Bulk y Tanker (H57, 2026-12-14). |
+| Viaje (de la nave) | `voyage` | Número del viaje de una nave, como 643N (H58, aprobado por el usuario el 2026-12-14). |
+| Anuncio de nave | `vessel_call` | La llegada de una nave en un viaje, con su ETA; tabla `vessel_calls` (H58, aprobado por el usuario el 2026-12-14). En pantalla se dice siempre «anuncio de nave», para no confundirlo con el anuncio de ingreso de lotes. |
 | Brevete | `license` | Licencia de conducir. En los conductores locales es el DNI con una letra delante (H05). |
 | Carrocería | `body` | Tipo de carrocería del vehículo que trae SIGLA 1.0, como REMOLCADOR o PLATAFORMA (H05). |
 | Activado para despacho | `activated_at`, `activated_by` | Marca de un dispositivo de seguridad, aparte de su estado, que se pone cuando la naviera confirma su activación: cuándo y quién lo activó (H29). |
@@ -35,6 +41,7 @@ Registra el único nombre en inglés de cada término del negocio sin traducció
 | Foto (de una sección) | `certification_photo` | Foto de un paso, con su miniatura (H18, aprobado por el usuario el 2026-11-20). |
 | Reapertura | `certification_reopening` | Volver a abrir una certificación cerrada, con su motivo (H19, aprobado por el usuario el 2026-11-20). |
 | Sección de checkpoint | `checkpoint` | Tercer tipo de sección del catálogo, junto a interna y externa, en `CertificationSectionType`. No lleva dispositivos propios (H33, aprobado por el usuario el 2026-11-24). |
+| Sección de reporte naviera | `shipping_report_section` | Columna del reporte que pide la naviera (H59), con su nombre en el archivo de la naviera («Damper1 Superior») y el tipo de dispositivo que toma del kit; tabla `shipping_report_sections`. No es una sección de inspección (H11) (H61, pedido por el usuario el 2026-12-14). |
 | Qué pide el paso (del checkpoint) | `checkpoint_kind` (`photos`, `verification`) | Si el paso pide fotos o verifica series. Enum `CheckpointSectionKind` (H33, aprobado por el usuario el 2026-11-24). |
 | Secciones que verifica | `certification_section_verifications` | Secciones internas o externas cuyas series muestra un paso de verificación. Relación `verifiedSections` (H33, aprobado por el usuario el 2026-11-24). |
 | Checkpoint | `checkpoint` | Tabla `checkpoints`. Uno por certificación: nace la primera vez que alguien abre la unidad y guarda la foto del contenedor, las observaciones y quién lo cerró y cuándo (H34, aprobado por el usuario el 2026-11-24). |
