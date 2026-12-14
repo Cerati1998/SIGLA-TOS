@@ -43,6 +43,9 @@ class CheckpointSheet extends GwfSheet
         ];
     }
 
+    /**
+     * The date the unit left the depot stays empty until H60 brings it (T140).
+     */
     protected function cells(array $row, int $number): array
     {
         $certification = $row['certification'];
@@ -50,7 +53,7 @@ class CheckpointSheet extends GwfSheet
 
         return [
             $number,
-            self::dateTime($certification->dispatched_at),
+            '',
             $certification->container,
             $row['group'],
             self::dateTime($checkpoint?->created_at, 'd/m/Y'),

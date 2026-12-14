@@ -23,14 +23,13 @@ Registra el único nombre en inglés de cada término del negocio sin traducció
 | Guía (de remisión) | `dispatch_number` | Número de la guía con que llegó el lote (H07). |
 | Solicitud de retiro | `gate_out_request` | Solicitud de SIGLA 1.0 que se consulta por booking y contenedor (H05). Su número es `reference`. |
 | Cliente (operador) | `client` | Operador de la solicitud de retiro (H05). |
-| Embarcador | `shipper` | Dueño de la carga, cliente de la naviera (H05). Desde H60 tiene su catálogo, tabla `shippers` (2026-12-14). |
+| Embarcador | `shipper` | Dueño de la carga, cliente de la naviera (H05). |
 | Nave | `vessel` | Buque que lleva la carga; catálogo `vessels` (H57, aprobado por el usuario el 2026-12-14). |
 | Número IMO | `imo_number` | Número de 7 dígitos que identifica a una nave (H57, 2026-12-14). |
 | Call sign | `call_sign` | Señal de llamada de la nave, con letras y números, como la forma la ITU (H57, 2026-12-14). |
 | Tipo de nave | `VesselType` | Enum: `container`, `bulk` y `tanker`, en pantalla Container, Bulk y Tanker (H57, 2026-12-14). |
 | Viaje (de la nave) | `voyage` | Número del viaje de una nave, como 643N (H58, aprobado por el usuario el 2026-12-14). |
 | Anuncio de nave | `vessel_call` | La llegada de una nave en un viaje, con su ETA; tabla `vessel_calls` (H58, aprobado por el usuario el 2026-12-14). En pantalla se dice siempre «anuncio de nave», para no confundirlo con el anuncio de ingreso de lotes. |
-| Fecha de retiro | `dispatched_at` | Cuándo salió la unidad del depósito, `fecha_despacho` de SIGLA 1.0 (H60). |
 | Brevete | `license` | Licencia de conducir. En los conductores locales es el DNI con una letra delante (H05). |
 | Carrocería | `body` | Tipo de carrocería del vehículo que trae SIGLA 1.0, como REMOLCADOR o PLATAFORMA (H05). |
 | Activado para despacho | `activated_at`, `activated_by` | Marca de un dispositivo de seguridad, aparte de su estado, que se pone cuando la naviera confirma su activación: cuándo y quién lo activó (H29). |

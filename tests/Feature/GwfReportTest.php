@@ -66,7 +66,6 @@ class GwfReportTest extends TestCase
     {
         $jalan = VesselCall::factory()->create(['vessel_id' => Vessel::factory()->create(['name' => 'MAERSK JALAN'])->id, 'voyage' => '643N', 'eta' => '2026-10-23']);
         $certification = $this->certification('MCDU1104565', '2026-10-17 17:52:00', $jalan, ['WXG6414877', 'WXG6414878']);
-        $certification->update(['dispatched_at' => '2026-10-17 18:06:00']);
         $checkpoint = Checkpoint::factory()->closed()->create(['certification_id' => $certification->id, 'observations' => 'Sin novedad']);
         $reinspection = Reinspection::factory()->create(['checkpoint_id' => $checkpoint->id, 'closed_at' => now()]);
         $this->replace($certification, 'WXG6414877', 'WXG6415778', $reinspection);
@@ -82,7 +81,7 @@ class GwfReportTest extends TestCase
         $headings = $certificationSheet[3];
         $row = array_combine($headings, $certificationSheet[4]);
         $this->assertSame(43, $row['Semana']);
-        $this->assertSame('17/10/2026 13:06', $row['F. retiro']);
+        $this->assertSame(['', ''], [$row['F. retiro'], $row['Embarcador']]);
         $this->assertSame(['MAERSK JALAN', '643N', '23/10/2026', 'MAERSK JALAN - 643N'], [$row['Nave'], $row['Viaje'], $row['ETA'], $row['Nave - viaje']]);
         $this->assertSame(['WXG6414877', 'WXG6414878'], [$row['Evaporadores cerrados · Cinta 1'], $row['Evaporadores cerrados · Cinta 2']]);
         $this->assertSame(['Reinspección OK', 'WXG6414877', 'WXG6415778'], [$row['Observación'], $row['Sellos rotos'], $row['Sellos nuevos']]);

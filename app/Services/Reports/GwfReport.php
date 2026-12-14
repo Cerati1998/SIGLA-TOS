@@ -106,7 +106,7 @@ class GwfReport
         return $this->report->filtered($filters)
             ->setEagerLoads([])
             ->with([
-                'shippingLine', 'vesselCall.vessel', 'shipper', 'tractor', 'driver', 'certifier', 'kit',
+                'shippingLine', 'vesselCall.vessel', 'tractor', 'driver', 'certifier', 'kit',
                 'steps.section', 'steps.devices.lot.securityDeviceType',
                 'replacements.removedDevice.lot.securityDeviceType', 'replacements.installedDevice',
                 'checkpoint.steps.marks', 'checkpoint.reinspections',

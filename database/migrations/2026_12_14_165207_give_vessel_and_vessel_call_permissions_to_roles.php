@@ -9,16 +9,13 @@ use Spatie\Permission\PermissionRegistrar;
 return new class extends Migration
 {
     /**
-     * The permissions of the vessels (H57), the shippers (H60) and the vessel calls (H58), for the administrator and the
-     * supervisor, as the other master data (assumption accepted by the user on 2026-12-14).
+     * The permissions of the vessels (H57) and the vessel calls (H58), for the administrator and the supervisor, as the other master data (assumption accepted by the user on 2026-12-14).
      *
      * @var list<Permission>
      */
     private const array PERMISSIONS = [
         Permission::VesselsManage,
         Permission::VesselsDeactivate,
-        Permission::ShippersManage,
-        Permission::ShippersDeactivate,
         Permission::VesselCallsManage,
     ];
 

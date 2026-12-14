@@ -35,10 +35,8 @@ use Illuminate\Support\Carbon;
  * @property string $container
  * @property string|null $client
  * @property string|null $product
- * @property Carbon|null $dispatched_at When the unit left the depot, as SIGLA 1.0 sends it (H60).
  * @property int $shipping_line_id
  * @property int|null $vessel_call_id The vessel and voyage of the request (H58).
- * @property int|null $shipper_id The owner of the cargo (H60).
  * @property int|null $carrier_id
  * @property int|null $driver_id
  * @property int|null $tractor_id
@@ -58,7 +56,6 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property-read ShippingLine $shippingLine
  * @property-read VesselCall|null $vesselCall
- * @property-read Shipper|null $shipper
  * @property-read Carrier|null $carrier
  * @property-read Driver|null $driver
  * @property-read Vehicle|null $tractor
@@ -77,7 +74,7 @@ use Illuminate\Support\Carbon;
  * @property-read Reinspection|null $openReinspection
  */
 #[Fillable([
-    'source', 'gate_out_request_reference', 'booking', 'container', 'client', 'product', 'dispatched_at', 'shipping_line_id', 'vessel_call_id', 'shipper_id', 'carrier_id', 'driver_id', 'tractor_id',
+    'source', 'gate_out_request_reference', 'booking', 'container', 'client', 'product', 'shipping_line_id', 'vessel_call_id', 'carrier_id', 'driver_id', 'tractor_id',
     'semi_trailer_id', 'kit_id', 'inspection_sheet_code', 'yard_zone_id', 'certified_by', 'started_at', 'closed_at', 'closed_by',
     'annulled_at', 'annulled_by', 'annulment_reason', 'kit_decision',
 ])]
@@ -94,7 +91,6 @@ class Certification extends Model
     protected function casts(): array
     {
         return [
-            'dispatched_at' => 'datetime',
             'started_at' => 'datetime',
             'closed_at' => 'datetime',
             'annulled_at' => 'datetime',
@@ -121,16 +117,6 @@ class Certification extends Model
     public function vesselCall(): BelongsTo
     {
         return $this->belongsTo(VesselCall::class);
-    }
-
-    /**
-     * Get the shipper of the request, even if it was deactivated afterwards (H60).
-     *
-     * @return BelongsTo<Shipper, $this>
-     */
-    public function shipper(): BelongsTo
-    {
-        return $this->belongsTo(Shipper::class)->withTrashed();
     }
 
     /**

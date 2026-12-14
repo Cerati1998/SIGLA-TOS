@@ -43,6 +43,9 @@ class CertificationSheet extends GwfSheet
         ];
     }
 
+    /**
+     * The date the unit left the depot and its shipper stay empty until H60 brings them (T140).
+     */
     protected function cells(array $row, int $number): array
     {
         $certification = $row['certification'];
@@ -50,10 +53,10 @@ class CertificationSheet extends GwfSheet
 
         return [
             $call?->eta?->isoWeek() ?? '',
-            self::dateTime($certification->dispatched_at),
+            '',
             $certification->container,
             $certification->booking,
-            $certification->shipper->business_name ?? '',
+            '',
             $certification->tractor->plate ?? '',
             $certification->driver->full_name ?? '',
             $call->vessel->name ?? '',
