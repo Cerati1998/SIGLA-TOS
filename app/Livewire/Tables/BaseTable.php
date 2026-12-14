@@ -2,18 +2,25 @@
 
 namespace App\Livewire\Tables;
 
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Rappasoft\LaravelLivewireTables\DataTableComponent;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
-use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
+use Rappasoft\LaravelLivewireTables\Views\Filters\DateFilter;
 
 abstract class BaseTable extends DataTableComponent
 {
     /**
-     * How many weeks back a week filter offers.
+     * How many days a table that grows with time shows when it is opened, today included (T123).
      */
-    public const int WEEKS = 12;
+    public const int DEFAULT_DAYS = 30;
+
+    /**
+     * The time of the days of the filters «Desde» and «Hasta».
+     */
+    protected const string TIMEZONE = 'America/Lima';
 
     /**
      * Classes of the controls of the toolbar and the filters.
@@ -76,47 +83,41 @@ abstract class BaseTable extends DataTableComponent
     }
 
     /**
-     * Get a filter by the ISO week, in Lima time, of a date column, such as kit_dispatches.created_at.
+     * Show the last days at first in a table that grows with time (rule «Tablas que crecen con el tiempo», T123): its
+     * «Desde» starts on today minus 29 days, in Lima time. It is a filter like the others: without it, the table shows
+     * everything.
      */
-    protected function weekFilter(string $column): Filter
+    protected function showLastDays(string $key = 'from'): void
     {
-        return SelectFilter::make('Semana', 'week')
-            ->options(['' => 'Todas'] + self::weekOptions())
-            ->setInputAttributes(self::CONTROL_ATTRIBUTES)
-            ->filter(function (Builder $builder, string $value) use ($column): void {
-                [$start, $end] = self::weekRange($value);
-                $builder->whereBetween($column, [$start, $end]);
-            });
+        $this->appliedFilters[$key] ??= now(self::TIMEZONE)->subDays(self::DEFAULT_DAYS - 1)->toDateString();
+        $this->filterComponents = $this->appliedFilters;
     }
 
     /**
-     * Get the last weeks, in Lima time, keyed as in 2026-W47 and labeled with their Monday and Sunday.
+     * Get the filters «Desde» and «Hasta» of a date column, by the days of Lima. What is still pending shows even when it
+     * is older than «Desde», so nobody loses sight of it (decision of the user of 2026-12-14, T123).
      *
-     * @return array<string, string>
+     * @param  string  $column  a column of a date and time saved in UTC, or of a date when $dateOnly
+     * @param  (Closure(Builder<covariant Model>): mixed)|null  $pending  keeps the rows still pending
+     * @return list<Filter>
      */
-    public static function weekOptions(): array
+    protected function dateRangeFilters(string $column, ?Closure $pending = null, bool $dateOnly = false, string $fromLabel = 'Desde', string $untilLabel = 'Hasta', string $fromKey = 'from', string $untilKey = 'until'): array
     {
-        $monday = now('America/Lima')->startOfWeek();
-        $options = [];
+        $bound = fn (string $value, bool $end): string|Carbon => $dateOnly
+            ? $value
+            : ($end ? Carbon::parse($value, self::TIMEZONE)->endOfDay() : Carbon::parse($value, self::TIMEZONE)->startOfDay())->utc();
 
-        for ($weeksBack = 0; $weeksBack < self::WEEKS; $weeksBack++) {
-            $start = $monday->copy()->subWeeks($weeksBack);
-            $options[$start->format('o-\WW')] = sprintf('%s (%s al %s)', $start->format('o-\WW'), $start->format('d/m'), $start->copy()->endOfWeek()->format('d/m'));
-        }
-
-        return $options;
-    }
-
-    /**
-     * Get the start and the end, in the time the app saves (UTC), of an ISO week of Lima such as 2026-W47.
-     *
-     * @return array{0: Carbon, 1: Carbon}
-     */
-    public static function weekRange(string $week): array
-    {
-        [$year, $number] = array_map('intval', explode('-W', $week) + [1 => 1]);
-        $start = Carbon::now('America/Lima')->setISODate($year, $number)->startOfWeek();
-
-        return [$start->copy()->utc(), $start->copy()->endOfWeek()->utc()];
+        return [
+            DateFilter::make($fromLabel, $fromKey)
+                ->config(['pillFormat' => 'd/m/Y'])
+                ->setInputAttributes(self::CONTROL_ATTRIBUTES)
+                ->filter(fn (Builder $builder, string $value) => $builder->where(fn (Builder $rows) => $rows
+                    ->where($column, '>=', $bound($value, false))
+                    ->when($pending !== null, fn (Builder $rows) => $rows->orWhere(fn (Builder $pendingRows) => $pending($pendingRows))))),
+            DateFilter::make($untilLabel, $untilKey)
+                ->config(['pillFormat' => 'd/m/Y'])
+                ->setInputAttributes(self::CONTROL_ATTRIBUTES)
+                ->filter(fn (Builder $builder, string $value) => $builder->where($column, '<=', $bound($value, true))),
+        ];
     }
 }

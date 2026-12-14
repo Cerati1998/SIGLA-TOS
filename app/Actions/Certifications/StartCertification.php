@@ -18,6 +18,7 @@ use App\Models\YardZone;
 use App\Services\ShippingLineRegistry;
 use App\Services\Sigla1LookupResult;
 use App\Services\VehicleRegistry;
+use App\Services\VesselCallRegistry;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -35,15 +36,16 @@ class StartCertification
         private DistributeKitDevices $distributeKitDevices,
         private ShippingLineRegistry $shippingLines,
         private VehicleRegistry $vehicles,
+        private VesselCallRegistry $vesselCalls,
     ) {}
 
     /**
      * Start the certification of the unit of a gate out request with a dispatched kit (H17). Everything is saved or
      * nothing is (criterion 4). The certification keeps only the reference, the booking and the container of the
-     * request, which comes from SIGLA 1.0 (source `api`, T81), with its pickup date, and links the shipping line, the shipper (H60), the carrier, the
-     * driver and the vehicles, registering the ones that are not in their catalogs yet (criterion 3). The shipping line is not registered: it is the active line squared
-     * with the request or chosen by the inspector, and the line remembers how SIGLA 1.0 writes it (T74). The kit
-     * stays Despachado.
+     * request, which comes from SIGLA 1.0 (source `api`, T81), with its pickup date, and links the shipping line, the shipper (H60), the carrier, the driver and the vehicles, registering the ones that are
+     * not in their catalogs yet (criterion 3). The shipping line is not registered: it is the active line squared
+     * with the request or chosen by the inspector, and the line remembers how SIGLA 1.0 writes it (T74). The vessel
+     * and its call on the voyage (H57 and H58) are registered when they are missing. The kit stays Despachado.
      *
      * @param  GateOutRequest  $gateOutRequest
      *
@@ -79,6 +81,7 @@ class StartCertification
                 'pickup_at' => $this->pickupAt($gateOutRequest['dispatched_at']),
                 'shipping_line_id' => $shippingLine->id,
                 'shipper_id' => $this->shipper($gateOutRequest['shipper'])?->id,
+                'vessel_call_id' => $this->vesselCalls->findOrRegister($gateOutRequest['vessel'], $gateOutRequest['voyage'])?->id,
                 'carrier_id' => $carrier?->id,
                 'driver_id' => $driver?->id,
                 'tractor_id' => $this->vehicle($gateOutRequest['tractor'], VehicleKind::Tractor)?->id,

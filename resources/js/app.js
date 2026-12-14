@@ -9,6 +9,8 @@ import './echo';
 import './confirm';
 import './toast';
 import './digits-only';
+import './alphanumeric-only';
+import './iso-week';
 import './security-device-lot-preview';
 import './kit-scanner';
 import './barcode-scanner';

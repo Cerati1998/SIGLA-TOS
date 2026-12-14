@@ -12,6 +12,14 @@
             <i class="fa-solid fa-file-excel text-sm" aria-hidden="true"></i>
             Exportar a Excel
         </x-wire-button>
+        <x-wire-button
+            positive
+            x-on:click="$dispatch('export-gwf-report')"
+            class="max-md:h-12 max-md:w-full"
+        >
+            <i class="fa-solid fa-file-excel text-sm" aria-hidden="true"></i>
+            Exportar plantilla GWF
+        </x-wire-button>
     </x-slot:actions>
 
     <x-panel.list-card>

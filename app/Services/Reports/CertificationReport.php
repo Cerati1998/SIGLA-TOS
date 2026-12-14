@@ -5,6 +5,7 @@ namespace App\Services\Reports;
 use App\Enums\CertificationStatus;
 use App\Models\Certification;
 use App\Models\Company;
+use App\Models\VesselCall;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 
@@ -20,7 +21,7 @@ class CertificationReport
      *
      * @var list<string>
      */
-    public const array FILTERS = ['from', 'until', 'shipping_line', 'inspector', 'status'];
+    public const array FILTERS = ['from', 'until', 'shipping_line', 'vessel', 'inspector', 'status'];
 
     /**
      * Get the assignments of the report, the last started first, without the annulled ones.
@@ -57,7 +58,8 @@ class CertificationReport
     }
 
     /**
-     * Narrow the assignments by one filter: the start date in Lima, the shipping line, the inspector or the status.
+     * Narrow the assignments by one filter: the start date in Lima, the shipping line, the vessel of its call (H59), the
+     * inspector or the status.
      *
      * @param  Builder<Certification>  $query
      * @return Builder<Certification>
@@ -68,6 +70,7 @@ class CertificationReport
             'from' => $query->where('certifications.started_at', '>=', self::day($value)->startOfDay()->utc()),
             'until' => $query->where('certifications.started_at', '<=', self::day($value)->endOfDay()->utc()),
             'shipping_line' => $query->where('certifications.shipping_line_id', (int) $value),
+            'vessel' => $query->whereIn('certifications.vessel_call_id', VesselCall::query()->select('id')->where('vessel_id', (int) $value)),
             'inspector' => $query->where('certifications.certified_by', (int) $value),
             'status' => $query->whereStatus(CertificationStatus::from($value)),
             default => $query,

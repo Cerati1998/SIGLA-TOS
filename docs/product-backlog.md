@@ -214,12 +214,15 @@ Permisos iniciales por rol. Adm: Administrador; Sup: Supervisor; Bod: Usuario de
 | Certificación · Inspección | Anular la asignación de un kit | ✔ | ✔ | | ✔ | |
 | Certificación · Inspección | Consultar certificaciones, con su PDF, su reporte GPS y el mapa del candado | ✔ | ✔ | | ✔ (solo las suyas) | |
 | Certificación · Inspección | Ver las certificaciones de todos los inspectores | ✔ | ✔ | | | |
+| Certificación · Inspección | Consultar, registrar y modificar anuncios de nave (H58) | ✔ | ✔ | | | |
 | Certificación · Checkpoint | Registrar el checkpoint de una unidad, con el retiro del candado | | | | | ✔ |
 | Certificación · Checkpoint | Iniciar una reinspección desde el checkpoint | | | | | ✔ |
 | Certificación · Checkpoint | Consultar checkpoints | ✔ | ✔ | | | ✔ (solo los suyos) |
 | Certificación · Checkpoint | Ver los checkpoints de todos los inspectores | ✔ | ✔ | | | |
 | Datos maestros | Registrar y modificar líneas navieras | ✔ | | | | |
 | Datos maestros | Desactivar o reactivar líneas navieras | ✔ | | | | |
+| Datos maestros | Registrar y modificar naves (H57) | ✔ | ✔ | | | |
+| Datos maestros | Desactivar o reactivar naves (H57) | ✔ | ✔ | | | |
 | Datos maestros | Registrar y modificar proveedores | ✔ | ✔ | | | |
 | Datos maestros | Desactivar o reactivar proveedores | ✔ | | | | |
 | Datos maestros | Registrar y modificar clientes | ✔ | ✔ | | | |
@@ -236,6 +239,8 @@ Permisos iniciales por rol. Adm: Administrador; Sup: Supervisor; Bod: Usuario de
 | Datos maestros | Desactivar o reactivar modelos de GPS | ✔ | | | | |
 | Datos maestros | Registrar y modificar secciones de certificación | ✔ | ✔ | | | |
 | Datos maestros | Desactivar o reactivar secciones de certificación | ✔ | ✔ | | | |
+| Datos maestros | Consultar, registrar y modificar secciones de reporte naviera (H61) | ✔ | ✔ | | | |
+| Datos maestros | Desactivar y reactivar secciones de reporte naviera (H61) | ✔ | ✔ | | | |
 | Datos maestros | Registrar y modificar transportistas y sus conductores | ✔ | ✔ | | | |
 | Datos maestros | Desactivar o reactivar transportistas y sus conductores | ✔ | ✔ | | | |
 | Datos maestros | Registrar y modificar vehículos | ✔ | ✔ | | | |

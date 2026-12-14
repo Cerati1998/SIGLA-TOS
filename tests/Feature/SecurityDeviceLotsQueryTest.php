@@ -15,6 +15,7 @@ use App\Models\SecurityDeviceType;
 use App\Models\ShippingLine;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -28,6 +29,7 @@ class SecurityDeviceLotsQueryTest extends TestCase
     {
         parent::setUp();
 
+        Carbon::setTestNow('2026-11-20 15:00:00');
         $this->actingAs(User::factory()->withAllPermissions()->create());
         $this->app->setLocale('es');
 
@@ -107,6 +109,7 @@ class SecurityDeviceLotsQueryTest extends TestCase
 
         foreach ($filters as $filter => $value) {
             Livewire::test(SecurityDeviceAnnouncementsTable::class)
+                ->set('filterComponents.received_from', '')
                 ->set("filterComponents.{$filter}", (string) $value)
                 ->assertSeeText('E001-000777')
                 ->assertDontSeeText('T001-000123');
@@ -116,6 +119,21 @@ class SecurityDeviceLotsQueryTest extends TestCase
             ->set('filterComponents.received_from', '2026-11-01')
             ->assertSeeText('T001-000123')
             ->assertDontSeeText('E001-000777');
+    }
+
+    public function test_at_first_the_list_shows_the_last_30_days_and_the_older_announcements_with_lots_to_activate(): void
+    {
+        $this->assertSame('2026-10-22', Livewire::test(SecurityDeviceAnnouncementsTable::class)->get('appliedFilters.received_from'));
+
+        $pending = SecurityDeviceAnnouncement::factory()->create(['received_at' => '2026-10-01', 'dispatch_number' => 'E001-000777']);
+        SecurityDevice::factory()->for(SecurityDeviceLot::factory()->for($pending, 'announcement')->create(), 'lot')->create(['status' => SecurityDeviceStatus::Inactive]);
+        $activated = SecurityDeviceAnnouncement::factory()->create(['received_at' => '2026-10-02', 'dispatch_number' => 'E001-000888']);
+        SecurityDevice::factory()->for(SecurityDeviceLot::factory()->for($activated, 'announcement')->create(), 'lot')->create(['status' => SecurityDeviceStatus::Available]);
+
+        Livewire::test(SecurityDeviceAnnouncementsTable::class)
+            ->assertSeeText('T001-000123')
+            ->assertSeeText('E001-000777')
+            ->assertDontSeeText('E001-000888');
     }
 
     public function test_the_search_finds_an_announcement_by_its_dispatch_number_or_the_series_of_its_lots(): void

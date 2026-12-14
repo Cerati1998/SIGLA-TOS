@@ -3,6 +3,7 @@
 namespace App\Livewire\Tables;
 
 use App\Enums\Permission;
+use App\Enums\SecurityDeviceStatus;
 use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Provider;
 use App\Models\SecurityDevice;
@@ -12,7 +13,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Rappasoft\LaravelLivewireTables\Views\Column;
 use Rappasoft\LaravelLivewireTables\Views\Filter;
-use Rappasoft\LaravelLivewireTables\Views\Filters\DateFilter;
 use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 
 /**
@@ -21,6 +21,14 @@ use Rappasoft\LaravelLivewireTables\Views\Filters\SelectFilter;
 #[RequiresPermission(Permission::AnnouncementsView)]
 class SecurityDeviceAnnouncementsTable extends BaseTable
 {
+    /**
+     * Show the last 30 days at first (T123).
+     */
+    public function mount(): void
+    {
+        $this->showLastDays('received_from');
+    }
+
     /**
      * Configure the table.
      */
@@ -99,12 +107,15 @@ class SecurityDeviceAnnouncementsTable extends BaseTable
                 ->options(['' => 'Todos'] + Provider::withTrashed()->orderBy('business_name')->pluck('business_name', 'id')->all())
                 ->setInputAttributes(self::CONTROL_ATTRIBUTES)
                 ->filter(fn (Builder $builder, string $value) => $builder->where('security_device_announcements.provider_id', (int) $value)),
-            DateFilter::make('Recepción desde', 'received_from')
-                ->setInputAttributes(self::CONTROL_ATTRIBUTES)
-                ->filter(fn (Builder $builder, string $value) => $builder->whereDate('security_device_announcements.received_at', '>=', $value)),
-            DateFilter::make('Recepción hasta', 'received_until')
-                ->setInputAttributes(self::CONTROL_ATTRIBUTES)
-                ->filter(fn (Builder $builder, string $value) => $builder->whereDate('security_device_announcements.received_at', '<=', $value)),
+            ...$this->dateRangeFilters(
+                'security_device_announcements.received_at',
+                fn (Builder $announcements) => $announcements->whereHas('lots.devices', fn (Builder $devices) => $devices->where('security_devices.status', SecurityDeviceStatus::Inactive)),
+                dateOnly: true,
+                fromLabel: 'Recepción desde',
+                untilLabel: 'Recepción hasta',
+                fromKey: 'received_from',
+                untilKey: 'received_until',
+            ),
         ];
     }
 
