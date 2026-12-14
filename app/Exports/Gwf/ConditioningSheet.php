@@ -6,8 +6,8 @@ use App\Services\Reports\GwfReport;
 use Illuminate\Support\Collection;
 
 /**
- * The sheet ACONDICIONAMIENTO of the GWF template (H59): the tapes each unit got in the certification, numbered from 1
- * in the order of the sections.
+ * The sheet ACONDICIONAMIENTO of the GWF template (H59): the inspection tapes each unit got in the certification, listed
+ * and numbered as CINTA1 to CINTAn in the order of their sections of the shipping line report (H61).
  *
  * @phpstan-import-type GwfRow from GwfReport
  */
@@ -34,7 +34,7 @@ class ConditioningSheet extends GwfSheet
 
     protected function headings(): array
     {
-        return ['Contenedor', 'Nave - viaje', 'Fecha', ...array_map(fn (int $number): string => 'Cinta '.$number, range(1, max(1, $this->tapeCount)))];
+        return ['Contenedor', 'Nave - viaje', 'Fecha', ...array_map(fn (int $number): string => 'CINTA'.$number, $this->tapeCount === 0 ? [] : range(1, $this->tapeCount))];
     }
 
     protected function cells(array $row, int $number): array

@@ -4,10 +4,13 @@ namespace App\Livewire\Tables;
 
 use App\Enums\Permission;
 use App\Exports\CertificationReportExport;
+use App\Exports\GwfReportExport;
 use App\Livewire\Attributes\RequiresPermission;
 use App\Models\Certification;
 use App\Models\ShippingLine;
 use App\Models\User;
+use App\Models\Vessel;
+use App\Models\VesselCall;
 use App\Services\Reports\CertificationReport;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
@@ -139,6 +142,14 @@ class CertificationReportTable extends BaseTable
                     ->all())
                 ->setInputAttributes(self::CONTROL_ATTRIBUTES)
                 ->filter(fn (Builder $builder, string $value) => $this->report()->filter($builder, 'shipping_line', $value)),
+            SelectFilter::make('Nave', 'vessel')
+                ->options(['' => 'Todas'] + Vessel::withTrashed()
+                    ->whereIn('id', VesselCall::query()->whereIn('id', Certification::query()->select('vessel_call_id'))->select('vessel_id'))
+                    ->orderBy('name')
+                    ->pluck('name', 'id')
+                    ->all())
+                ->setInputAttributes(self::CONTROL_ATTRIBUTES)
+                ->filter(fn (Builder $builder, string $value) => $this->report()->filter($builder, 'vessel', $value)),
             SelectFilter::make('Inspector', 'inspector')
                 ->options(['' => 'Todos'] + User::withTrashed()
                     ->whereIn('id', Certification::query()->select('certified_by'))
@@ -189,6 +200,17 @@ class CertificationReportTable extends BaseTable
         $fileName = sprintf('certificaciones_%s_%s.xlsx', $filters['from'] ?? 'inicio', $filters['until'] ?? 'hoy');
 
         return Excel::download(new CertificationReportExport($filters, $this->timeLimit()), $fileName);
+    }
+
+    /**
+     * Download the file of the GWF template with the same filters as the preview (H59, criterion 2).
+     */
+    #[On('export-gwf-report')]
+    public function exportGwf(): BinaryFileResponse
+    {
+        $filters = $this->getAppliedFiltersWithValues();
+
+        return Excel::download(new GwfReportExport($filters), GwfReportExport::fileName($filters));
     }
 
     /**

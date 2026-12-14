@@ -3,21 +3,23 @@
 namespace App\Services\Reports;
 
 use App\Enums\CheckpointStatus;
-use App\Enums\SecurityDeviceKind;
 use App\Models\Certification;
-use App\Models\CertificationStep;
 use App\Models\SecurityDevice;
 use App\Models\SecurityDeviceReplacement;
+use App\Models\ShippingReportSection;
+use App\Services\ShippingReportSectionOrder;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 
 /**
- * The report of devices by vessel with the GWF template (H59): every device of each assignment of the report of
- * certifications (H55), as the certification left it and as it stayed after the reinspection of the checkpoint, grouped
- * by vessel call (H58). It reads the same filters as the preview, so the file lists the same assignments.
+ * The report of devices by vessel with the GWF template (H59): every device of the kit of each assignment of the report
+ * of certifications (H55), as the certification left it and as it stayed after the reinspection of the checkpoint,
+ * grouped by vessel call (H58). It reads the same filters as the preview, so the file lists the same assignments.
  *
- * Each device goes in a column of its own, named after the section of SIGLA and the type of the device (assumption 1,
- * accepted by the user on 2026-12-14): «Cintas de pared interna · Cinta 1».
+ * Each device goes in the column of a section of the shipping line report (H61, criterion 8): the devices of the kit of
+ * a type, by serial number from the lowest, go to the active sections of that type in their order. A section left
+ * without a device stays empty, and a device left without a section does not show.
  *
  * @phpstan-type DeviceColumns array<string, string>
  * @phpstan-type GwfRow array{
@@ -38,7 +40,20 @@ class GwfReport
      */
     public const string WITHOUT_VESSEL = 'Sin nave';
 
-    public function __construct(private CertificationReport $report) {}
+    /**
+     * The type of device of the sheet ACONDICIONAMIENTO: its sections are listed there as CINTA1 to CINTAn (decision of
+     * the user of 2026-12-14).
+     */
+    public const string INSPECTION_TAPE = 'Cinta de inspección';
+
+    /**
+     * The active sections of the shipping line report, in their order, once loaded.
+     *
+     * @var EloquentCollection<int, ShippingReportSection>|null
+     */
+    private ?EloquentCollection $sections = null;
+
+    public function __construct(private CertificationReport $report, private ShippingReportSectionOrder $order) {}
 
     /**
      * Get the assignments of the file, grouped by vessel and voyage and, within each call, by their start; the ones
@@ -61,102 +76,28 @@ class GwfReport
     }
 
     /**
-     * Get the columns of the devices the rows hold, in the order of the sections: the key of each column and its title.
+     * Get the columns of the devices: the key and the name of each active section of the shipping line report, in their
+     * order (criterion 4).
      *
-     * @param  Collection<int, GwfRow>  $rows
      * @return DeviceColumns
      */
-    public function deviceColumns(Collection $rows): array
+    public function deviceColumns(): array
     {
-        /** @var array<string, array{position: int, title: string}> $columns */
         $columns = [];
 
-        foreach ($rows as $row) {
-            foreach ($row['certification']->steps as $step) {
-                foreach ($this->slots($step, $step->devices) as $key => $slot) {
-                    $columns[$key] ??= ['position' => $step->position, 'title' => $slot['title']];
-                    $columns[$key]['position'] = min($columns[$key]['position'], $step->position);
-                }
-            }
+        foreach ($this->sections() as $section) {
+            $columns[self::key($section)] = $section->name;
         }
 
-        uksort($columns, fn (string $first, string $second): int => [$columns[$first]['position'], $first] <=> [$columns[$second]['position'], $second]);
-
-        return array_map(fn (array $column): string => $column['title'], $columns);
+        return $columns;
     }
 
     /**
-     * Get the most tapes one row holds, for the columns «Cinta 1» to «Cinta n» of ACONDICIONAMIENTO.
-     *
-     * @param  Collection<int, GwfRow>  $rows
+     * Get how many sections of inspection tapes there are, for the columns CINTA1 to CINTAn of ACONDICIONAMIENTO.
      */
-    public function tapeCount(Collection $rows): int
+    public function tapeCount(): int
     {
-        return (int) $rows->max(fn (array $row): int => count($row['tapes']));
-    }
-
-    /**
-     * Get the assignments of the report with everything the file shows, loaded at once.
-     *
-     * @param  array<string, mixed>  $filters
-     * @return Builder<Certification>
-     */
-    private function query(array $filters): Builder
-    {
-        return $this->report->filtered($filters)
-            ->setEagerLoads([])
-            ->with([
-                'shippingLine', 'vesselCall.vessel', 'tractor', 'driver', 'certifier', 'kit',
-                'steps.section', 'steps.devices.lot.securityDeviceType',
-                'replacements.removedDevice.lot.securityDeviceType', 'replacements.installedDevice',
-                'checkpoint.steps.marks', 'checkpoint.reinspections',
-            ]);
-    }
-
-    /**
-     * Get one row of the file.
-     *
-     * @return GwfRow
-     */
-    private function row(Certification $certification): array
-    {
-        $reinspectionReplacements = $certification->replacements
-            ->filter(fn (SecurityDeviceReplacement $replacement): bool => $replacement->reinspection_id !== null)
-            ->sortBy([['created_at', 'asc'], ['id', 'asc']])
-            ->values();
-
-        $certified = [];
-        $final = [];
-        $tapes = [];
-
-        foreach ($certification->steps as $step) {
-            $before = $this->devicesBeforeReinspection($step, $reinspectionReplacements);
-
-            foreach ($this->slots($step, $before) as $key => $slot) {
-                $certified[$key] = $slot['serial'];
-            }
-
-            foreach ($this->slots($step, $step->devices) as $key => $slot) {
-                $final[$key] = $slot['serial'];
-            }
-
-            foreach ($before->sortBy('serial_number', SORT_NATURAL) as $device) {
-                if ($device->lot->securityDeviceType->kind === SecurityDeviceKind::Tape) {
-                    $tapes[] = $device->serial_number;
-                }
-            }
-        }
-
-        return [
-            'certification' => $certification,
-            'group' => $this->group($certification),
-            'certified' => $certified,
-            'final' => $final,
-            'tapes' => $tapes,
-            'observation' => $this->observation($certification),
-            'broken' => array_values($reinspectionReplacements->map(fn (SecurityDeviceReplacement $replacement): string => $replacement->removedDevice->serial_number)->all()),
-            'installed' => array_values($reinspectionReplacements->map(fn (SecurityDeviceReplacement $replacement): string => $replacement->installedDevice->serial_number)->all()),
-        ];
+        return $this->tapeSections()->count();
     }
 
     /**
@@ -190,50 +131,129 @@ class GwfReport
     }
 
     /**
-     * Get the devices the step held before the reinspections, undoing their replacements from the last to the first.
-     * The replacements of the inspection itself (H38) stay: the certification closed with them.
+     * Get the assignments of the report with everything the file shows, loaded at once.
      *
-     * @param  Collection<int, SecurityDeviceReplacement>  $reinspectionReplacements
-     * @return Collection<int, SecurityDevice>
+     * @param  array<string, mixed>  $filters
+     * @return Builder<Certification>
      */
-    private function devicesBeforeReinspection(CertificationStep $step, Collection $reinspectionReplacements): Collection
+    private function query(array $filters): Builder
     {
-        $devices = $step->devices->keyBy('id');
-
-        foreach ($reinspectionReplacements->reverse() as $replacement) {
-            if ($replacement->certification_step_id === $step->id && $devices->has($replacement->installed_device_id)) {
-                $devices->forget($replacement->installed_device_id);
-                $devices->put($replacement->removed_device_id, $replacement->removedDevice);
-            }
-        }
-
-        return $devices->values();
+        return $this->report->filtered($filters)
+            ->setEagerLoads([])
+            ->with([
+                'shippingLine', 'vesselCall.vessel', 'tractor', 'driver', 'certifier', 'kit.devices.lot',
+                'replacements.removedDevice.lot', 'replacements.installedDevice',
+                'checkpoint.steps.marks', 'checkpoint.reinspections',
+            ]);
     }
 
     /**
-     * Put the devices of a step in their columns: one per type of device, numbered in the order of their series.
+     * Get one row of the file.
      *
-     * @param  iterable<SecurityDevice>  $devices
-     * @return array<string, array{title: string, serial: string}>
+     * @return GwfRow
      */
-    private function slots(CertificationStep $step, iterable $devices): array
+    private function row(Certification $certification): array
     {
-        $byType = collect($devices)
-            ->sortBy('serial_number', SORT_NATURAL)
-            ->groupBy(fn (SecurityDevice $device): int => $device->lot->security_device_type_id);
+        $reinspectionReplacements = $certification->replacements
+            ->filter(fn (SecurityDeviceReplacement $replacement): bool => $replacement->reinspection_id !== null)
+            ->sortBy([['created_at', 'asc'], ['id', 'asc']])
+            ->values();
 
-        $slots = [];
+        $final = $certification->kit->devices;
+        $certified = $this->distribute($this->devicesBeforeReinspection($final, $reinspectionReplacements));
 
-        foreach ($byType as $typeId => $ofType) {
-            foreach ($ofType->values() as $index => $device) {
-                $number = $index + 1;
-                $slots[sprintf('%d|%d|%d', $step->certification_section_id, $typeId, $number)] = [
-                    'title' => $step->section->name.' · '.$device->lot->securityDeviceType->name.' '.$number,
-                    'serial' => $device->serial_number,
-                ];
+        return [
+            'certification' => $certification,
+            'group' => $this->group($certification),
+            'certified' => $certified,
+            'final' => $this->distribute($final),
+            'tapes' => array_values($this->tapeSections()->map(fn (ShippingReportSection $section): string => $certified[self::key($section)] ?? '')->all()),
+            'observation' => $this->observation($certification),
+            'broken' => array_values($reinspectionReplacements->map(fn (SecurityDeviceReplacement $replacement): string => $replacement->removedDevice->serial_number)->all()),
+            'installed' => array_values($reinspectionReplacements->map(fn (SecurityDeviceReplacement $replacement): string => $replacement->installedDevice->serial_number)->all()),
+        ];
+    }
+
+    /**
+     * Get the devices the kit held before the reinspections, undoing their replacements from the last to the first. A
+     * replacement changes the device in the kit too, so the kit holds the devices after it. The replacements of the
+     * inspection itself (H38) stay: the certification closed with them.
+     *
+     * @param  Collection<int, SecurityDevice>  $devices
+     * @param  Collection<int, SecurityDeviceReplacement>  $reinspectionReplacements
+     * @return Collection<int, SecurityDevice>
+     */
+    private function devicesBeforeReinspection(Collection $devices, Collection $reinspectionReplacements): Collection
+    {
+        $before = $devices->keyBy('id');
+
+        foreach ($reinspectionReplacements->reverse() as $replacement) {
+            if ($before->has($replacement->installed_device_id)) {
+                $before->forget($replacement->installed_device_id);
+                $before->put($replacement->removed_device_id, $replacement->removedDevice);
             }
         }
 
-        return $slots;
+        return $before->values();
+    }
+
+    /**
+     * Share the devices out among the sections of the report: those of each type, by serial number from the lowest, go
+     * to the sections of that type in their order (H61, criterion 8).
+     *
+     * @param  Collection<int, SecurityDevice>  $devices
+     * @return array<string, string> The serial number of each section that got a device.
+     */
+    private function distribute(Collection $devices): array
+    {
+        /** @var array<int, list<string>> $serialsByType */
+        $serialsByType = [];
+
+        foreach ($devices->sortBy('serial_number', SORT_NATURAL) as $device) {
+            $serialsByType[$device->lot->security_device_type_id][] = $device->serial_number;
+        }
+
+        $serials = [];
+
+        foreach ($this->sections() as $section) {
+            $serialsByType[$section->security_device_type_id] ??= [];
+            $serial = array_shift($serialsByType[$section->security_device_type_id]);
+
+            if ($serial !== null) {
+                $serials[self::key($section)] = $serial;
+            }
+        }
+
+        return $serials;
+    }
+
+    /**
+     * Get the active sections of the shipping line report, in their order.
+     *
+     * @return EloquentCollection<int, ShippingReportSection>
+     */
+    private function sections(): EloquentCollection
+    {
+        return $this->sections ??= $this->order->activeSections();
+    }
+
+    /**
+     * Get the sections of inspection tapes, in their order.
+     *
+     * @return EloquentCollection<int, ShippingReportSection>
+     */
+    private function tapeSections(): EloquentCollection
+    {
+        return $this->sections()
+            ->filter(fn (ShippingReportSection $section): bool => $section->securityDeviceType->name === self::INSPECTION_TAPE)
+            ->values();
+    }
+
+    /**
+     * Get the key of the column of a section.
+     */
+    private static function key(ShippingReportSection $section): string
+    {
+        return 'section-'.$section->id;
     }
 }

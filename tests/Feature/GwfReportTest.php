@@ -2,15 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Permission;
 use App\Enums\SecurityDeviceKind;
 use App\Exports\Gwf\CertificationSheet;
 use App\Exports\Gwf\CheckpointSheet;
 use App\Exports\Gwf\ConditioningSheet;
 use App\Exports\Gwf\SummarySheet;
 use App\Exports\GwfReportExport;
+use App\Livewire\Tables\CertificationReportTable;
 use App\Models\Certification;
-use App\Models\CertificationSection;
-use App\Models\CertificationStep;
 use App\Models\Checkpoint;
 use App\Models\Company;
 use App\Models\Reinspection;
@@ -19,11 +19,16 @@ use App\Models\SecurityDeviceLot;
 use App\Models\SecurityDeviceReplacement;
 use App\Models\SecurityDeviceType;
 use App\Models\ShippingLine;
+use App\Models\ShippingReportSection;
+use App\Models\User;
 use App\Models\Vessel;
 use App\Models\VesselCall;
 use App\Services\Reports\GwfReport;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Livewire\Livewire;
+use Maatwebsite\Excel\Facades\Excel;
 use Tests\TestCase;
 
 class GwfReportTest extends TestCase
@@ -36,7 +41,7 @@ class GwfReportTest extends TestCase
 
     private SecurityDeviceType $tape;
 
-    private CertificationSection $evaporators;
+    private SecurityDeviceType $bottleSeal;
 
     protected function setUp(): void
     {
@@ -45,8 +50,19 @@ class GwfReportTest extends TestCase
         Carbon::setTestNow('2026-10-23 15:00:00');
         Company::factory()->create(['business_name' => 'Macromar Logistics SAC']);
         $this->chiquita = ShippingLine::factory()->create(['code' => 'CHQT', 'name' => 'Chiquita']);
-        $this->tape = SecurityDeviceType::factory()->create(['name' => 'Cinta', 'kind' => SecurityDeviceKind::Tape]);
-        $this->evaporators = CertificationSection::factory()->create(['name' => 'Evaporadores cerrados']);
+        $this->tape = SecurityDeviceType::factory()->create(['name' => 'Cinta de inspección', 'kind' => SecurityDeviceKind::Tape]);
+        $this->bottleSeal = SecurityDeviceType::factory()->create(['name' => 'Sello botella', 'kind' => SecurityDeviceKind::Seal]);
+        $containerSeal = SecurityDeviceType::factory()->create(['name' => 'Precinto de naviera', 'kind' => SecurityDeviceKind::ContainerSeal]);
+
+        foreach ([
+            'Damper1 Superior' => $this->tape, 'Damper1 Inferior' => $this->tape, 'Damper2 Superior' => $this->tape,
+            'SELLO DE NAVIERA (CBP)' => $containerSeal,
+            'Precinto Vacio candado' => $this->bottleSeal, 'Precinto Retorno Full Candado' => $this->bottleSeal,
+        ] as $name => $type) {
+            ShippingReportSection::factory()->create(['name' => $name, 'security_device_type_id' => $type->id]);
+        }
+
+        ShippingReportSection::factory()->trashed()->create(['name' => 'Precinto Aduana', 'security_device_type_id' => $this->bottleSeal->id]);
     }
 
     public function test_the_units_are_grouped_by_vessel_and_voyage_and_the_ones_without_a_call_go_last(): void
@@ -62,36 +78,42 @@ class GwfReportTest extends TestCase
         $this->assertSame(['MAERSK JALAN - 643N', 'MAERSK JALAN - 643N', 'Sin nave'], $rows->pluck('group')->all());
     }
 
-    public function test_the_certification_sheet_has_the_devices_before_the_reinspection_and_the_checkpoint_sheet_the_ones_after(): void
+    public function test_each_active_section_of_the_report_takes_its_device_from_the_kit_by_serial_number(): void
     {
         $jalan = VesselCall::factory()->create(['vessel_id' => Vessel::factory()->create(['name' => 'MAERSK JALAN'])->id, 'voyage' => '643N', 'eta' => '2026-10-23']);
-        $certification = $this->certification('MCDU1104565', '2026-10-17 17:52:00', $jalan, ['WXG6414877', 'WXG6414878']);
+        $certification = $this->certification('MCDU1104565', '2026-10-17 17:52:00', $jalan, [
+            $this->tape->id => ['WXG6414878', 'WXG6414877'],
+            $this->bottleSeal->id => ['CSP3733113B', 'CSP3733112B', 'CSP3733114B'],
+        ]);
+        $certification->kit->update(['pouch_code' => 'SPJU019289']);
         $checkpoint = Checkpoint::factory()->closed()->create(['certification_id' => $certification->id, 'observations' => 'Sin novedad']);
         $reinspection = Reinspection::factory()->create(['checkpoint_id' => $checkpoint->id, 'closed_at' => now()]);
         $this->replace($certification, 'WXG6414877', 'WXG6415778', $reinspection);
 
-        $export = new GwfReportExport(self::FILTERS);
-        $sheets = $export->sheets();
+        $sheets = (new GwfReportExport(self::FILTERS))->sheets();
         $certificationSheet = $this->sheet($sheets, CertificationSheet::class);
         $checkpointSheet = $this->sheet($sheets, CheckpointSheet::class);
         $conditioningSheet = $this->sheet($sheets, ConditioningSheet::class);
 
         $this->assertSame(['REPORTE SEMANAL - MACROMAR LOGISTICS SAC'], $certificationSheet[0]);
         $this->assertSame(['CERTIFICACIÓN CHIQUITA'], $certificationSheet[1]);
-        $headings = $certificationSheet[3];
-        $row = array_combine($headings, $certificationSheet[4]);
+        $this->assertNotContains('Precinto Aduana', $certificationSheet[3]);
+        $row = array_combine($certificationSheet[3], $certificationSheet[4]);
         $this->assertSame(43, $row['Semana']);
         $this->assertSame(['', ''], [$row['F. retiro'], $row['Embarcador']]);
         $this->assertSame(['MAERSK JALAN', '643N', '23/10/2026', 'MAERSK JALAN - 643N'], [$row['Nave'], $row['Viaje'], $row['ETA'], $row['Nave - viaje']]);
-        $this->assertSame(['WXG6414877', 'WXG6414878'], [$row['Evaporadores cerrados · Cinta 1'], $row['Evaporadores cerrados · Cinta 2']]);
-        $this->assertSame(['Reinspección OK', 'WXG6414877', 'WXG6415778'], [$row['Observación'], $row['Sellos rotos'], $row['Sellos nuevos']]);
+        $this->assertSame(['WXG6414877', 'WXG6414878', ''], [$row['Damper1 Superior'], $row['Damper1 Inferior'], $row['Damper2 Superior']]);
+        $this->assertSame(['', 'CSP3733112B', 'CSP3733113B'], [$row['SELLO DE NAVIERA (CBP)'], $row['Precinto Vacio candado'], $row['Precinto Retorno Full Candado']]);
+        $this->assertSame(['Reinspección OK', 'WXG6414877', 'WXG6415778', 'SPJU019289'], [$row['Observación'], $row['Sellos rotos'], $row['Sellos nuevos'], $row['Funda']]);
 
         $after = array_combine($checkpointSheet[3], $checkpointSheet[4]);
-        $this->assertSame(['WXG6414878', 'WXG6415778'], [$after['Evaporadores cerrados · Cinta 1'], $after['Evaporadores cerrados · Cinta 2']]);
+        $this->assertSame(['WXG6414878', 'WXG6415778'], [$after['Damper1 Superior'], $after['Damper1 Inferior']]);
         $this->assertSame(['Reinspección OK', 'Sin novedad'], [$after['Observación'], $after['Comentario']]);
 
-        $this->assertSame(['Contenedor', 'Nave - viaje', 'Fecha', 'Cinta 1', 'Cinta 2'], $conditioningSheet[3]);
-        $this->assertSame(['MCDU1104565', 'MAERSK JALAN - 643N', '17/10/2026 12:52', 'WXG6414877', 'WXG6414878'], $conditioningSheet[4]);
+        $this->assertStringStartsWith('PK', Excel::raw(new GwfReportExport(self::FILTERS), \Maatwebsite\Excel\Excel::XLSX));
+
+        $this->assertSame(['Contenedor', 'Nave - viaje', 'Fecha', 'CINTA1', 'CINTA2', 'CINTA3'], $conditioningSheet[3]);
+        $this->assertSame(['MCDU1104565', 'MAERSK JALAN - 643N', '17/10/2026 12:52', 'WXG6414877', 'WXG6414878', ''], $conditioningSheet[4]);
     }
 
     public function test_the_summary_counts_the_units_of_each_call_by_observation(): void
@@ -127,13 +149,33 @@ class GwfReportTest extends TestCase
         $this->assertSame(['SILU0000001', 'TEMU0000002'], $rows->map(fn (array $row): string => $row['certification']->container)->all());
     }
 
+    public function test_the_gwf_file_is_downloaded_from_the_report_with_its_filters_and_its_name(): void
+    {
+        Excel::fake();
+        $jalan = Vessel::factory()->create(['name' => 'MAERSK JALAN']);
+        $this->certification('SILU0000001', '2026-10-16 18:00:00', VesselCall::factory()->create(['vessel_id' => $jalan->id, 'voyage' => '643N']));
+        $this->certification('SILU0000002', '2026-10-17 18:00:00', null);
+
+        Livewire::actingAs(User::factory()->withPermissions(Permission::ReportsCertificationsView)->create())
+            ->test(CertificationReportTable::class)
+            ->set('filterComponents.from', self::FILTERS['from'])
+            ->set('filterComponents.until', self::FILTERS['until'])
+            ->assertSeeText('MAERSK JALAN')
+            ->set('filterComponents.vessel', (string) $jalan->id)
+            ->assertSeeText('SILU0000001')
+            ->assertDontSeeText('SILU0000002')
+            ->call('exportGwf');
+
+        Excel::assertDownloaded('reporte-gwf_MAERSK-JALAN_643N_2026-10-16_2026-10-22.xlsx', fn (GwfReportExport $export): bool => true);
+        $this->assertSame('reporte-gwf_2026-10-16_2026-10-22.xlsx', GwfReportExport::fileName(self::FILTERS));
+    }
+
     /**
-     * Create a certification of Chiquita started at the given time of UTC, with its tapes in the section of the
-     * evaporators.
+     * Create a certification of Chiquita started at the given time of UTC, with the given devices in its kit, by type.
      *
-     * @param  list<string>  $tapes
+     * @param  array<int, list<string>>  $devices
      */
-    private function certification(string $container, string $startedAt, ?VesselCall $call, array $tapes = []): Certification
+    private function certification(string $container, string $startedAt, ?VesselCall $call, array $devices = []): Certification
     {
         $certification = Certification::factory()->create([
             'container' => $container,
@@ -142,45 +184,41 @@ class GwfReportTest extends TestCase
             'started_at' => $startedAt,
         ]);
 
-        $step = CertificationStep::factory()->create([
-            'certification_id' => $certification->id,
-            'certification_section_id' => $this->evaporators->id,
-            'position' => 1,
-        ]);
-
-        foreach ($tapes as $serialNumber) {
-            $step->devices()->attach($this->device($serialNumber)->id);
+        foreach ($devices as $typeId => $serialNumbers) {
+            foreach ($serialNumbers as $serialNumber) {
+                $certification->kit->devices()->attach($this->device($serialNumber, $typeId)->id);
+            }
         }
 
         return $certification;
     }
 
     /**
-     * Replace a tape of the certification in a reinspection, as H35 leaves it: the new one takes its place in the step.
+     * Replace a tape of the certification in a reinspection, as H35 leaves it: the new one takes its place in the kit.
      */
     private function replace(Certification $certification, string $removed, string $installed, Reinspection $reinspection): void
     {
-        $step = $certification->steps()->sole();
         $removedDevice = SecurityDevice::query()->where('serial_number', $removed)->sole();
-        $installedDevice = $this->device($installed);
+        $installedDevice = $this->device($installed, $this->tape->id);
 
-        $step->devices()->detach($removedDevice->id);
-        $step->devices()->attach($installedDevice->id);
+        DB::table('kit_security_device')
+            ->where('kit_id', $certification->kit_id)
+            ->where('security_device_id', $removedDevice->id)
+            ->update(['security_device_id' => $installedDevice->id]);
 
         SecurityDeviceReplacement::factory()->create([
             'certification_id' => $certification->id,
-            'certification_step_id' => $step->id,
             'removed_device_id' => $removedDevice->id,
             'installed_device_id' => $installedDevice->id,
             'reinspection_id' => $reinspection->id,
         ]);
     }
 
-    private function device(string $serialNumber): SecurityDevice
+    private function device(string $serialNumber, int $typeId): SecurityDevice
     {
         return SecurityDevice::factory()->create([
             'serial_number' => $serialNumber,
-            'security_device_lot_id' => SecurityDeviceLot::factory()->create(['security_device_type_id' => $this->tape->id])->id,
+            'security_device_lot_id' => SecurityDeviceLot::factory()->create(['security_device_type_id' => $typeId])->id,
         ]);
     }
 
