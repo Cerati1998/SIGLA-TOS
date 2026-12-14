@@ -464,9 +464,9 @@ Cambios frente a la planilla, decididos por el usuario el 2026-12-10: el Inspect
   - Los tipos de la lista de la naviera son los que ya existen: SELLO NAVIERO es «Precinto de naviera», PRECINTO PLÁSTICO es «Sello plástico», FUNDA KIT es «Funda» y las cintas de puerta son «Cinta puerta empty» y «Cinta puerta full». No se crean tipos nuevos.
   - SELLO BOTELLA IDA y SELLO BOTELLA RETORNO son el mismo tipo, «Sello botella»; el reporte los diferencia por la serie: la de ida es la más baja (criterio 8).
   - **En el menú:** en el grupo «Maestros», el enlace «Secciones de certificación» pasa a ser un desplegable «Secciones», con «Certificación» (H11) y «Reporte naviera» (esta historia), en ese orden.
-- Suposiciones (propuestas de Claude Code al redactarla; se confirman con su diseño):
+- Suposiciones (propuestas de Claude Code al redactarla; la 1 y la 2, confirmadas por el usuario el 2026-12-14):
   1. **Una sola lista para todas las navieras**, como la plantilla de H59 (suposición 5 de H59).
-  2. **Permisos propios:** «Consultar, registrar y modificar secciones de reporte naviera» y «Desactivar y reactivar secciones de reporte naviera», en el grupo «Datos maestros», para el Administrador y el Supervisor.
+  2. **Permisos propios:** «Consultar, registrar y modificar secciones de reporte naviera» y «Desactivar y reactivar secciones de reporte naviera», en el grupo «Datos maestros», para el Administrador y el Supervisor. Van en su migración y también en `RolesAndPermissionsSeeder` (pedido del usuario del 2026-12-14).
   3. **Diseño:** la lista, su modal y el orden parten del diseño de H11, y van a la página «E8 · Maestros» del lienzo para aprobarse antes de construir.
 - Término nuevo para el glosario: sección de reporte naviera → `shipping_report_section` (tabla `shipping_report_sections`).
 - Fuera: una lista distinta por naviera y secciones que lleven más de un tipo de dispositivo.
@@ -1514,7 +1514,7 @@ Cambios frente a la planilla, decididos por el usuario el 2026-12-10: el Inspect
   7. Las asignaciones sin anuncio salen al final, en un grupo «Sin nave».
 - Suposiciones (propuestas de Claude Code, aceptadas por el usuario el 2026-12-14: «procede con implementar el sprint 7 con lo expuesto»; la 3 la cambió el usuario ese día):
   1. **Columnas de los dispositivos.** ~~Una columna por cada sección de SIGLA (H11) y tipo de dispositivo.~~ Reemplazada el 2026-12-14: al revisar el Excel de las secciones, el usuario pidió los nombres del archivo de la naviera, en una tabla propia (H61), y que cada columna tome su dispositivo del kit (criterio 4). Propuestas de Claude Code que se confirman con el diseño:
-     - la hoja ACONDICIONAMIENTO lleva las columnas CINTA1 a CINTAn, con las secciones de reporte del tipo «Cinta de inspección», en su orden, y las mismas series de la hoja CERTIFICACIÓN;
+     - la hoja ACONDICIONAMIENTO lleva las cintas de inspección listadas y numeradas, CINTA1 a CINTAn: las secciones de reporte del tipo «Cinta de inspección», en su orden, con las mismas series de la hoja CERTIFICACIÓN (confirmado por el usuario el 2026-12-14);
      - la columna fija «Funda» de la hoja CERTIFICACIÓN se quita, porque la funda ya sale en su sección de reporte («Bolsas de Seguridad (YMMF)»).
   2. **Columnas que SIGLA no tiene:** «Hora inicio y final despacho», «Despacho y Check Point registro en CST», «Placa y conductor al momento de inspección» (es la misma placa y el mismo conductor de la asignación), «OBS 2» y «Comentario». Propuesta: salen las que SIGLA puede llenar y las demás se quitan.
   3. **Embarcador y fecha de retiro.** SIGLA 1.0 los trae (H05), y desde H60 la asignación los guarda: el embarcador con su catálogo y la fecha de retiro como dato de la certificación (decisión del usuario del 2026-12-14). Las asignaciones locales anteriores los dejan vacíos.
