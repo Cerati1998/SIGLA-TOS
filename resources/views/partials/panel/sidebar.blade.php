@@ -122,7 +122,7 @@
         [
             'name' => 'Terceros',
             'icon' => 'book',
-            'active' => request()->routeIs('intranet.providers.*', 'intranet.clients.*'),
+            'active' => request()->routeIs('intranet.providers.*', 'intranet.clients.*', 'intranet.shippers.*'),
             'submenu' => [
                 [
                     'name' => 'Proveedores',
@@ -135,6 +135,12 @@
                     'route' => route('intranet.clients.index'),
                     'can' => [Permission::ClientsManage->value, Permission::ClientsDeactivate->value],
                     'active' => request()->routeIs('intranet.clients.*'),
+                ],
+                [
+                    'name' => 'Embarcadores',
+                    'route' => route('intranet.shippers.index'),
+                    'can' => [Permission::ShippersManage->value, Permission::ShippersDeactivate->value],
+                    'active' => request()->routeIs('intranet.shippers.*'),
                 ],
             ],
         ],

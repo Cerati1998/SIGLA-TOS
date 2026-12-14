@@ -50,6 +50,8 @@ enum Permission: string
     case ProvidersDeactivate = 'providers.deactivate';
     case ClientsManage = 'clients.manage';
     case ClientsDeactivate = 'clients.deactivate';
+    case ShippersManage = 'shippers.manage';
+    case ShippersDeactivate = 'shippers.deactivate';
     case WorkersManage = 'workers.manage';
     case WorkersDeactivate = 'workers.deactivate';
     case YardZonesManage = 'yard-zones.manage';
@@ -124,6 +126,8 @@ enum Permission: string
             self::ProvidersDeactivate => 'Desactivar o reactivar proveedores',
             self::ClientsManage => 'Registrar y modificar clientes',
             self::ClientsDeactivate => 'Desactivar o reactivar clientes',
+            self::ShippersManage => 'Registrar y modificar embarcadores',
+            self::ShippersDeactivate => 'Desactivar o reactivar embarcadores',
             self::WorkersManage => 'Registrar y modificar trabajadores',
             self::WorkersDeactivate => 'Desactivar o reactivar trabajadores',
             self::YardZonesManage => 'Registrar y modificar zonas de patio',
@@ -164,7 +168,7 @@ enum Permission: string
             self::DispatchesView, self::KitDispatchesCreate, self::BulkDispatchesCreate => 'Bodega · Despachos',
             self::GateOutRequestsView, self::CertificationsStart, self::CertificationsInspect, self::CertificationsReplaceDevice, self::CertificationsClose, self::CertificationsConfirmGpsInstalled, self::CertificationsReopen, self::CertificationsAnnul, self::CertificationsView, self::CertificationsViewAll => 'Certificación · Inspección',
             self::CheckpointsRecord, self::CheckpointsStartReinspection, self::CheckpointsView, self::CheckpointsViewAll => 'Certificación · Checkpoint',
-            self::ShippingLinesManage, self::ShippingLinesDeactivate, self::ProvidersManage, self::ProvidersDeactivate, self::ClientsManage, self::ClientsDeactivate, self::WorkersManage, self::WorkersDeactivate, self::YardZonesManage, self::YardZonesDeactivate, self::SecurityDeviceTypesManage, self::SecurityDeviceTypesDeactivate, self::GpsDeviceModelsManage, self::GpsDeviceModelsDeactivate, self::CertificationSectionsManage, self::CertificationSectionsDeactivate, self::CarriersManage, self::CarriersDeactivate, self::VehiclesManage, self::VehiclesDeactivate, self::VehicleBodiesManage, self::VehicleBodiesDeactivate => 'Datos maestros',
+            self::ShippingLinesManage, self::ShippingLinesDeactivate, self::ProvidersManage, self::ProvidersDeactivate, self::ClientsManage, self::ClientsDeactivate, self::ShippersManage, self::ShippersDeactivate, self::WorkersManage, self::WorkersDeactivate, self::YardZonesManage, self::YardZonesDeactivate, self::SecurityDeviceTypesManage, self::SecurityDeviceTypesDeactivate, self::GpsDeviceModelsManage, self::GpsDeviceModelsDeactivate, self::CertificationSectionsManage, self::CertificationSectionsDeactivate, self::CarriersManage, self::CarriersDeactivate, self::VehiclesManage, self::VehiclesDeactivate, self::VehicleBodiesManage, self::VehicleBodiesDeactivate => 'Datos maestros',
             self::DriversViewDocuments, self::WorkersViewDocuments => 'Datos personales',
             self::UsersManage, self::RolesManage, self::BranchesManage, self::CompanyManage => 'Administración',
             self::DashboardView, self::ReportsCertificationsView, self::ReportsKitDispatchesView => 'Reportes',

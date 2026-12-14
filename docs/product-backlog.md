@@ -224,6 +224,8 @@ Permisos iniciales por rol. Adm: Administrador; Sup: Supervisor; Bod: Usuario de
 | Datos maestros | Desactivar o reactivar proveedores | ✔ | | | | |
 | Datos maestros | Registrar y modificar clientes | ✔ | ✔ | | | |
 | Datos maestros | Desactivar o reactivar clientes | ✔ | ✔ | | | |
+| Datos maestros | Registrar y modificar embarcadores (H60) | ✔ | ✔ | | | |
+| Datos maestros | Desactivar o reactivar embarcadores (H60) | ✔ | ✔ | | | |
 | Datos maestros | Registrar y modificar trabajadores | ✔ | | | | |
 | Datos maestros | Desactivar o reactivar trabajadores | ✔ | | | | |
 | Datos maestros | Registrar y modificar zonas de patio | ✔ | | | | |
