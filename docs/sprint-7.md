@@ -61,21 +61,21 @@ Al inicio del sprint (acuerdo 5 propuesto).
 Sumados por el usuario el 2026-12-14. Cada historia se arma con el usuario, de a una pregunta, antes de construir.
 
 **Naves, embarcadores y anuncios de nave (H57 y H60, E8, y H58, E5)**
-- [ ] **T134** · Armar y aprobar H57 · Gestionar naves, H60 · Gestionar embarcadores y H58 · Gestionar anuncios de nave. Las tres están escritas en el backlog; el usuario aceptó sus suposiciones el 2026-12-14, con los términos del glosario (`vessel`, `vessel_call` y `voyage`). Falta aprobar en el lienzo, como pide la rule «Diseño en el lienzo»:
+- [x] **T134** · Armar y aprobar H57 · Gestionar naves, H60 · Gestionar embarcadores y H58 · Gestionar anuncios de nave. Las tres están escritas en el backlog; el usuario aceptó sus suposiciones el 2026-12-14, con los términos del glosario (`vessel`, `vessel_call` y `voyage`). Falta aprobar en el lienzo, como pide la rule «Diseño en el lienzo»:
   - la lista de naves y su modal, en «E8 · Maestros»;
   - la lista de embarcadores y su modal, en «E8 · Maestros»;
   - la lista de anuncios de nave y su modal, con el filtro por ETA, en «E5 · Certificación»;
   - el detalle de la certificación (H20) con la nave, el viaje, la ETA, el embarcador y la fecha de retiro.
 
-  Quién: Scrum Master con Claude Code. 1 h. Frena a las pantallas de T135, T140 y T136; las tablas y el enlace al asignar se pueden construir antes.
-- [ ] **T135** · H57 · Gestionar naves. Incluye:
+  Quién: Scrum Master con Claude Code. 1 h. Frena a las pantallas de T135, T140 y T136; las tablas y el enlace al asignar se pueden construir antes. (Aprobado por el usuario el 2026-12-14, PR #174 y #175.)
+- [x] **T135** · H57 · Gestionar naves. Incluye:
   - la tabla `vessels` y su pantalla en «Maestros», con alta, edición, desactivación y reactivación;
   - el firstOrCreate de la nave al asignar (H17), dentro de su transacción;
   - el permiso de H24, con su migración;
   - `docs/database.md` y el glosario;
   - pruebas.
 
-  Quién: el usuario con Claude Code. 1.5 h. Empieza con T134 cerrada. Frena a T136.
+  Quién: el usuario con Claude Code. 1.5 h. Empieza con T134 cerrada. Frena a T136. (Hecho el 2026-12-14, PR #175; suma el seeder de las naves de SIGLA 1.0, pedido por el usuario ese día.)
 - [ ] **T140** · H60 · Gestionar embarcadores. Incluye:
   - la tabla `shippers` y su pantalla en «Maestros» → «Terceros», con la consulta del RUC, como H21;
   - el firstOrCreate del embarcador al asignar (H17), por RUC, y la fecha de retiro en la certificación;
@@ -85,7 +85,7 @@ Sumados por el usuario el 2026-12-14. Cada historia se arma con el usuario, de a
   - pruebas.
 
   Quién: el colega del usuario, en paralelo (decisión del usuario del 2026-12-14, al aprobar los diseños; antes iba el usuario con Claude Code). El colega la hace desde cero, en su propia rama: la tabla `shippers`, sus permisos, la pantalla, el registro al asignar y la fecha de retiro. Lo que Claude Code había adelantado en `feature/E8-naves-anuncios` se quitó (decisión del usuario del 2026-12-14). Hasta que llegue, el archivo de H59 deja vacías las columnas «Embarcador» y «F. retiro». 1.5 h. Sumada por el usuario el 2026-12-14, al aprobar el plan. Empieza con T134 cerrada. Frena a T138.
-- [ ] **T136** · H58 · Gestionar anuncios de nave. Incluye:
+- [x] **T136** · H58 · Gestionar anuncios de nave. Incluye:
   - la tabla `vessel_calls` y el enlace de la certificación a su anuncio;
   - la entrada «Anuncios» en el grupo «Certificación» del menú, con su lista y su modal;
   - el firstOrCreate del anuncio al asignar (H17), por nave y viaje;
@@ -94,29 +94,29 @@ Sumados por el usuario el 2026-12-14. Cada historia se arma con el usuario, de a
   - `docs/database.md`;
   - pruebas.
 
-  Quién: el usuario con Claude Code. 2 h. Empieza con T135 y el diseño aprobado. Frena a T138.
+  Quién: el usuario con Claude Code. 2 h. Empieza con T135 y el diseño aprobado. Frena a T138. (Hecho el 2026-12-14, PR #175.)
 
 **Reporte de dispositivos por nave (H59, E11) y secciones de reporte naviera (H61, E8)**
-- [ ] **T137** · Armar y aprobar H59 · Reporte de dispositivos por nave (plantilla GWF) y H61 · Gestionar secciones de reporte naviera. H59 ya está escrita en el backlog; el usuario aceptó sus suposiciones el 2026-12-14 (sin las columnas que SIGLA no tiene, la semana de la ETA, toda naviera, la hoja Resumen, el nombre del archivo y el filtro solo por nave). Las columnas de los dispositivos ya no salen de las secciones de SIGLA, sino de H61 (cambio del usuario del 2026-12-14). Al lienzo van:
+- [x] **T137** · Armar y aprobar H59 · Reporte de dispositivos por nave (plantilla GWF) y H61 · Gestionar secciones de reporte naviera. H59 ya está escrita en el backlog; el usuario aceptó sus suposiciones el 2026-12-14 (sin las columnas que SIGLA no tiene, la semana de la ETA, toda naviera, la hoja Resumen, el nombre del archivo y el filtro solo por nave). Las columnas de los dispositivos ya no salen de las secciones de SIGLA, sino de H61 (cambio del usuario del 2026-12-14). Al lienzo van:
   - en la página «E11 · Reportes y dashboard», el filtro Nave, el botón «Exportar plantilla GWF» y una muestra de las hojas con las columnas de H61;
   - en la página «E8 · Maestros», la lista de secciones de reporte naviera, su modal, su orden y el desplegable «Secciones» del menú.
 
-  Se aprueban antes de construir. Quién: Scrum Master con Claude Code. 1 h. Frena a T141 y T138.
-- [ ] **T141** · H61 · Gestionar secciones de reporte naviera. Incluye:
+  Se aprueban antes de construir. Quién: Scrum Master con Claude Code. 1 h. Frena a T141 y T138. (Aprobado por el usuario el 2026-12-14, PR #174 y #175.)
+- [x] **T141** · H61 · Gestionar secciones de reporte naviera. Incluye:
   - la tabla `shipping_report_sections`, con las 19 secciones iniciales y sus permisos de H24;
   - la lista, el modal de crear y editar, el orden y la desactivación, como H11;
   - el desplegable «Secciones» del menú;
   - pruebas de las reglas y del orden.
 
-  Quién: el usuario con Claude Code. 1.5 h. Sumada por el usuario el 2026-12-14, al revisar el diseño de H59. Empieza con T137 cerrada. Frena a T138.
-- [ ] **T138** · H59 · Reporte de dispositivos por nave. Incluye:
+  Quién: el usuario con Claude Code. 1.5 h. Sumada por el usuario el 2026-12-14, al revisar el diseño de H59. Empieza con T137 cerrada. Frena a T138. (Hecho el 2026-12-14, PR #175.)
+- [x] **T138** · H59 · Reporte de dispositivos por nave. Incluye:
   - el filtro Nave en Reportes → Certificaciones (H55);
   - la exportación con Laravel Excel, con una hoja por cada parte del archivo: CERTIFICACIÓN, CHECK POINT, ACONDICIONAMIENTO y, si se aprueba, Resumen;
   - las columnas de los dispositivos con las secciones de H61, cada una con su dispositivo del kit, por serie de menor a mayor;
   - el embarcador y la fecha de retiro de H60;
   - pruebas del desglose, con reemplazos y reinspección.
 
-  Quién: el usuario con Claude Code. 3 h. Empieza con T136, T140 y T141 en la misma rama o en `main`, y con T137 cerrada.
+  Quién: el usuario con Claude Code. 3 h. Empieza con T136, T140 y T141 en la misma rama o en `main`, y con T137 cerrada. (Hecho el 2026-12-14, PR #175, sin T140: «Embarcador» y «F. retiro» quedan vacías hasta que llegue H60.)
 
 ### Manual de SIGLA 2.0 (H52)
 Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24 en `main`, puede ir por rol.
