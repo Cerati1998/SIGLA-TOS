@@ -84,7 +84,7 @@ Sumados por el usuario el 2026-12-14. Cada historia se arma con el usuario, de a
   - `docs/database.md`;
   - pruebas.
 
-  Quién: el usuario con Claude Code. 1.5 h. Sumada por el usuario el 2026-12-14, al aprobar el plan. Empieza con T134 cerrada. Frena a T138.
+  Quién: el colega del usuario, en paralelo (decisión del usuario del 2026-12-14, al aprobar los diseños; antes iba el usuario con Claude Code). La tabla `shippers`, su modelo, sus permisos y el registro al asignar ya están en `feature/E8-naves-anuncios`; el colega hace la pantalla. 1.5 h. Sumada por el usuario el 2026-12-14, al aprobar el plan. Empieza con T134 cerrada. Frena a T138.
 - [ ] **T136** · H58 · Gestionar anuncios de nave. Incluye:
   - la tabla `vessel_calls` y el enlace de la certificación a su anuncio;
   - la entrada «Anuncios» en el grupo «Certificación» del menú, con su lista y su modal;
