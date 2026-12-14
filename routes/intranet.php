@@ -55,6 +55,8 @@ Route::middleware(['auth', 'verified'])->group(function () use ($can) {
 
     Route::view('clients', 'pages.clients.index')->name('clients.index')->middleware($can(Permission::ClientsManage, Permission::ClientsDeactivate));
 
+    Route::view('shippers', 'pages.shippers.index')->name('shippers.index')->middleware($can(Permission::ShippersManage, Permission::ShippersDeactivate));
+
     Route::view('workers', 'pages.workers.index')->name('workers.index')->middleware($can(Permission::WorkersManage, Permission::WorkersDeactivate));
 
     Route::view('yard-zones', 'pages.yard-zones.index')->name('yard-zones.index')->middleware($can(Permission::YardZonesManage, Permission::YardZonesDeactivate));

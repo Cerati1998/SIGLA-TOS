@@ -227,6 +227,8 @@ Permisos iniciales por rol. Adm: Administrador; Sup: Supervisor; Bod: Usuario de
 | Datos maestros | Desactivar o reactivar proveedores | ✔ | | | | |
 | Datos maestros | Registrar y modificar clientes | ✔ | ✔ | | | |
 | Datos maestros | Desactivar o reactivar clientes | ✔ | ✔ | | | |
+| Datos maestros | Registrar y modificar embarcadores (H60) | ✔ | ✔ | | | |
+| Datos maestros | Desactivar o reactivar embarcadores (H60) | ✔ | ✔ | | | |
 | Datos maestros | Registrar y modificar trabajadores | ✔ | | | | |
 | Datos maestros | Desactivar o reactivar trabajadores | ✔ | | | | |
 | Datos maestros | Registrar y modificar zonas de patio | ✔ | | | | |
@@ -441,6 +443,7 @@ Cambios frente a la planilla, decididos por el usuario el 2026-12-10: el Inspect
   4. **Quién la usa:** el Administrador y el Supervisor, como las demás maestras de H24.
   5. **Detalle de la certificación (H20):** muestra el embarcador y la fecha de retiro junto a los demás datos de la solicitud. El PDF no cambia.
 - Diseño: la lista y su modal parten del diseño de H21 y van a la página «E8 · Maestros» del lienzo, para aprobarse antes de construir.
+- Confirmado por el usuario el 2026-12-14, al probarla: SIGLA 1.0 manda la fecha de retiro en hora de Lima (se guarda en UTC y se muestra en hora de Lima), y la columna se llama `pickup_at`, no `gate_out_at`, para no confundirla con el gate out.
 - Fuera: pasar los embarcadores de SIGLA 1.0 y el módulo de despachos de contenedor de SIGLA 2.0.
 - Depende de: H10, H17, H21 y H24. La necesita H59.
 

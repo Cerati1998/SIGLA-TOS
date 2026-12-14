@@ -76,7 +76,7 @@ Sumados por el usuario el 2026-12-14. Cada historia se arma con el usuario, de a
   - pruebas.
 
   Quién: el usuario con Claude Code. 1.5 h. Empieza con T134 cerrada. Frena a T136. (Hecho el 2026-12-14, PR #175; suma el seeder de las naves de SIGLA 1.0, pedido por el usuario ese día.)
-- [ ] **T140** · H60 · Gestionar embarcadores. Incluye:
+- [x] **T140** · H60 · Gestionar embarcadores. Incluye:
   - la tabla `shippers` y su pantalla en «Maestros» → «Terceros», con la consulta del RUC, como H21;
   - el firstOrCreate del embarcador al asignar (H17), por RUC, y la fecha de retiro en la certificación;
   - el embarcador y la fecha de retiro en el detalle de la certificación (H20);
@@ -84,7 +84,7 @@ Sumados por el usuario el 2026-12-14. Cada historia se arma con el usuario, de a
   - `docs/database.md`;
   - pruebas.
 
-  Quién: el colega del usuario, en paralelo (decisión del usuario del 2026-12-14, al aprobar los diseños; antes iba el usuario con Claude Code). El colega la hace desde cero, en su propia rama: la tabla `shippers`, sus permisos, la pantalla, el registro al asignar y la fecha de retiro. Lo que Claude Code había adelantado en `feature/E8-naves-anuncios` se quitó (decisión del usuario del 2026-12-14). Hasta que llegue, el archivo de H59 deja vacías las columnas «Embarcador» y «F. retiro». 1.5 h. Sumada por el usuario el 2026-12-14, al aprobar el plan. Empieza con T134 cerrada. Frena a T138.
+  Quién: el colega del usuario, en paralelo (decisión del usuario del 2026-12-14, al aprobar los diseños; antes iba el usuario con Claude Code). El colega la hace desde cero, en su propia rama: la tabla `shippers`, sus permisos, la pantalla, el registro al asignar y la fecha de retiro. Lo que Claude Code había adelantado en `feature/E8-naves-anuncios` se quitó (decisión del usuario del 2026-12-14). Hasta que llegue, el archivo de H59 deja vacías las columnas «Embarcador» y «F. retiro». 1.5 h. Sumada por el usuario el 2026-12-14, al aprobar el plan. Empieza con T134 cerrada. Frena a T138. (Hecho el 2026-12-14, PR #179, de 15:00 a 17:00: 2 h, frente a 1.5 h estimadas.)
 - [x] **T136** · H58 · Gestionar anuncios de nave. Incluye:
   - la tabla `vessel_calls` y el enlace de la certificación a su anuncio;
   - la entrada «Anuncios» en el grupo «Certificación» del menú, con su lista y su modal;

@@ -16,6 +16,8 @@
         'Producto' => $value($certification->product),
         'Línea naviera' => $certification->shippingLine->name,
         'Booking' => $certification->booking,
+        'Embarcador' => $certification->shipper === null ? '—' : [$certification->shipper->business_name, 'RUC '.$certification->shipper->document_number],
+        'Fecha de retiro' => $lima($certification->pickup_at)?->format('d/m/Y H:i') ?? '—',
         'Nave y viaje' => $certification->vesselCall === null ? '—' : $certification->vesselCall->vessel->name.' · '.$certification->vesselCall->voyage,
         'ETA' => $certification->vesselCall?->eta?->format('d/m/Y') ?? '—',
     ];

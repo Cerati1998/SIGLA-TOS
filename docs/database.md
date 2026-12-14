@@ -132,12 +132,13 @@ erDiagram
   }
 ```
 
-### 4.2 Maestros: navieras, proveedores, clientes y tipos de dispositivo (E8, E2)
+### 4.2 Maestros: navieras, proveedores, clientes, embarcadores y tipos de dispositivo (E8, E2)
 
 ```mermaid
 erDiagram
   identities ||--o{ providers : "tipo de documento"
   identities ||--o{ clients : "tipo de documento"
+  identities ||--o{ shippers : "tipo de documento"
 
   shipping_lines {
     bigint id PK
@@ -160,6 +161,13 @@ erDiagram
     string business_name
     string payment_condition "cash o credit"
     smallint credit_days "solo con credit"
+    datetime deleted_at
+  }
+  shippers {
+    bigint id PK
+    string identity_id FK "siempre RUC"
+    string document_number "UK con identity_id"
+    string business_name
     datetime deleted_at
   }
   security_device_types {
@@ -494,6 +502,7 @@ erDiagram
   certification_steps ||--o{ certification_photos : "fotos"
   users ||--o{ certification_photos : "subió"
   shipping_lines ||--o{ certifications : "naviera"
+  shippers |o--o{ certifications : "embarcador"
   carriers |o--o{ certifications : "transportista"
   drivers |o--o{ certifications : "conductor"
   vehicles |o--o{ certifications : "remolcador y semirremolque"
@@ -519,7 +528,9 @@ erDiagram
     string container
     string client
     string product
+    datetime pickup_at "null"
     bigint shipping_line_id FK
+    bigint shipper_id FK "null"
     bigint carrier_id FK
     bigint driver_id FK
     bigint tractor_id FK
@@ -924,6 +935,20 @@ Clientes (H31), global (sin sucursal). Copia de `providers` con un atributo más
 | `credit_days` | smallint unsigned (null) | Días de crédito, de 1 a 365. Obligatorio con `credit`; null con `cash` (criterio 2). |
 | `timestamps`, `deleted_at` | | Desactivar = `deleted_at` (criterio 5). |
 
+### 5.7c `shippers` · `en código`
+
+Embarcadores (H60), global (sin sucursal): el dueño de la carga, cliente de la naviera. Copia de `carriers`: el documento es siempre RUC, con la misma consulta (decisión del usuario del 2026-12-14). Se registran a mano o solos al asignar una certificación, con el RUC y la razón social que manda SIGLA 1.0 (`ruc_shippers` y `nombre_shippers`).
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `id` | bigint PK | |
+| `identity_id` | varchar(50) FK | Tipo de documento: siempre RUC (`6`). |
+| `document_number` | varchar(15) | UK compuesta con `identity_id` (criterio 2), aunque el embarcador esté desactivado. Al asignar, el embarcador se busca por este RUC. |
+| `business_name` | varchar(255) | Razón social. |
+| `address`, `email` | varchar(255) (null) | Opcionales (criterio 1). Vacío se guarda como null. |
+| `phone` | varchar(20) (null) | Opcional (criterio 1). |
+| `timestamps`, `deleted_at` | | Desactivar = `deleted_at` (criterio 5). Uno desactivado se reactiva si una asignación lo trae (suposición 2). |
+
 ### 5.8 `security_device_types` · `en código`
 
 | Columna | Tipo | Notas |
@@ -1286,7 +1311,9 @@ Certificaciones de contenedores (H17). Se crean en la Asignación, desde Inspecc
 | `container` | varchar(50) | El contenedor completo (ABCU1234567). En pantalla se escribe en dos partes, pero se guarda y se consulta junto. |
 | `client` | varchar(255) (null) | El cliente (operador) de la solicitud, como lo manda SIGLA 1.0 (T58). |
 | `product` | varchar(255) (null) | El producto de la solicitud, como lo manda SIGLA 1.0 (T58). |
+| `pickup_at` | timestamp (null) | Fecha de retiro de la solicitud (`fecha_despacho` de SIGLA 1.0, H60). SIGLA 1.0 la manda en hora de Lima y se guarda en UTC. Null si no viene. |
 | `shipping_line_id` | bigint FK → `shipping_lines.id` | La naviera de la solicitud, cuadrada con las navieras activas al buscarla: por `sigla1_name`, por nombre o código exactos, por el inicio del nombre y por el texto que contiene, solo si hay una única coincidencia. Si no, la elige el inspector y su elección queda en `sigla1_name`. Ya no se crean navieras al asignar (T74, 2026-11-23; antes se reactivaba o se creaba). |
+| `shipper_id` | bigint FK → `shippers.id` (null) | El embarcador, buscado por RUC o creado, y reactivado si estaba desactivado (H60, criterio 7). Null si SIGLA 1.0 no manda el RUC o la razón social. |
 | `vessel_call_id` | bigint FK → `vessel_calls.id` (null) | El anuncio de la nave y el viaje de la solicitud, buscado o creado al asignar (H58, 2026-12-14). Null si la solicitud no trae nave o viaje, y en las asignaciones anteriores. |
 | `carrier_id` | bigint FK → `carriers.id` (null) | Buscado por RUC o creado (criterio 3). Null si SIGLA 1.0 no manda el RUC o la razón social. |
 | `driver_id` | bigint FK → `drivers.id` (null) | Buscado por DNI o creado, y enlazado con el transportista en `carrier_driver` (criterio 3). Null si SIGLA 1.0 no manda el DNI, el nombre o el brevete. |
@@ -1305,7 +1332,7 @@ Certificaciones de contenedores (H17). Se crean en la Asignación, desde Inspecc
 | `kit_decision` | varchar(20) (null) | Enum de PHP `CertificationKitDecision`: `reuse` (el kit vuelve a `dispatched` y sus dispositivos salen de las secciones) o `disable` (el kit pasa a `disabled` y sus dispositivos a `discarded`), según responda la naviera (H32). |
 | `timestamps` | | |
 
-No guarda un `status`: el estado se calcula (enum de PHP `CertificationStatus`, H19 y H20). `closed` (Cerrada) si tiene `closed_at`; `reopened` (Reaperturada) si no lo tiene y tiene reaperturas; `ready_to_close` (Lista para cerrar) si cada paso tiene al menos una foto; si no, `in_progress` (En proceso). Al cerrarla, el kit y sus dispositivos pasan a `used` en la misma transacción. Al asignarla, se escribe junto con la naviera, el transportista, el conductor, su enlace, los vehículos que falten y sus pasos, en una transacción que vuelve a bloquear y revisar el kit (todo o nada, criterio 4). El kit se asigna solo si tiene exactamente lo que piden las secciones activas (criterio 16).
+No guarda un `status`: el estado se calcula (enum de PHP `CertificationStatus`, H19 y H20). `closed` (Cerrada) si tiene `closed_at`; `reopened` (Reaperturada) si no lo tiene y tiene reaperturas; `ready_to_close` (Lista para cerrar) si cada paso tiene al menos una foto; si no, `in_progress` (En proceso). Al cerrarla, el kit y sus dispositivos pasan a `used` en la misma transacción. Al asignarla, se escribe junto con la naviera, el embarcador, el transportista, el conductor, su enlace, los vehículos que falten y sus pasos, en una transacción que vuelve a bloquear y revisar el kit (todo o nada, criterio 4). El kit se asigna solo si tiene exactamente lo que piden las secciones activas (criterio 16).
 
 ### 5.22b `certification_reopenings` · `en código`
 
@@ -1595,7 +1622,7 @@ Lo que 24HM reportó de un candado en un viaje, de su instalación a su retiro (
 
 ### 5.39 Roles y permisos (`roles`, `permissions` y sus tablas pivote) · `en código`
 
-Las crea `laravel-permission` (H24), con su migración publicada. Los roles y los 64 permisos los carga `RolesAndPermissionsSeeder`, que también llama una migración para que lleguen a producción. Cada usuario tiene un solo rol (decisión del usuario del 2026-12-10).
+Las crea `laravel-permission` (H24), con su migración publicada. Los roles y los permisos los carga `RolesAndPermissionsSeeder`, que también llama una migración para que lleguen a producción. Cada usuario tiene un solo rol (decisión del usuario del 2026-12-10).
 
 | Tabla | Qué guarda |
 | --- | --- |
