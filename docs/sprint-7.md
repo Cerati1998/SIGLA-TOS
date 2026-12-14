@@ -33,7 +33,7 @@ Propuesto por Claude Code y aprobado con el plan el 2026-12-14: que cada certifi
 Orden propuesto por Claude Code y aprobado con el plan: primero lo de producción, que es corto y frena a T119; después lo que el usuario sumó al planificar, en el orden en que una historia necesita a la otra (naves, anuncios y reporte); al final el manual y las tablas con Desde y Hasta.
 - **Producción:** desplegar H24 y E11 (T139), los roles de cada usuario (T119) y el cron (T122).
 - **H57 · Gestionar naves**, **H60 · Gestionar embarcadores** y **H58 · Gestionar anuncios de nave:** aprobar sus diseños juntos (T134) y construirlas (T135, T140 y T136).
-- **H59 · Reporte de dispositivos por nave (plantilla GWF):** armarla y aprobarla (T137) y construirla (T138).
+- **H59 · Reporte de dispositivos por nave (plantilla GWF)** y **H61 · Gestionar secciones de reporte naviera:** aprobar sus diseños (T137) y construirlas (T141 y T138). H61 la sumó el usuario el 2026-12-14, al revisar el diseño de H59.
 - **H52 · Manual de SIGLA 2.0:** armarla y aprobarla (T120) y escribirla (T121).
 - **Tablas con Desde y Hasta:** decidir si se hace y, si va, hacerla (T123).
 
@@ -96,15 +96,27 @@ Sumados por el usuario el 2026-12-14. Cada historia se arma con el usuario, de a
 
   Quién: el usuario con Claude Code. 2 h. Empieza con T135 y el diseño aprobado. Frena a T138.
 
-**Reporte de dispositivos por nave (H59, E11)**
-- [ ] **T137** · Armar y aprobar H59 · Reporte de dispositivos por nave (plantilla GWF). Ya está escrita en el backlog; el usuario aceptó sus suposiciones el 2026-12-14 (columnas por sección de SIGLA, sin las columnas que SIGLA no tiene, la semana de la ETA, toda naviera, la hoja Resumen, el nombre del archivo y el filtro solo por nave). El filtro Nave, el botón «Exportar plantilla GWF» y una muestra de las hojas van al lienzo, en la página «E11 · Reportes y dashboard», y se aprueban antes de construir. Quién: Scrum Master con Claude Code. 1 h. Frena a T138.
+**Reporte de dispositivos por nave (H59, E11) y secciones de reporte naviera (H61, E8)**
+- [ ] **T137** · Armar y aprobar H59 · Reporte de dispositivos por nave (plantilla GWF) y H61 · Gestionar secciones de reporte naviera. H59 ya está escrita en el backlog; el usuario aceptó sus suposiciones el 2026-12-14 (sin las columnas que SIGLA no tiene, la semana de la ETA, toda naviera, la hoja Resumen, el nombre del archivo y el filtro solo por nave). Las columnas de los dispositivos ya no salen de las secciones de SIGLA, sino de H61 (cambio del usuario del 2026-12-14). Al lienzo van:
+  - en la página «E11 · Reportes y dashboard», el filtro Nave, el botón «Exportar plantilla GWF» y una muestra de las hojas con las columnas de H61;
+  - en la página «E8 · Maestros», la lista de secciones de reporte naviera, su modal, su orden y el desplegable «Secciones» del menú.
+
+  Se aprueban antes de construir. Quién: Scrum Master con Claude Code. 1 h. Frena a T141 y T138.
+- [ ] **T141** · H61 · Gestionar secciones de reporte naviera. Incluye:
+  - la tabla `shipping_report_sections`, con las 19 secciones iniciales y sus permisos de H24;
+  - la lista, el modal de crear y editar, el orden y la desactivación, como H11;
+  - el desplegable «Secciones» del menú;
+  - pruebas de las reglas y del orden.
+
+  Quién: el usuario con Claude Code. 1.5 h. Sumada por el usuario el 2026-12-14, al revisar el diseño de H59. Empieza con T137 cerrada. Frena a T138.
 - [ ] **T138** · H59 · Reporte de dispositivos por nave. Incluye:
   - el filtro Nave en Reportes → Certificaciones (H55);
   - la exportación con Laravel Excel, con una hoja por cada parte del archivo: CERTIFICACIÓN, CHECK POINT, ACONDICIONAMIENTO y, si se aprueba, Resumen;
+  - las columnas de los dispositivos con las secciones de H61, cada una con su dispositivo del kit, por serie de menor a mayor;
   - el embarcador y la fecha de retiro de H60;
   - pruebas del desglose, con reemplazos y reinspección.
 
-  Quién: el usuario con Claude Code. 3 h. Empieza con T136 y T140 en la misma rama o en `main`, y con T137 cerrada.
+  Quién: el usuario con Claude Code. 3 h. Empieza con T136, T140 y T141 en la misma rama o en `main`, y con T137 cerrada.
 
 ### Manual de SIGLA 2.0 (H52)
 Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24 en `main`, puede ir por rol.
@@ -127,12 +139,12 @@ Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24
 | --- | --- | --- |
 | Producción | T139, T119, T122 | 1 h |
 | Naves, embarcadores y anuncios de nave (H57, H60 y H58) | T134, T135, T140, T136 | 6 h |
-| Reporte de dispositivos por nave (H59) | T137, T138 | 4 h |
+| Reporte de dispositivos por nave y secciones de reporte naviera (H59 y H61) | T137, T141, T138 | 5.5 h |
 | Manual de SIGLA 2.0 (H52) | T120, T121 | 4.5 h |
 | Tablas con Desde y Hasta | T123 | 2 h |
-| **Total** | | **17.5 h** |
+| **Total** | | **19 h** |
 
-Capacidad para tareas: unas 28 h, con las 30 h confirmadas. El plan deja unas 10.5 h de margen para lo que salga de la Review del Sprint 6, de la prueba de los roles en producción y de los pedidos del sprint; lo decide el usuario. Si el plan se atrasa, lo primero que sale es T123, y después la escritura del manual (T121).
+Capacidad para tareas: unas 28 h, con las 30 h confirmadas. El plan deja unas 9 h de margen (eran 10.5 h; T141 se sumó el 2026-12-14) para lo que salga de la Review del Sprint 6, de la prueba de los roles en producción y de los pedidos del sprint; lo decide el usuario. Si el plan se atrasa, lo primero que sale es T123, y después la escritura del manual (T121).
 
 ## Orden de trabajo
 Lo que frena el trabajo son el despliegue (T139) y las decisiones de T134, T137, T120 y T123.
@@ -148,13 +160,14 @@ El lunes 14 se planifica, se despliega y se hacen los roles y el cron (T139, T11
 | 5 | T135 · H57 · Gestionar naves | `feature/E8-naves-anuncios` | `main` | T134 (las pantallas) |
 | 6 | T140 · H60 · Gestionar embarcadores | `feature/E8-naves-anuncios` | — | T134 |
 | 7 | T136 · H58 · Anuncios de nave | `feature/E8-naves-anuncios` | — | T135 y diseño aprobado |
-| 8 | T137 · Aprobar H59 | `docs/sprint-7-plan` | — | nada |
-| 9 | T138 · H59 · Reporte de dispositivos por nave | `feature/E8-naves-anuncios` | — | T136, T140 y T137 |
-| 10 | T120 · Aprobar H52 | `docs/T120-manual` | `main` | nada |
-| 11 | T121 · H52 · Manual | `docs/H52-manual` o `feature/H52-manual` | `main` | T120; T138 si cubre lo nuevo |
-| 12 | T123 · Tablas con Desde y Hasta | `fix/T123-tablas-desde-hasta` | `main` | decisión del usuario |
+| 8 | T137 · Aprobar H59 y H61 | `docs/sprint-7-plan` | — | nada |
+| 9 | T141 · H61 · Secciones de reporte naviera | `feature/E8-naves-anuncios` | — | T137 |
+| 10 | T138 · H59 · Reporte de dispositivos por nave | `feature/E8-naves-anuncios` | — | T136, T140, T141 y T137 |
+| 11 | T120 · Aprobar H52 | `docs/T120-manual` | `main` | nada |
+| 12 | T121 · H52 · Manual | `docs/H52-manual` o `feature/H52-manual` | `main` | T120; T138 si cubre lo nuevo |
+| 13 | T123 · Tablas con Desde y Hasta | `fix/T123-tablas-desde-hasta` | `main` | decisión del usuario |
 
-H57, H60, H58 y H59 van en una sola rama y un solo PR, como E11 en el Sprint 6 (propuesta de Claude Code al empezar a construir, el 2026-12-14): las cuatro tocan la misma asignación (H17) y el mismo reporte, y en ramas separadas chocarían. T134 y T137 se aprueban en el lienzo y quedan anotadas en la rama de este plan.
+H57, H60, H58, H59 y H61 van en una sola rama y un solo PR, como E11 en el Sprint 6 (propuesta de Claude Code al empezar a construir, el 2026-12-14): tocan la misma asignación (H17) y el mismo reporte, y en ramas separadas chocarían. T134 y T137 se aprueban en el lienzo y quedan anotadas en la rama de este plan.
 
 - **Orden de merge:** este plan va en el mismo PR que el reporte del Sprint 6, porque su rama parte de `docs/sprint-6-cierre`.
 - **Viernes:** Sprint Review y Retrospectiva; reporte en `docs/sprint-7-report.md`, con las horas estimadas y las reales de cada tarea.

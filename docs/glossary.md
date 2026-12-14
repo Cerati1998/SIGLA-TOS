@@ -42,6 +42,7 @@ Registra el único nombre en inglés de cada término del negocio sin traducció
 | Foto (de una sección) | `certification_photo` | Foto de un paso, con su miniatura (H18, aprobado por el usuario el 2026-11-20). |
 | Reapertura | `certification_reopening` | Volver a abrir una certificación cerrada, con su motivo (H19, aprobado por el usuario el 2026-11-20). |
 | Sección de checkpoint | `checkpoint` | Tercer tipo de sección del catálogo, junto a interna y externa, en `CertificationSectionType`. No lleva dispositivos propios (H33, aprobado por el usuario el 2026-11-24). |
+| Sección de reporte naviera | `shipping_report_section` | Columna del reporte que pide la naviera (H59), con su nombre en el archivo de la naviera («Damper1 Superior») y el tipo de dispositivo que toma del kit; tabla `shipping_report_sections`. No es una sección de inspección (H11) (H61, pedido por el usuario el 2026-12-14). |
 | Qué pide el paso (del checkpoint) | `checkpoint_kind` (`photos`, `verification`) | Si el paso pide fotos o verifica series. Enum `CheckpointSectionKind` (H33, aprobado por el usuario el 2026-11-24). |
 | Secciones que verifica | `certification_section_verifications` | Secciones internas o externas cuyas series muestra un paso de verificación. Relación `verifiedSections` (H33, aprobado por el usuario el 2026-11-24). |
 | Checkpoint | `checkpoint` | Tabla `checkpoints`. Uno por certificación: nace la primera vez que alguien abre la unidad y guarda la foto del contenedor, las observaciones y quién lo cerró y cuándo (H34, aprobado por el usuario el 2026-11-24). |
