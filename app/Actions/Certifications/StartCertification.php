@@ -10,6 +10,7 @@ use App\Models\Certification;
 use App\Models\Driver;
 use App\Models\Identity;
 use App\Models\Kit;
+use App\Models\Shipper;
 use App\Models\ShippingLine;
 use App\Models\User;
 use App\Models\Vehicle;
@@ -17,6 +18,8 @@ use App\Models\YardZone;
 use App\Services\ShippingLineRegistry;
 use App\Services\Sigla1LookupResult;
 use App\Services\VehicleRegistry;
+use App\Services\VesselCallRegistry;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
@@ -32,6 +35,7 @@ class StartCertification
         private DistributeKitDevices $distributeKitDevices,
         private ShippingLineRegistry $shippingLines,
         private VehicleRegistry $vehicles,
+        private VesselCallRegistry $vesselCalls,
     ) {}
 
     /**
@@ -39,8 +43,9 @@ class StartCertification
      * nothing is (criterion 4). The certification keeps only the reference, the booking and the container of the
      * request, which comes from SIGLA 1.0 (source `api`, T81), and links the shipping line, the carrier, the driver and the vehicles, registering the ones that are
      * not in their catalogs yet (criterion 3). The shipping line is not registered: it is the active line squared
-     * with the request or chosen by the inspector, and the line remembers how SIGLA 1.0 writes it (T74). The kit
-     * stays Despachado.
+     * with the request or chosen by the inspector, and the line remembers how SIGLA 1.0 writes it (T74). The vessel,
+     * its call on the voyage (H57 and H58) and the shipper (H60) are registered when they are missing, and the date the
+     * unit left the depot is kept (H60). The kit stays Despachado.
      *
      * @param  GateOutRequest  $gateOutRequest
      *
@@ -73,7 +78,10 @@ class StartCertification
                 'container' => (string) $gateOutRequest['container'],
                 'client' => $gateOutRequest['client']['name'],
                 'product' => $gateOutRequest['product'],
+                'dispatched_at' => $this->dispatchedAt($gateOutRequest['dispatched_at']),
                 'shipping_line_id' => $shippingLine->id,
+                'vessel_call_id' => $this->vesselCalls->findOrRegister($gateOutRequest['vessel'], $gateOutRequest['voyage'])?->id,
+                'shipper_id' => $this->shipper($gateOutRequest['shipper'])?->id,
                 'carrier_id' => $carrier?->id,
                 'driver_id' => $driver?->id,
                 'tractor_id' => $this->vehicle($gateOutRequest['tractor'], VehicleKind::Tractor)?->id,
@@ -130,6 +138,47 @@ class StartCertification
                 'document_number' => $data['document_number'],
                 'business_name' => $data['name'],
             ]);
+    }
+
+    /**
+     * Get the shipper with the RUC of the request, registering it when it is not in the catalog and reactivating it when
+     * it was deactivated (H60). Without a RUC or a name there is nothing to link.
+     *
+     * @param  array{document_number: string|null, name: string|null}  $data
+     */
+    private function shipper(array $data): ?Shipper
+    {
+        if ($data['document_number'] === null || $data['name'] === null) {
+            return null;
+        }
+
+        $shipper = Shipper::withTrashed()->firstOrCreate(
+            ['identity_id' => Identity::RUC, 'document_number' => $data['document_number']],
+            ['business_name' => $data['name']],
+        );
+
+        if ($shipper->trashed()) {
+            $shipper->restore();
+        }
+
+        return $shipper;
+    }
+
+    /**
+     * Read the date the unit left the depot as SIGLA 1.0 writes it, in the time of Lima, and keep it in UTC like the
+     * other dates (H60). A date in another format is not kept.
+     */
+    private function dispatchedAt(?string $value): ?Carbon
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        return rescue(
+            fn (): Carbon => Carbon::createFromFormat('Y-m-d H:i:s', $value, (string) config('app.display_timezone'))->utc(),
+            null,
+            false,
+        );
     }
 
     /**

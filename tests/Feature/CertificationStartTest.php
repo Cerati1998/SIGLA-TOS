@@ -15,9 +15,12 @@ use App\Models\KitDispatch;
 use App\Models\SecurityDevice;
 use App\Models\SecurityDeviceLot;
 use App\Models\SecurityDeviceType;
+use App\Models\Shipper;
 use App\Models\ShippingLine;
 use App\Models\User;
 use App\Models\Vehicle;
+use App\Models\Vessel;
+use App\Models\VesselCall;
 use App\Models\Worker;
 use App\Models\YardZone;
 use App\Services\ShippingLineRegistry;
@@ -376,6 +379,62 @@ class CertificationStartTest extends TestCase
             ->assertSeeText('OPERADOR DE EJEMPLO S.A.C.');
 
         Http::assertNothingSent();
+    }
+
+    public function test_the_assignment_registers_the_vessel_its_call_and_the_shipper_and_keeps_the_dispatch_date(): void
+    {
+        $certification = $this->startWith($this->gateOutRequest(['nave_booking' => ' Maersk  Jalan ', 'viaje_booking' => '643 n']));
+
+        $vesselCall = VesselCall::query()->with('vessel')->sole();
+        $shipper = Shipper::query()->sole();
+
+        $this->assertSame(['MAERSK JALAN', '643N', null], [$vesselCall->vessel->name, $vesselCall->voyage, $vesselCall->eta]);
+        $this->assertSame(['20000000002', 'EMBARCADOR DE EJEMPLO S.A.C.'], [$shipper->document_number, $shipper->business_name]);
+        $this->assertSame([$vesselCall->id, $shipper->id], [$certification->vessel_call_id, $certification->shipper_id]);
+        $this->assertSame('2026-11-10 17:44:47', $certification->dispatched_at?->format('Y-m-d H:i:s'));
+    }
+
+    public function test_the_assignment_links_the_vessel_call_and_the_shipper_that_already_exist_and_reactivates_them(): void
+    {
+        $vessel = Vessel::factory()->create(['name' => 'MAERSK JALAN', 'deleted_at' => now()]);
+        $vesselCall = VesselCall::factory()->create(['vessel_id' => $vessel->id, 'voyage' => '643N', 'eta' => '2026-10-23']);
+        $shipper = Shipper::factory()->create(['document_number' => '20000000002', 'business_name' => 'NOMBRE ANTERIOR', 'deleted_at' => now()]);
+
+        $certification = $this->startWith($this->gateOutRequest(['nave_booking' => 'maersk jalan', 'viaje_booking' => '643N']));
+
+        $this->assertSame([$vesselCall->id, $shipper->id], [$certification->vessel_call_id, $certification->shipper_id]);
+        $this->assertSame([1, 1, 1], [Vessel::query()->count(), VesselCall::query()->count(), Shipper::query()->count()]);
+        $this->assertSame('2026-10-23', $vesselCall->fresh()?->eta?->format('Y-m-d'));
+        $this->assertSame('NOMBRE ANTERIOR', $shipper->fresh()?->business_name);
+    }
+
+    public function test_without_a_voyage_the_vessel_is_registered_but_the_certification_has_no_call_and_without_a_shipper_nothing_is_linked(): void
+    {
+        $certification = $this->startWith($this->gateOutRequest(['viaje_booking' => '', 'ruc_shippers' => '', 'fecha_despacho' => '']));
+
+        $this->assertSame('NAVE DE EJEMPLO', Vessel::query()->sole()->name);
+        $this->assertSame([null, null, null], [$certification->vessel_call_id, $certification->shipper_id, $certification->dispatched_at]);
+        $this->assertSame([0, 0], [VesselCall::query()->count(), Shipper::query()->count()]);
+    }
+
+    /**
+     * Start the certification of the given request with a dispatched kit, and get it.
+     *
+     * @param  array<string, string>  $gateOutRequest
+     */
+    private function startWith(array $gateOutRequest): Certification
+    {
+        $this->fakeSigla1([$gateOutRequest]);
+        $this->dispatchedKit('KIT-000046');
+
+        $this->lookedUp()
+            ->set('form.pouchCode', 'KIT-000046')
+            ->call('findKit')
+            ->set('form.yardZoneId', (string) $this->yardZone->id)
+            ->call('start')
+            ->assertHasNoErrors();
+
+        return Certification::query()->sole();
     }
 
     /**
