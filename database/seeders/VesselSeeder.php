@@ -14,10 +14,12 @@ use Illuminate\Database\Seeder;
 class VesselSeeder extends Seeder
 {
     /**
-     * Each vessel with its kind, its IMO number and its call sign, as SIGLA 1.0 keeps them. REGAL BAY goes without a call
-     * sign: SIGLA 1.0 has 311907000, nine digits, which is not a call sign of up to seven letters and digits.
+     * Each vessel with its kind, its IMO number and its call sign, as SIGLA 1.0 keeps them. The vessels whose IMO number
+     * or call sign in SIGLA 1.0 breaks the rules of H57 are left out (decisions of the user of 2026-12-14): REGAL BAY,
+     * MAERSK JALAN, AS CASPRIA, SEABOARD VOYAGER, ST. JOHN and AUTUMN STREAM, with nine digits where the IMO number or
+     * the call sign goes, and VENTA, which is not a vessel. The assignment registers them by name when they come.
      *
-     * @var list<array{name: string, type: VesselType, imo_number: string, call_sign: string|null}>
+     * @var list<array{name: string, type: VesselType, imo_number: string, call_sign: string}>
      */
     public const array VESSELS = [
         ['name' => 'ATLANTIC REEFER', 'type' => VesselType::Container, 'imo_number' => '9179256', 'call_sign' => 'D5FE2'],
@@ -40,11 +42,14 @@ class VesselSeeder extends Seeder
         ['name' => 'CONTSHIP CUP', 'type' => VesselType::Container, 'imo_number' => '9509803', 'call_sign' => '5BMJ3'],
         ['name' => 'X-PRESS MOY', 'type' => VesselType::Container, 'imo_number' => '9629419', 'call_sign' => '9V7939'],
         ['name' => 'JENS MAERSK', 'type' => VesselType::Container, 'imo_number' => '9215177', 'call_sign' => 'OYYK2'],
-        ['name' => 'REGAL BAY', 'type' => VesselType::Bulk, 'imo_number' => '9053658', 'call_sign' => null],
         ['name' => 'ECO SIROCCO', 'type' => VesselType::Container, 'imo_number' => '1020617', 'call_sign' => '9HA6289'],
         ['name' => 'CHARLES ISLAND', 'type' => VesselType::Container, 'imo_number' => '9059626', 'call_sign' => 'C6JT'],
         ['name' => 'DEL MONTE HARVESTER', 'type' => VesselType::Container, 'imo_number' => '9869667', 'call_sign' => 'V7A4894'],
         ['name' => 'DEL MONTE PRIDE', 'type' => VesselType::Container, 'imo_number' => '9869693', 'call_sign' => 'V7A4893'],
+        ['name' => 'STAR PRIMA', 'type' => VesselType::Container, 'imo_number' => '9338747', 'call_sign' => 'C6EO8'],
+        ['name' => 'MARTI CLOUD', 'type' => VesselType::Container, 'imo_number' => '9477359', 'call_sign' => '5LHY3'],
+        ['name' => 'SL FALCON', 'type' => VesselType::Container, 'imo_number' => '9878931', 'call_sign' => '7422207'],
+        ['name' => 'CS BEST', 'type' => VesselType::Container, 'imo_number' => '9350989', 'call_sign' => '9350989'],
     ];
 
     /**

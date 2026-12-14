@@ -34,7 +34,9 @@ class VesselsManagementTest extends TestCase
 
         $this->assertSame(count(VesselSeeder::VESSELS), Vessel::withTrashed()->count());
         $this->assertDatabaseHas('vessels', ['name' => 'DEL MONTE PRIDE', 'type' => 'container', 'imo_number' => '9869693', 'call_sign' => 'V7A4893']);
-        $this->assertDatabaseHas('vessels', ['name' => 'REGAL BAY', 'type' => 'bulk', 'imo_number' => '9053658', 'call_sign' => null]);
+        $this->assertDatabaseHas('vessels', ['name' => 'CS BEST', 'imo_number' => '9350989', 'call_sign' => '9350989']);
+        $this->assertDatabaseMissing('vessels', ['name' => 'REGAL BAY']);
+        $this->assertDatabaseMissing('vessels', ['name' => 'VENTA']);
         $this->assertSoftDeleted('vessels', ['name' => 'OCEANA', 'imo_number' => null]);
     }
 
