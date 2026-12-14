@@ -69,11 +69,11 @@ class VesselForm extends Form
     /**
      * Create the vessel.
      */
-    public function store(): void
+    public function store(): Vessel
     {
         $this->validateNormalized();
 
-        Vessel::create($this->vesselAttributes());
+        return Vessel::create($this->vesselAttributes());
     }
 
     /**

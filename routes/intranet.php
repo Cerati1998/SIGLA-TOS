@@ -20,6 +20,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SecurityDeviceAnnouncementController;
 use App\Http\Controllers\SecurityDeviceDiscardPhotoController;
 use App\Http\Controllers\SecurityDeviceLotController;
+use App\Http\Controllers\VesselOptionsController;
 use App\Http\Controllers\WorkerOptionsController;
 use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Middleware\PermissionMiddleware;
@@ -121,6 +122,10 @@ Route::middleware(['auth', 'verified'])->group(function () use ($can) {
     Route::post('clients/options', ClientOptionsController::class)->name('clients.options')->middleware($can(Permission::BulkDispatchesCreate));
 
     Route::post('workers/options', WorkerOptionsController::class)->name('workers.options')->middleware($can(Permission::KitDispatchesCreate, Permission::BulkDispatchesCreate));
+
+    Route::view('vessel-calls', 'pages.vessel-calls.index')->name('vessel-calls.index')->middleware($can(Permission::VesselCallsManage));
+
+    Route::post('vessels/options', VesselOptionsController::class)->name('vessels.options')->middleware($can(Permission::VesselCallsManage));
 
     Route::view('gate-out-requests', 'pages.gate-out-requests.index')->name('gate-out-requests.index')->middleware($can(Permission::GateOutRequestsView));
 

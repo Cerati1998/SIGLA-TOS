@@ -14,15 +14,17 @@ class CreateModal extends Component
     public VesselForm $form;
 
     /**
-     * Create the vessel and refresh the table.
+     * Create the vessel and refresh the table. The vessel call window, when it opened this one with «Agregar», chooses
+     * the new vessel with the vessel-created event (H58).
      */
     public function save(): void
     {
-        $this->form->store();
+        $vessel = $this->form->store();
         $this->form->openModal = false;
 
         $this->dispatch('toast', icon: 'success', title: 'Nave creada', text: 'La nave se creó correctamente.');
         $this->dispatch('refreshDatatable');
+        $this->dispatch('vessel-created', vesselId: $vessel->id);
     }
 
     /**

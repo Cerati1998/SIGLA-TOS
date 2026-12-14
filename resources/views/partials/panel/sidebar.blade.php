@@ -65,6 +65,13 @@
             'active' => request()->routeIs('intranet.gate-out-requests.*'),
         ],
         [
+            'name' => 'Anuncios',
+            'icon' => 'calendar',
+            'route' => route('intranet.vessel-calls.index'),
+            'can' => Permission::VesselCallsManage->value,
+            'active' => request()->routeIs('intranet.vessel-calls.*'),
+        ],
+        [
             'name' => 'Inspección',
             'icon' => 'clipboard',
             'active' => request()->routeIs('intranet.certifications.*', 'intranet.inspections.*'),
