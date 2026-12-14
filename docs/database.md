@@ -883,7 +883,7 @@ Los datos de facturación solo se guardan: SIGLA no factura todavía y ningún p
 
 ### 5.6b `vessels` · `en código`
 
-Catálogo de naves (H57, 2026-12-14). Guarda el nombre y, si se conocen, el tipo, el número IMO y el call sign. No lleva naviera, porque una nave puede llevar carga de varias. La asignación (H17) la busca por su nombre o la crea (firstOrCreate) con `VesselCallRegistry`, y reactiva una desactivada.
+Catálogo de naves (H57, 2026-12-14). Guarda el nombre y, si se conocen, el tipo, el número IMO y el call sign. No lleva naviera, porque una nave puede llevar carga de varias. La asignación (H17) la busca por su nombre o la crea (firstOrCreate) con `VesselCallRegistry`, y reactiva una desactivada. La migración `load_vessel_catalog` carga con `VesselSeeder` las 25 naves de la tabla `naves` de SIGLA 1.0 que pasó el usuario el 2026-12-14; REGAL BAY va sin call sign, porque SIGLA 1.0 guarda ahí un número de 9 dígitos.
 
 | Columna | Tipo | Notas |
 | --- | --- | --- |

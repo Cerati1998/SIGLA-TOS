@@ -9,6 +9,7 @@ use App\Livewire\Vessels\CreateModal;
 use App\Livewire\Vessels\EditModal;
 use App\Models\User;
 use App\Models\Vessel;
+use Database\Seeders\VesselSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -22,6 +23,19 @@ class VesselsManagementTest extends TestCase
         parent::setUp();
 
         $this->actingAs(User::factory()->withAllPermissions()->create());
+    }
+
+    public function test_the_seeder_loads_the_vessels_of_sigla1_without_repeating_them(): void
+    {
+        Vessel::factory()->onlyName()->trashed()->create(['name' => 'OCEANA']);
+
+        $this->seed(VesselSeeder::class);
+        $this->seed(VesselSeeder::class);
+
+        $this->assertSame(count(VesselSeeder::VESSELS), Vessel::withTrashed()->count());
+        $this->assertDatabaseHas('vessels', ['name' => 'DEL MONTE PRIDE', 'type' => 'container', 'imo_number' => '9869693', 'call_sign' => 'V7A4893']);
+        $this->assertDatabaseHas('vessels', ['name' => 'REGAL BAY', 'type' => 'bulk', 'imo_number' => '9053658', 'call_sign' => null]);
+        $this->assertSoftDeleted('vessels', ['name' => 'OCEANA', 'imo_number' => null]);
     }
 
     public function test_only_the_roles_with_its_permission_open_the_screen(): void
