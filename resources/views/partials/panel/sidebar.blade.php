@@ -181,11 +181,23 @@
             'active' => request()->routeIs('intranet.gps-device-models.*'),
         ],
         [
-            'name' => 'Secciones de certificación',
+            'name' => 'Secciones',
             'icon' => 'layers',
-            'route' => route('intranet.certification-sections.index'),
-            'can' => [Permission::CertificationSectionsManage->value, Permission::CertificationSectionsDeactivate->value],
-            'active' => request()->routeIs('intranet.certification-sections.*'),
+            'active' => request()->routeIs('intranet.certification-sections.*', 'intranet.shipping-report-sections.*'),
+            'submenu' => [
+                [
+                    'name' => 'Certificación',
+                    'route' => route('intranet.certification-sections.index'),
+                    'can' => [Permission::CertificationSectionsManage->value, Permission::CertificationSectionsDeactivate->value],
+                    'active' => request()->routeIs('intranet.certification-sections.*'),
+                ],
+                [
+                    'name' => 'Reporte naviera',
+                    'route' => route('intranet.shipping-report-sections.index'),
+                    'can' => [Permission::ShippingReportSectionsManage->value, Permission::ShippingReportSectionsDeactivate->value],
+                    'active' => request()->routeIs('intranet.shipping-report-sections.*'),
+                ],
+            ],
         ],
         [
             'name' => 'Transporte',

@@ -1043,6 +1043,18 @@ Las secciones internas o externas cuyas series muestra un paso de verificación 
 
 El catálogo acordado (17 internas y 16 externas del documento «Proceso de certificación de contenedores» y 12 de checkpoint del video, con sus enlaces) lo carga la migración `load_certification_section_catalog`, porque el despliegue corre migraciones y no seeders (decisión del usuario del 2026-11-24). Llama a `CertificationSectionCatalogSeeder`, que no duplica una sección con el mismo nombre y tipo, y las pruebas automáticas la saltan.
 
+### 5.12d `shipping_report_sections` · `en código`
+
+Las secciones del reporte que pide la naviera (H61, 2026-12-14), con el nombre de su archivo («Damper1 Superior»). Cada una es una columna del reporte GWF (H59) y toma del kit de la asignación un dispositivo de su tipo: los dispositivos de un mismo tipo, por número de serie de menor a mayor, se reparten entre las secciones de ese tipo en su orden. No son secciones de inspección (5.12). La migración que crea la tabla carga las 19 secciones iniciales con `ShippingReportSectionSeeder` (criterio 7); las pruebas automáticas no la cargan.
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `id` | bigint PK | |
+| `name` | varchar(100) | UK, aunque la otra esté desactivada (criterio 2). |
+| `security_device_type_id` | bigint FK → `security_device_types.id` | El tipo que toma del kit. Solo se elige uno activo; la sección conserva el suyo si después se desactiva. |
+| `sort_order` | smallint unsigned (null) | Su lugar entre las activas, desde 1 y sin huecos (`ShippingReportSectionOrder`), como en 5.12. Es el orden de las columnas y del reparto. Null en una desactivada; una nueva o reactivada va al final. |
+| `timestamps`, `deleted_at` | | Desactivar = `deleted_at`, y sale del orden y del reporte. |
+
 ### 5.13 `carriers` · `en código`
 
 Transportistas (empresas). Global, sin sucursal. Independiente de conductores y vehículos (decisión confirmada por el usuario el 2026-11-11).

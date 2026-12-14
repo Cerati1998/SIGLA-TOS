@@ -169,6 +169,8 @@ Route::middleware(['auth', 'verified'])->group(function () use ($can) {
 
     Route::view('certification-sections', 'pages.certification-sections.index')->name('certification-sections.index')->middleware($can(Permission::CertificationSectionsManage, Permission::CertificationSectionsDeactivate));
 
+    Route::view('shipping-report-sections', 'pages.shipping-report-sections.index')->name('shipping-report-sections.index')->middleware($can(Permission::ShippingReportSectionsManage, Permission::ShippingReportSectionsDeactivate));
+
     Route::view('carriers', 'pages.carriers.index')->name('carriers.index')->middleware($can(Permission::CarriersManage, Permission::CarriersDeactivate));
 
     Route::view('vehicles', 'pages.vehicles.index')->name('vehicles.index')->middleware($can(Permission::VehiclesManage, Permission::VehiclesDeactivate));

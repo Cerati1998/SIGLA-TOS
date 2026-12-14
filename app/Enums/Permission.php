@@ -63,6 +63,8 @@ enum Permission: string
     case GpsDeviceModelsDeactivate = 'gps-device-models.deactivate';
     case CertificationSectionsManage = 'certification-sections.manage';
     case CertificationSectionsDeactivate = 'certification-sections.deactivate';
+    case ShippingReportSectionsManage = 'shipping-report-sections.manage';
+    case ShippingReportSectionsDeactivate = 'shipping-report-sections.deactivate';
     case CarriersManage = 'carriers.manage';
     case CarriersDeactivate = 'carriers.deactivate';
     case VehiclesManage = 'vehicles.manage';
@@ -140,6 +142,8 @@ enum Permission: string
             self::GpsDeviceModelsDeactivate => 'Desactivar o reactivar modelos de GPS',
             self::CertificationSectionsManage => 'Registrar y modificar secciones de certificación',
             self::CertificationSectionsDeactivate => 'Desactivar o reactivar secciones de certificación',
+            self::ShippingReportSectionsManage => 'Consultar, registrar y modificar secciones de reporte naviera',
+            self::ShippingReportSectionsDeactivate => 'Desactivar y reactivar secciones de reporte naviera',
             self::CarriersManage => 'Registrar y modificar transportistas y sus conductores',
             self::CarriersDeactivate => 'Desactivar o reactivar transportistas y sus conductores',
             self::VehiclesManage => 'Registrar y modificar vehículos',
@@ -170,7 +174,7 @@ enum Permission: string
             self::DispatchesView, self::KitDispatchesCreate, self::BulkDispatchesCreate => 'Bodega · Despachos',
             self::GateOutRequestsView, self::CertificationsStart, self::CertificationsInspect, self::CertificationsReplaceDevice, self::CertificationsClose, self::CertificationsConfirmGpsInstalled, self::CertificationsReopen, self::CertificationsAnnul, self::CertificationsView, self::CertificationsViewAll, self::VesselCallsManage => 'Certificación · Inspección',
             self::CheckpointsRecord, self::CheckpointsStartReinspection, self::CheckpointsView, self::CheckpointsViewAll => 'Certificación · Checkpoint',
-            self::ShippingLinesManage, self::ShippingLinesDeactivate, self::VesselsManage, self::VesselsDeactivate, self::ProvidersManage, self::ProvidersDeactivate, self::ClientsManage, self::ClientsDeactivate, self::WorkersManage, self::WorkersDeactivate, self::YardZonesManage, self::YardZonesDeactivate, self::SecurityDeviceTypesManage, self::SecurityDeviceTypesDeactivate, self::GpsDeviceModelsManage, self::GpsDeviceModelsDeactivate, self::CertificationSectionsManage, self::CertificationSectionsDeactivate, self::CarriersManage, self::CarriersDeactivate, self::VehiclesManage, self::VehiclesDeactivate, self::VehicleBodiesManage, self::VehicleBodiesDeactivate => 'Datos maestros',
+            self::ShippingLinesManage, self::ShippingLinesDeactivate, self::VesselsManage, self::VesselsDeactivate, self::ProvidersManage, self::ProvidersDeactivate, self::ClientsManage, self::ClientsDeactivate, self::WorkersManage, self::WorkersDeactivate, self::YardZonesManage, self::YardZonesDeactivate, self::SecurityDeviceTypesManage, self::SecurityDeviceTypesDeactivate, self::GpsDeviceModelsManage, self::GpsDeviceModelsDeactivate, self::CertificationSectionsManage, self::CertificationSectionsDeactivate, self::ShippingReportSectionsManage, self::ShippingReportSectionsDeactivate, self::CarriersManage, self::CarriersDeactivate, self::VehiclesManage, self::VehiclesDeactivate, self::VehicleBodiesManage, self::VehicleBodiesDeactivate => 'Datos maestros',
             self::DriversViewDocuments, self::WorkersViewDocuments => 'Datos personales',
             self::UsersManage, self::RolesManage, self::BranchesManage, self::CompanyManage => 'Administración',
             self::DashboardView, self::ReportsCertificationsView, self::ReportsKitDispatchesView => 'Reportes',
