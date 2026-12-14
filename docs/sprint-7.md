@@ -1,8 +1,8 @@
 # Sprint 7 · SIGLA 2.0 (TOS)
 
-**Estado:** en planificación desde el 2026-12-14. Falta la aprobación del Scrum Master.
-**Fechas:** lunes 14 al viernes 18 de diciembre de 2026 (1 semana; la planificación es el lunes 14). Por confirmar.
-**Capacidad:** 30 horas en total, como en el Sprint 5 (propuesta de Claude Code, por confirmar). Unas 2 horas se reservan para los eventos del sprint; quedan unas 28 para tareas.
+**Estado:** aprobado por el Scrum Master el 2026-12-14 («procede con implementar el sprint 7 con lo expuesto»).
+**Fechas:** lunes 14 al viernes 18 de diciembre de 2026 (1 semana; la planificación es el lunes 14). Toda la semana es hábil (dicho por el usuario el 2026-12-14).
+**Capacidad:** 30 horas en total, como en el Sprint 5 (confirmado por el usuario el 2026-12-14). Unas 2 horas se reservan para los eventos del sprint; quedan unas 28 para tareas.
 **Unidad de estimación:** horas.
 **Repositorio:** https://github.com/Cerati1998/SIGLA-TOS.git
 **Lienzo de Claude Design:** https://claude.ai/artifact/3zgDe8hgTDesp32V3Shhca
@@ -22,20 +22,23 @@ El 2026-12-14, al planificar, el usuario sumó:
 - **Los anuncios de nave**, en el grupo «Certificación» del menú, para guardar la nave, el viaje y la ETA que pide el reporte.
 - **El reporte de dispositivos por nave con la plantilla GWF**, en el reporte de certificaciones: el desglose de todos los dispositivos de cada asignación, en la certificación y en el checkpoint, agrupado por nave y viaje, con un filtro nuevo por nave. Sale del archivo `documentation/REPORTES/56.  SEMANA 43_Reporte GWF CHECK POINT MN MAERSK JALAN 643N ETA 23.10.xlsx`. La hoja Resumen se suma si se puede.
 - **El manual**, que entra a este sprint.
+- **Un catálogo de embarcadores y la fecha de retiro.** Al asignar, la certificación guarda el embarcador con una FK a su catálogo, y la fecha de retiro. Los dos vienen hoy de SIGLA 1.0 y en el futuro saldrán del módulo de despachos de contenedor de SIGLA 2.0. Se sumó al aprobar el plan, como H60.
+
+Al aprobar el plan, el usuario aclaró que SIGLA 2.0 todavía no se usa en producción: ninguna asignación real queda sin nave, y solo las de la base local quedan sin nave, sin anuncio y sin embarcador.
 
 ## Sprint Goal
-Propuesta de Claude Code, por confirmar: que cada certificación quede enlazada a su nave y a su viaje, para entregarle a la naviera su reporte de dispositivos sin armarlo a mano; tener el manual de SIGLA 2.0, y dejar en producción los roles y las tareas programadas.
+Propuesto por Claude Code y aprobado con el plan el 2026-12-14: que cada certificación quede enlazada a su nave y a su viaje, para entregarle a la naviera su reporte de dispositivos sin armarlo a mano; tener el manual de SIGLA 2.0, y dejar en producción los roles y las tareas programadas.
 
 ## Historias y trabajo del sprint
-Orden propuesto por Claude Code, por confirmar: primero lo de producción, que es corto y frena a T119; después lo que el usuario sumó al planificar, en el orden en que una historia necesita a la otra (naves, anuncios y reporte); al final el manual y las tablas con Desde y Hasta.
+Orden propuesto por Claude Code y aprobado con el plan: primero lo de producción, que es corto y frena a T119; después lo que el usuario sumó al planificar, en el orden en que una historia necesita a la otra (naves, anuncios y reporte); al final el manual y las tablas con Desde y Hasta.
 - **Producción:** desplegar H24 y E11 (T139), los roles de cada usuario (T119) y el cron (T122).
-- **H57 · Gestionar naves** y **H58 · Gestionar anuncios de nave:** armarlas y aprobarlas juntas (T134) y construirlas (T135 y T136).
+- **H57 · Gestionar naves**, **H60 · Gestionar embarcadores** y **H58 · Gestionar anuncios de nave:** aprobar sus diseños juntos (T134) y construirlas (T135, T140 y T136).
 - **H59 · Reporte de dispositivos por nave (plantilla GWF):** armarla y aprobarla (T137) y construirla (T138).
 - **H52 · Manual de SIGLA 2.0:** armarla y aprobarla (T120) y escribirla (T121).
 - **Tablas con Desde y Hasta:** decidir si se hace y, si va, hacerla (T123).
 
 ## Acuerdos de la retrospectiva del Sprint 6
-Propuestos en `docs/sprint-6-report.md` (sección 9.2). Por confirmar con el Scrum Master.
+Propuestos en `docs/sprint-6-report.md` (sección 9.2). Aprobados con el plan el 2026-12-14; T123 sigue esperando la decisión del acuerdo 3.
 1. **El viernes, solo para cerrar.** Mantener «nada de épicas nuevas el último día». Si el usuario decide saltarlo, se anota en el sprint con su razón.
 2. **El colega también anota sus horas.** Cada tarea lleva su hora de inicio y de fin en la nota de la marca, quien sea que la haga.
 3. **Decidir los pendientes que se arrastran al planificar.** T123 se decide en este Sprint Planning: se hace, con fecha, o se descarta.
@@ -50,23 +53,21 @@ Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas nuevas siguen desd
 ### Producción
 Al inicio del sprint (acuerdo 5 propuesto).
 
-- [ ] **T139** · Producción · Desplegar H24 y E11. El usuario lanza el despliegue manual desde Actions, después de revisar que las pruebas de `main` pasaron. Corre las migraciones de H24 (roles, permisos y el admin actual como Administrador) y de E11 (el plazo de certificación y los permisos de los reportes), y se reinicia el worker de la cola (H50). Quién: Scrum Master. 0.25 h. Frena a T119. (Propuesta de Claude Code por el acuerdo 5, por confirmar.)
+- [ ] **T139** · Producción · Desplegar H24 y E11. El usuario lanza el despliegue manual desde Actions, después de revisar que las pruebas de `main` pasaron. Corre las migraciones de H24 (roles, permisos y el admin actual como Administrador) y de E11 (el plazo de certificación y los permisos de los reportes), y se reinicia el worker de la cola (H50). Quién: Scrum Master. 0.25 h. Frena a T119. (Propuesta de Claude Code por el acuerdo 5, aprobada con el plan.)
 - [ ] **T119** · Roles en producción. Con T118 desplegada, el usuario asigna el rol a cada usuario real y prueba con un usuario de cada rol que vea solo lo suyo. Lo que se encuentre se anota como tarea propia. Quién: Scrum Master. 0.5 h. Empieza con T139. (Viene del Sprint 6.)
 - [ ] **T122** · Producción · Cron de las tareas programadas. El cPanel todavía no tiene el cron de `schedule:run`, así que `photos:purge-expired` (H43) no corre solo. Claude Code da la línea del cron, con el PHP de cPanel y la carpeta `current`; el usuario la agrega y comprueba que corre. Quién: Scrum Master con Claude Code. 0.25 h. (Viene del Sprint 6.)
 
 ### Pedidos del 2026-12-14, al planificar
 Sumados por el usuario el 2026-12-14. Cada historia se arma con el usuario, de a una pregunta, antes de construir.
 
-**Naves y anuncios de nave (H57, E8, y H58, E5)**
-- [ ] **T134** · Armar y aprobar H57 · Gestionar naves y H58 · Gestionar anuncios de nave. Las dos historias ya están escritas en el backlog, con sus suposiciones por confirmar. Quedan por cerrar con el usuario:
-  - qué datos lleva la nave (solo el nombre, o también código, IMO o naviera);
-  - qué pasa al asignar con una nave desactivada;
-  - si el anuncio lleva naviera, si la ETA lleva hora y si un anuncio se borra o se desactiva;
-  - si el anuncio se crea solo al asignar, sin ETA, o si debe existir antes;
-  - quién gestiona cada pantalla, con sus permisos de H24;
-  - los nombres en inglés para el glosario: nave → `vessel` y anuncio de nave → `vessel_call`.
+**Naves, embarcadores y anuncios de nave (H57 y H60, E8, y H58, E5)**
+- [ ] **T134** · Armar y aprobar H57 · Gestionar naves, H60 · Gestionar embarcadores y H58 · Gestionar anuncios de nave. Las tres están escritas en el backlog; el usuario aceptó sus suposiciones el 2026-12-14, con los términos del glosario (`vessel`, `vessel_call` y `voyage`). Falta aprobar en el lienzo, como pide la rule «Diseño en el lienzo»:
+  - la lista de naves y su modal, en «E8 · Maestros»;
+  - la lista de embarcadores y su modal, en «E8 · Maestros»;
+  - la lista de anuncios de nave y su modal, con el filtro por ETA, en «E5 · Certificación»;
+  - el detalle de la certificación (H20) con la nave, el viaje, la ETA, el embarcador y la fecha de retiro.
 
-  La lista de anuncios y su modal van al lienzo, en la página «E5 · Certificación», y se aprueban antes de construir; las naves usan la plantilla «Lista con tabla», como H09 (por confirmar). Quién: Scrum Master con Claude Code. 1 h. Frena a T135 y T136.
+  Quién: Scrum Master con Claude Code. 1 h. Frena a las pantallas de T135, T140 y T136; las tablas y el enlace al asignar se pueden construir antes.
 - [ ] **T135** · H57 · Gestionar naves. Incluye:
   - la tabla `vessels` y su pantalla en «Maestros», con alta, edición, desactivación y reactivación;
   - el firstOrCreate de la nave al asignar (H17), dentro de su transacción;
@@ -75,6 +76,15 @@ Sumados por el usuario el 2026-12-14. Cada historia se arma con el usuario, de a
   - pruebas.
 
   Quién: el usuario con Claude Code. 1.5 h. Empieza con T134 cerrada. Frena a T136.
+- [ ] **T140** · H60 · Gestionar embarcadores. Incluye:
+  - la tabla `shippers` y su pantalla en «Maestros» → «Terceros», con la consulta del RUC, como H21;
+  - el firstOrCreate del embarcador al asignar (H17), por RUC, y la fecha de retiro en la certificación;
+  - el embarcador y la fecha de retiro en el detalle de la certificación (H20);
+  - el permiso de H24, con su migración;
+  - `docs/database.md`;
+  - pruebas.
+
+  Quién: el usuario con Claude Code. 1.5 h. Sumada por el usuario el 2026-12-14, al aprobar el plan. Empieza con T134 cerrada. Frena a T138.
 - [ ] **T136** · H58 · Gestionar anuncios de nave. Incluye:
   - la tabla `vessel_calls` y el enlace de la certificación a su anuncio;
   - la entrada «Anuncios» en el grupo «Certificación» del menú, con su lista y su modal;
@@ -87,22 +97,14 @@ Sumados por el usuario el 2026-12-14. Cada historia se arma con el usuario, de a
   Quién: el usuario con Claude Code. 2 h. Empieza con T135 y el diseño aprobado. Frena a T138.
 
 **Reporte de dispositivos por nave (H59, E11)**
-- [ ] **T137** · Armar y aprobar H59 · Reporte de dispositivos por nave (plantilla GWF). Ya está escrita en el backlog, con sus suposiciones por confirmar. Quedan por cerrar con el usuario:
-  - cómo se nombran las columnas de los dispositivos: por sección de SIGLA o con los nombres del archivo de la naviera (Damper1 Superior, Interior Centro…);
-  - qué columnas del archivo se quitan porque SIGLA no las tiene (CST, horas de despacho, OBS 2, comentario);
-  - si la asignación guarda desde ahora el embarcador y la fecha de retiro que trae SIGLA 1.0;
-  - de dónde sale la semana y cómo se escribe cada observación;
-  - si la plantilla es solo para Chiquita o para toda naviera, y el nombre del archivo;
-  - si va la hoja Resumen.
-
-  El filtro Nave, el botón «Exportar plantilla GWF» y una muestra de las hojas van al lienzo, en la página «E11 · Reportes y dashboard», y se aprueban antes de construir. Quién: Scrum Master con Claude Code. 1 h. Frena a T138.
+- [ ] **T137** · Armar y aprobar H59 · Reporte de dispositivos por nave (plantilla GWF). Ya está escrita en el backlog; el usuario aceptó sus suposiciones el 2026-12-14 (columnas por sección de SIGLA, sin las columnas que SIGLA no tiene, la semana de la ETA, toda naviera, la hoja Resumen, el nombre del archivo y el filtro solo por nave). El filtro Nave, el botón «Exportar plantilla GWF» y una muestra de las hojas van al lienzo, en la página «E11 · Reportes y dashboard», y se aprueban antes de construir. Quién: Scrum Master con Claude Code. 1 h. Frena a T138.
 - [ ] **T138** · H59 · Reporte de dispositivos por nave. Incluye:
   - el filtro Nave en Reportes → Certificaciones (H55);
   - la exportación con Laravel Excel, con una hoja por cada parte del archivo: CERTIFICACIÓN, CHECK POINT, ACONDICIONAMIENTO y, si se aprueba, Resumen;
-  - lo que se apruebe en T137 sobre el embarcador y la fecha de retiro;
+  - el embarcador y la fecha de retiro de H60;
   - pruebas del desglose, con reemplazos y reinspección.
 
-  Quién: el usuario con Claude Code. 3 h. Empieza con T136 en la misma rama o en `main`, y con T137 cerrada.
+  Quién: el usuario con Claude Code. 3 h. Empieza con T136 y T140 en la misma rama o en `main`, y con T137 cerrada.
 
 ### Manual de SIGLA 2.0 (H52)
 Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24 en `main`, puede ir por rol.
@@ -124,43 +126,44 @@ Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24
 | Bloque | Tareas | Horas |
 | --- | --- | --- |
 | Producción | T139, T119, T122 | 1 h |
-| Naves y anuncios de nave (H57 y H58) | T134, T135, T136 | 4.5 h |
+| Naves, embarcadores y anuncios de nave (H57, H60 y H58) | T134, T135, T140, T136 | 6 h |
 | Reporte de dispositivos por nave (H59) | T137, T138 | 4 h |
 | Manual de SIGLA 2.0 (H52) | T120, T121 | 4.5 h |
 | Tablas con Desde y Hasta | T123 | 2 h |
-| **Total** | | **16 h** |
+| **Total** | | **17.5 h** |
 
-Capacidad para tareas: unas 28 h, si se confirman las 30 h. El plan deja unas 12 h de margen para lo que salga de la Review del Sprint 6, de la prueba de los roles en producción y de los pedidos del sprint; lo decide el usuario. Si el plan se atrasa, lo primero que sale es T123, y después la escritura del manual (T121).
+Capacidad para tareas: unas 28 h, con las 30 h confirmadas. El plan deja unas 10.5 h de margen para lo que salga de la Review del Sprint 6, de la prueba de los roles en producción y de los pedidos del sprint; lo decide el usuario. Si el plan se atrasa, lo primero que sale es T123, y después la escritura del manual (T121).
 
 ## Orden de trabajo
 Lo que frena el trabajo son el despliegue (T139) y las decisiones de T134, T137, T120 y T123.
 
-El lunes 14 se planifica, se despliega y se hacen los roles y el cron (T139, T119 y T122). Después van las naves y los anuncios (T134 a T136) y el reporte (T137 y T138). El manual (T120 y T121) va al final, para que cubra también lo nuevo. T123 se decide en la planificación.
+El lunes 14 se planifica, se despliega y se hacen los roles y el cron (T139, T119 y T122). Después van las naves, los embarcadores y los anuncios (T134 a T136 y T140) y el reporte (T137 y T138). El manual (T120 y T121) va al final, para que cubra también lo nuevo. T123 se decide en la planificación.
 
 | Orden | Tarea | Rama | Parte de | Espera |
 | --- | --- | --- | --- | --- |
 | 1 | T139 · Desplegar H24 y E11 | — | — | las pruebas de `main` |
 | 2 | T119 · Roles en producción | — | — | T139 |
 | 3 | T122 · Cron en el cPanel | — | — | nada |
-| 4 | T134 · Aprobar H57 y H58 | `docs/T134-naves-anuncios` | `main` | nada |
-| 5 | T135 · H57 · Gestionar naves | `feature/H57-naves` | `main` | T134 |
-| 6 | T136 · H58 · Anuncios de nave | `feature/H58-anuncios-nave` | `feature/H57-naves` | T135 y diseño aprobado |
-| 7 | T137 · Aprobar H59 | `docs/T137-reporte-gwf` | `main` | nada |
-| 8 | T138 · H59 · Reporte de dispositivos por nave | `feature/H59-reporte-gwf` | `feature/H58-anuncios-nave` | T136 y T137 |
-| 9 | T120 · Aprobar H52 | `docs/T120-manual` | `main` | nada |
-| 10 | T121 · H52 · Manual | `docs/H52-manual` o `feature/H52-manual` | `main` | T120; T138 si cubre lo nuevo |
-| 11 | T123 · Tablas con Desde y Hasta | `fix/T123-tablas-desde-hasta` | `main` | decisión del usuario |
+| 4 | T134 · Aprobar H57, H60 y H58 | `docs/sprint-7-plan` | — | nada |
+| 5 | T135 · H57 · Gestionar naves | `feature/E8-naves-anuncios` | `main` | T134 (las pantallas) |
+| 6 | T140 · H60 · Gestionar embarcadores | `feature/E8-naves-anuncios` | — | T134 |
+| 7 | T136 · H58 · Anuncios de nave | `feature/E8-naves-anuncios` | — | T135 y diseño aprobado |
+| 8 | T137 · Aprobar H59 | `docs/sprint-7-plan` | — | nada |
+| 9 | T138 · H59 · Reporte de dispositivos por nave | `feature/E8-naves-anuncios` | — | T136, T140 y T137 |
+| 10 | T120 · Aprobar H52 | `docs/T120-manual` | `main` | nada |
+| 11 | T121 · H52 · Manual | `docs/H52-manual` o `feature/H52-manual` | `main` | T120; T138 si cubre lo nuevo |
+| 12 | T123 · Tablas con Desde y Hasta | `fix/T123-tablas-desde-hasta` | `main` | decisión del usuario |
 
-T136 y T138 parten de la rama anterior para no esperar su merge; sus PR van a `main` en orden, o juntos en uno si el usuario lo prefiere, como E11.
+H57, H60, H58 y H59 van en una sola rama y un solo PR, como E11 en el Sprint 6 (propuesta de Claude Code al empezar a construir, el 2026-12-14): las cuatro tocan la misma asignación (H17) y el mismo reporte, y en ramas separadas chocarían. T134 y T137 se aprueban en el lienzo y quedan anotadas en la rama de este plan.
 
 - **Orden de merge:** este plan va en el mismo PR que el reporte del Sprint 6, porque su rama parte de `docs/sprint-6-cierre`.
 - **Viernes:** Sprint Review y Retrospectiva; reporte en `docs/sprint-7-report.md`, con las horas estimadas y las reales de cada tarea.
 
 ## Impedimentos y dependencias
 - **Naves, anuncios y reporte van en cadena.** H59 agrupa por el anuncio de H58, y el anuncio necesita la nave de H57. Si T134 se atrasa, se atrasa todo el bloque.
-- **Las asignaciones de antes no tienen nave.** El reporte de H59 solo agrupa por nave las asignaciones que se hagan después de desplegar H57 y H58; las anteriores salen en «Sin nave».
+- **Las asignaciones de antes no tienen nave.** Como SIGLA 2.0 todavía no se usa en producción, solo pasa en la base local: allí las asignaciones anteriores salen en «Sin nave».
 - **La ETA no viene de SIGLA 1.0.** Un anuncio creado al asignar queda sin ETA hasta que alguien la completa en «Anuncios»; sin ETA, el reporte no puede calcular la semana (H59, suposición 4).
-- **El archivo de la naviera usa nombres propios.** Sus columnas nombran las cintas por posición y SIGLA por sección (H11). Se cierra en T137, antes de construir.
+- **El archivo de la naviera usa nombres propios.** Sus columnas nombran las cintas por posición y SIGLA por sección (H11). El usuario aceptó el 2026-12-14 nombrarlas por sección de SIGLA; si la naviera pide sus nombres, cambia H11.
 - **Permisos.** Cada pantalla y acción nueva suma su permiso de H24 con su propia migración (Definition of Done, punto 1.3).
 - **Acceso al servidor.** T139, T119 y T122 los hace el usuario; Claude Code no tiene acceso al cPanel.
 - **El manual depende de pantallas estables:** si una pantalla cambia después, su parte del manual se actualiza.
