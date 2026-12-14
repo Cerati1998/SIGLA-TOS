@@ -32,12 +32,12 @@
 
 **Pedida por el usuario el 2026-12-11, en la revisión del módulo de reportes (T129):** E11 (reportes y dashboard), con H54 (dashboard de Inicio), H55 (reporte de certificaciones) y H56 (reporte de despachos de kits). El usuario aprobó sus diseños en el lienzo ese día, confirmó sus suposiciones y las tres se construyeron ese mismo día, en el Sprint 6 (T131 a T133). H55 cambia H27 y H43.
 
-**Pedidas por el usuario el 2026-12-14, al planificar el Sprint 7:** H57 (catálogo de naves, E8), H58 (anuncios de nave, E5), H59 (reporte de dispositivos por nave con la plantilla GWF, E11) y H60 (catálogo de embarcadores y fecha de retiro, E8). La nave y el embarcador se crean solos al asignar si no existen (firstOrCreate), y el anuncio guarda la nave, el viaje y la ETA que pide el reporte. El usuario aceptó las suposiciones propuestas ese día («procede con implementar el sprint 7 con lo expuesto»); sus diseños se aprueban en el lienzo antes de construir (T134 y T137). Cambian H17, H20 y H55.
+**Pedidas por el usuario el 2026-12-14, al planificar el Sprint 7:** H57 (catálogo de naves, E8), H58 (anuncios de nave, E5), H59 (reporte de dispositivos por nave con la plantilla GWF, E11) y H60 (catálogo de embarcadores y fecha de retiro, E8). Al revisar el diseño de H59, ese mismo día, el usuario sumó H61 (secciones de reporte naviera, E8), que da las columnas del reporte y de qué dispositivo del kit sale cada una. El usuario aprobó en el lienzo los diseños de H57, H58, H59, H60 y H61 el 2026-12-14 («sí, todo aprobado»). La nave y el embarcador se crean solos al asignar si no existen (firstOrCreate), y el anuncio guarda la nave, el viaje y la ETA que pide el reporte. El usuario aceptó las suposiciones propuestas ese día («procede con implementar el sprint 7 con lo expuesto»); sus diseños se aprueban en el lienzo antes de construir (T134 y T137). Cambian H17, H20 y H55.
 
 Product Goal: ver `docs/product-goal.md`.
 
 ## Orden de las épicas (aprobado)
-E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6. E11 se agregó el 2026-12-11, después de E10. Las historias del 2026-12-14 van en épicas que ya existen: H57 y H60 en E8, H58 en E5 y H59 en E11.
+E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6. E11 se agregó el 2026-12-11, después de E10. Las historias del 2026-12-14 van en épicas que ya existen: H57, H60 y H61 en E8, H58 en E5 y H59 en E11.
 
 ## Roles del módulo (todos INTRANET)
 - Admin
@@ -393,24 +393,25 @@ Cambios frente a la planilla, decididos por el usuario el 2026-12-10: el Inspect
 **H57 · Gestionar naves** (pedida por el usuario el 2026-12-14, al planificar el Sprint 7; cambia H17)
 - Como usuario de la intranet, quiero un catálogo de naves que se llene solo al asignar una certificación, para agrupar y filtrar por nave las certificaciones y sus reportes (H58 y H59).
 - Criterios de aceptación:
-  1. Se crea una nave con su nombre, por ejemplo MAERSK JALAN.
+  1. Se crea una nave con su nombre, por ejemplo MAERSK JALAN, y, si se conocen, su tipo, su número IMO y su call sign (pedido del usuario del 2026-12-14, al revisar el diseño). El tipo se elige entre Container, Bulk y Tanker. El nombre es obligatorio; los otros tres son opcionales, porque la asignación crea la nave solo con su nombre (criterio 6).
   2. No se pueden crear dos naves con el mismo nombre, aunque una esté desactivada. El nombre se guarda sin espacios a los lados, con un solo espacio entre palabras y en mayúsculas, así `Maersk  Jalan` y `MAERSK JALAN` son la misma nave.
-  3. Se edita el nombre de una nave.
+  3. Se editan el nombre, el tipo, el número IMO y el call sign de una nave, con las mismas reglas.
   4. Una nave se desactiva en vez de borrarla, con Soft Deletes, y se reactiva desde la lista. Una desactivada no aparece para elegir, pero se conserva en lo que ya existe.
-  5. Hay una lista de naves, ordenada por nombre, que se puede buscar por nombre y filtrar por estado.
+  5. Hay una lista de naves, ordenada por nombre, con su tipo, su número IMO y su call sign, que se puede buscar por nombre o número IMO y filtrar por estado. Lo que falta se ve «—».
   6. **Al asignar una certificación (H17)**, la nave que trae la solicitud de retiro de SIGLA 1.0 (`nave_booking`) se busca en el catálogo por su nombre, escrito como en el criterio 2. Si existe, se enlaza; si no, se crea sola (firstOrCreate), dentro de la misma transacción de la asignación (H17, criterio 4). Si la solicitud no trae nave, la asignación sigue sin ella.
   7. La pantalla se usa bien desde el celular.
   8. La ven y la usan los roles con su permiso de H24, que llega con su propia migración.
+  9. El número IMO solo admite números: 7 dígitos, sin repetirse en otra nave. El call sign admite letras y números, hasta 7, y se guarda en mayúsculas, como lo forma la ITU (por ejemplo VRIJ7 o 3EJH2; cambiado por el usuario el 2026-12-14, después de revisar el formato en la web: antes iba solo con números). Los dos se validan en el navegador (Alpine) y en el servidor, con el error junto al campo.
 - Pedido del usuario del 2026-12-14: al importar la solicitud, la nave se comporta como la línea naviera, «es decir firstOrCreate». Precisión de Claude Code: desde T74 (2026-11-23) la naviera ya no se crea al asignar, sino que se cuadra con la maestra o la elige el inspector; la nave sigue la regla anterior de la naviera, la de crearse sola si no existe (H17, decisión del 2026-11-17).
 - En el menú va en el grupo «Maestros», debajo de Líneas navieras (suposición por confirmar).
 - Suposiciones (propuestas de Claude Code, aceptadas por el usuario el 2026-12-14: «procede con implementar el sprint 7 con lo expuesto»):
-  1. **Solo el nombre.** La nave no lleva código, ni número IMO, ni naviera: una misma nave puede llevar carga de varias navieras.
+  1. **Sin naviera.** La nave no lleva código ni naviera: una misma nave puede llevar carga de varias navieras. (Al revisar el diseño, el 2026-12-14, el usuario sumó el tipo, el número IMO y el call sign: ver criterio 1.)
   2. **Nave desactivada al asignar:** se enlaza igual y se reactiva, como hacía la naviera antes de T74.
   3. **Quién la usa:** el Administrador y el Supervisor, como las demás maestras de H24.
   4. **Asignaciones anteriores:** SIGLA 2.0 todavía no se usa en producción, así que ninguna asignación real queda sin nave; las de la base local sí quedan sin nave (aclarado por el usuario el 2026-12-14). No se vuelve a consultar SIGLA 1.0 para completarlas.
   5. **Diseño:** la lista y su modal parten de la plantilla «Lista con tabla» y del diseño de H31, pero van al lienzo y se aprueban antes de construir, como pide la rule «Diseño en el lienzo» (corrige la propuesta inicial de construir sin diseño propio, como H09).
 - Término nuevo para el glosario: nave → `vessel` (tabla `vessels`), aceptado con las suposiciones.
-- Fuera: pasar las naves de SIGLA 1.0, el número IMO y los datos técnicos de la nave.
+- Fuera: pasar las naves de SIGLA 1.0 y los demás datos técnicos de la nave (bandera, eslora, capacidad).
 - Depende de: H09, H17 y H24. La necesitan H58 y H59.
 
 **H60 · Gestionar embarcadores** (pedida por el usuario el 2026-12-14, al planificar el Sprint 7; cambia H17)
@@ -437,6 +438,39 @@ Cambios frente a la planilla, decididos por el usuario el 2026-12-10: el Inspect
 - Diseño: la lista y su modal parten del diseño de H21 y van a la página «E8 · Maestros» del lienzo, para aprobarse antes de construir.
 - Fuera: pasar los embarcadores de SIGLA 1.0 y el módulo de despachos de contenedor de SIGLA 2.0.
 - Depende de: H10, H17, H21 y H24. La necesita H59.
+
+**H61 · Gestionar secciones de reporte naviera** (pedida por el usuario el 2026-12-14, al revisar el diseño de H59; cambia H59)
+- Como administrador o supervisor, quiero una lista de las secciones del reporte que pide la naviera, cada una con su tipo de dispositivo, para que el reporte GWF (H59) salga con las columnas de su archivo y con el dispositivo correcto del kit en cada una.
+- Las secciones de la naviera no son las de la inspección de SIGLA (H11): el archivo de la naviera nombra cada dispositivo por su posición en el contenedor («Damper1 Superior», «Interior Centro»…), y SIGLA lo guarda por sección de inspección. El usuario las armó el 2026-12-14, a partir del Excel `documentation/REPORTES/secciones-sigla-variante-naviera.xlsx`.
+- Criterios de aceptación:
+  1. Se crea una sección de reporte con su nombre, por ejemplo «Damper1 Superior», y su tipo de dispositivo, que se elige entre los tipos activos (H06). Los dos son obligatorios.
+  2. No se pueden crear dos secciones de reporte con el mismo nombre, aunque una esté desactivada.
+  3. Se editan el nombre y el tipo de una sección de reporte, con las mismas reglas.
+  4. Se define el orden de las secciones de reporte, como en H11: arrastrando en escritorio y con subir y bajar en el teléfono, y se guarda al momento. Es el orden de las columnas del reporte y el del reparto de los dispositivos (criterio 8). Una nueva o reactivada va al final.
+  5. Una sección de reporte se desactiva en vez de borrarla, con Soft Deletes, y se reactiva desde la lista. Una desactivada sale del orden y del reporte.
+  6. Hay una lista, en el orden del criterio 4, con el nombre, el tipo de dispositivo y el estado, que se puede buscar por nombre y filtrar por tipo y por estado.
+  7. **Datos iniciales:** la tabla llega con las 19 secciones que pasó el usuario el 2026-12-14, en este orden y con estos tipos:
+     - Damper1 Superior, Damper1 Inferior, Damper2 Superior, Damper2 Inferior, Exterior Inferior 1, Exterior Inferior/Centro 2, Exterior Inferior 3 (Panel Eléctrico), Exterior Inferior 4 (Panel Eléctrico), Interior Superior Izquierdo, Interior Centro e Interior Inferior Derecho: Cinta de inspección;
+     - SELLO DE NAVIERA (CBP) y SELLO DE NAVIERA (GWF): Precinto de naviera;
+     - CINTA EMPTY (PNB): Cinta puerta empty;
+     - CINTA FULL (PQV): Cinta puerta full;
+     - SELLO PLASTICO (PLA): Sello plástico;
+     - Bolsas de Seguridad (YMMF): Funda;
+     - Precinto Vacio candado y Precinto Retorno Full Candado: Sello botella.
+  8. **Reparto de los dispositivos del kit (H59):** en el reporte, cada sección toma un dispositivo del kit de la asignación, del tipo que tiene configurado. Los dispositivos del kit de un mismo tipo se ordenan por número de serie, de menor a mayor, y se reparten entre las secciones de ese tipo en el orden del criterio 4: la primera sección del tipo toma la serie más baja, la segunda la que sigue, y así. Si el kit trae menos dispositivos de un tipo que secciones, las últimas quedan vacías; los dispositivos que sobran no salen en las columnas (decisión del usuario del 2026-12-14: «el orden es por número de serie y ascendente al correlativo, para llevar el orden tal cual la plantilla de ejemplo»).
+  9. La pantalla se usa bien desde el celular.
+  10. La ven y la usan los roles con su permiso de H24, que llega con su propia migración.
+- Decisiones del usuario del 2026-12-14:
+  - Los tipos de la lista de la naviera son los que ya existen: SELLO NAVIERO es «Precinto de naviera», PRECINTO PLÁSTICO es «Sello plástico», FUNDA KIT es «Funda» y las cintas de puerta son «Cinta puerta empty» y «Cinta puerta full». No se crean tipos nuevos.
+  - SELLO BOTELLA IDA y SELLO BOTELLA RETORNO son el mismo tipo, «Sello botella»; el reporte los diferencia por la serie: la de ida es la más baja (criterio 8).
+  - **En el menú:** en el grupo «Maestros», el enlace «Secciones de certificación» pasa a ser un desplegable «Secciones», con «Certificación» (H11) y «Reporte naviera» (esta historia), en ese orden.
+- Suposiciones (propuestas de Claude Code al redactarla; la 1 y la 2, confirmadas por el usuario el 2026-12-14):
+  1. **Una sola lista para todas las navieras**, como la plantilla de H59 (suposición 5 de H59).
+  2. **Permisos propios:** «Consultar, registrar y modificar secciones de reporte naviera» y «Desactivar y reactivar secciones de reporte naviera», en el grupo «Datos maestros», para el Administrador y el Supervisor. Van en su migración y también en `RolesAndPermissionsSeeder` (pedido del usuario del 2026-12-14).
+  3. **Diseño:** la lista, su modal y el orden parten del diseño de H11, y van a la página «E8 · Maestros» del lienzo para aprobarse antes de construir.
+- Término nuevo para el glosario: sección de reporte naviera → `shipping_report_section` (tabla `shipping_report_sections`).
+- Fuera: una lista distinta por naviera y secciones que lleven más de un tipo de dispositivo.
+- Depende de: H06, H11, H14 y H24. La necesita H59.
 
 ### E2 · Dispositivos de seguridad
 - Que bodega registre dispositivos por lote, consulte su estado y los active para despacho cuando la naviera lo confirma (H29, agregado el 2026-11-13).
@@ -599,6 +633,7 @@ Cambios frente a la planilla, decididos por el usuario el 2026-12-10: el Inspect
 - Riesgo: agregar o desactivar una sección a mitad de una certificación en curso puede dejar el sistema inconsistente.
 - Resuelto el 2026-11-12 (T34): las puertas no son un tercer tipo; son una sección externa más, con sus cintas y precintos (P1 de `database.md`). El usuario confirmó todos los supuestos de la construcción.
 - Construida el 2026-11-10 (T35) con supuestos que se confirmaron en T34 el 2026-11-12: las puertas no son un tipo (solo interna o externa, P1 de `database.md`); el orden es uno solo para internas y externas y es el de los pasos (criterio 4); una sección desactivada sale del orden y no aparece en certificaciones nuevas (criterio 5); una nueva o reactivada va al final; el nombre no se repite aunque una esté desactivada; por ahora, cualquier usuario con sesión usa la pantalla (criterio 8, hasta H24). Se ordena arrastrando en escritorio y con subir y bajar en el teléfono, y se guarda al momento.
+- Cambio del 2026-12-14 (H61, sin construir): en el menú, el enlace «Secciones de certificación» pasa a ser la opción «Certificación» de un desplegable nuevo, «Secciones», junto a «Reporte naviera» (H61).
 
 **H12 · Definir qué dispositivos lleva cada sección**
 - Como admin, quiero indicar para cada sección qué tipos de dispositivo lleva y cuántos de cada uno, para que el inspector sepa qué colocar en cada sección durante la certificación.
@@ -984,6 +1019,7 @@ Cambios frente a la planilla, decididos por el usuario el 2026-12-10: el Inspect
   9. La pantalla se usa bien desde el celular.
   10. La ven y la usan los roles con su permiso de H24, que llega con su propia migración.
   11. La lista crece con el tiempo, así que sigue la rule «Tablas que crecen con el tiempo»: se filtra por ETA con «Desde» y «Hasta». Propuesta de Claude Code, para aprobar con el diseño: al abrir, «Desde» es hoy menos 30 días y «Hasta» queda vacío, para ver también las ETA que vienen; los anuncios «Sin ETA» salen siempre, porque falta completarlos.
+  12. **Semana:** cada anuncio muestra su número de semana, que se calcula solo con la ETA: es la semana del año de esa fecha, la misma del reporte GWF (H59, suposición 4); la ETA del 23 de octubre de 2026 es la semana 43. Va como columna en la lista y como campo de solo lectura junto a la ETA en el modal, y cambia apenas cambia la ETA. Sin ETA no hay semana. No se guarda: se calcula (pedido del usuario del 2026-12-14, al revisar el diseño).
 - Pedido del usuario del 2026-12-14: «como tenemos que guardar ETA, viaje y nave, crea la entidad anuncios, ubicada en la sección CERTIFICACIÓN del sidebar». La ETA no la trae SIGLA 1.0, por eso se registra en el anuncio.
 - Suposiciones (propuestas de Claude Code, aceptadas por el usuario el 2026-12-14: «procede con implementar el sprint 7 con lo expuesto»):
   1. **Naviera del anuncio:** el anuncio no lleva naviera; cada certificación ya tiene la suya (H17). En el reporte (H59) se agrupa por anuncio y por naviera.
@@ -1472,12 +1508,15 @@ Cambios frente a la planilla, decididos por el usuario el 2026-12-10: el Inspect
   1. Reportes → Certificaciones (H55) suma el filtro **Nave**, en el botón «Filtros» de la barra de la tabla, con las naves del catálogo (H57) (pedido del usuario del 2026-12-14).
   2. Junto a «Exportar a Excel» hay un botón nuevo, «Exportar plantilla GWF», que descarga un .xlsx con los mismos filtros que la vista previa, de todas las páginas.
   3. El archivo trae las hojas CERTIFICACIÓN, CHECK POINT y ACONDICIONAMIENTO, con las columnas del archivo de la empresa que SIGLA tiene. Las filas van agrupadas por anuncio de nave (H58), es decir por nave y viaje, y dentro de cada anuncio por fecha de inspección.
-  4. Cada dispositivo va en su columna, con su serie: los que la certificación dejó en cada sección (H18), con los reemplazos de H38 ya aplicados, en la hoja CERTIFICACIÓN, y los que quedaron después de la reinspección (H35), en la hoja CHECK POINT.
+  4. **Columnas de los dispositivos (cambiado el 2026-12-14, con H61):** las hojas CERTIFICACIÓN y CHECK POINT llevan una columna por cada sección de reporte naviera activa (H61), con su nombre y en su orden. Cada columna lleva la serie del dispositivo del kit de la asignación que le toca según H61 (criterio 8): por tipo, las series de menor a mayor, repartidas en el orden de las secciones. En la hoja CERTIFICACIÓN va el kit como quedó al cerrar la certificación, con los reemplazos de H38 ya aplicados; en la hoja CHECK POINT, el kit como quedó después de la reinspección (H35). Antes cada columna era una sección de inspección de SIGLA (H11) y su tipo de dispositivo.
   5. La observación de cada contenedor sale del checkpoint (H34 a H36): sin checkpoint, en proceso, cerrado sin observación, cerrado con observación o con reinspección. Los sellos rotos y los nuevos salen de los reemplazos de la reinspección.
   6. Si se puede, el archivo suma la hoja Resumen, con el conteo por anuncio y por observación (pedido del usuario del 2026-12-14: «si puedes añadirlo, considéralo»).
   7. Las asignaciones sin anuncio salen al final, en un grupo «Sin nave».
 - Suposiciones (propuestas de Claude Code, aceptadas por el usuario el 2026-12-14: «procede con implementar el sprint 7 con lo expuesto»; la 3 la cambió el usuario ese día):
-  1. **Columnas de los dispositivos.** El archivo nombra las cintas por su posición (Damper1 Superior, Exterior Inferior 1, Interior Centro…), y SIGLA guarda las secciones de su catálogo (H11). Propuesta: una columna por cada sección y tipo de dispositivo, con el nombre de la sección de SIGLA, en el orden de H11; la hoja ACONDICIONAMIENTO numera las cintas de la 1 a la n en ese mismo orden. Si la naviera necesita los nombres de su archivo, cada sección tendría que guardar su nombre en el reporte (cambia H11).
+  1. **Columnas de los dispositivos.** ~~Una columna por cada sección de SIGLA (H11) y tipo de dispositivo.~~ Reemplazada el 2026-12-14: al revisar el Excel de las secciones, el usuario pidió los nombres del archivo de la naviera, en una tabla propia (H61), y que cada columna tome su dispositivo del kit (criterio 4). Propuestas de Claude Code que se confirman con el diseño:
+     - la hoja ACONDICIONAMIENTO lleva las cintas de inspección listadas y numeradas, CINTA1 a CINTAn: las secciones de reporte del tipo «Cinta de inspección», en su orden, con las mismas series de la hoja CERTIFICACIÓN (confirmado por el usuario el 2026-12-14);
+     - la columna fija «Funda» de la hoja CERTIFICACIÓN se queda, con el código de la funda del kit, aunque la funda también salga en su sección de reporte («Bolsas de Seguridad (YMMF)») (decisión del usuario del 2026-12-14, que descartó quitarla).
+  - Diseños de H59 y H61 aprobados por el usuario el 2026-12-14 («aprobado los lienzos de línea naviera y del reporte»).
   2. **Columnas que SIGLA no tiene:** «Hora inicio y final despacho», «Despacho y Check Point registro en CST», «Placa y conductor al momento de inspección» (es la misma placa y el mismo conductor de la asignación), «OBS 2» y «Comentario». Propuesta: salen las que SIGLA puede llenar y las demás se quitan.
   3. **Embarcador y fecha de retiro.** SIGLA 1.0 los trae (H05), y desde H60 la asignación los guarda: el embarcador con su catálogo y la fecha de retiro como dato de la certificación (decisión del usuario del 2026-12-14). Las asignaciones locales anteriores los dejan vacíos.
   4. **Semana:** la semana del año de la ETA del anuncio (en el archivo, la semana 43 es la de la ETA del 23 de octubre).
@@ -1487,7 +1526,7 @@ Cambios frente a la planilla, decididos por el usuario el 2026-12-10: el Inspect
   8. **Quién lo usa:** los mismos de H55, con su mismo permiso.
 - Diseño: el filtro Nave y el botón nuevo en Reportes → Certificaciones, y una muestra de las hojas del archivo, van al lienzo, en la página «E11 · Reportes y dashboard», y se aprueban antes de construir (T137).
 - Fuera: enviar el reporte a la naviera por correo, programarlo, las columnas de CST y el PDF del reporte.
-- Depende de: H18, H34 a H36, H38, H55, H57, H58 y H60.
+- Depende de: H14, H18, H34 a H36, H38, H55, H57, H58, H60 y H61.
 
 ## Fuera del Product Goal (ideas para después, sin historias)
 - Estimaciones.
