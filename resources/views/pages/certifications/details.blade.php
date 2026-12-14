@@ -17,7 +17,7 @@
         'Línea naviera' => $certification->shippingLine->name,
         'Booking' => $certification->booking,
         'Embarcador' => $certification->shipper === null ? '—' : [$certification->shipper->business_name, 'RUC '.$certification->shipper->document_number],
-        'Fecha de retiro' => $lima($certification->gate_out_at)?->format('d/m/Y H:i') ?? '—',
+        'Fecha de retiro' => $lima($certification->pickup_at)?->format('d/m/Y H:i') ?? '—',
     ];
     $transport = [
         'Transportista' => $value($certification->carrier?->business_name),

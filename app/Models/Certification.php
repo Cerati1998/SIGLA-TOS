@@ -35,7 +35,7 @@ use Illuminate\Support\Carbon;
  * @property string $container
  * @property string|null $client
  * @property string|null $product
- * @property Carbon|null $gate_out_at
+ * @property Carbon|null $pickup_at
  * @property int $shipping_line_id
  * @property int|null $shipper_id
  * @property int|null $carrier_id
@@ -75,7 +75,7 @@ use Illuminate\Support\Carbon;
  * @property-read Reinspection|null $openReinspection
  */
 #[Fillable([
-    'source', 'gate_out_request_reference', 'booking', 'container', 'client', 'product', 'gate_out_at', 'shipping_line_id', 'shipper_id', 'carrier_id', 'driver_id', 'tractor_id',
+    'source', 'gate_out_request_reference', 'booking', 'container', 'client', 'product', 'pickup_at', 'shipping_line_id', 'shipper_id', 'carrier_id', 'driver_id', 'tractor_id',
     'semi_trailer_id', 'kit_id', 'inspection_sheet_code', 'yard_zone_id', 'certified_by', 'started_at', 'closed_at', 'closed_by',
     'annulled_at', 'annulled_by', 'annulment_reason', 'kit_decision',
 ])]
@@ -92,7 +92,7 @@ class Certification extends Model
     protected function casts(): array
     {
         return [
-            'gate_out_at' => 'datetime',
+            'pickup_at' => 'datetime',
             'started_at' => 'datetime',
             'closed_at' => 'datetime',
             'annulled_at' => 'datetime',

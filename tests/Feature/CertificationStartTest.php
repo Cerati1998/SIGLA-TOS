@@ -379,7 +379,7 @@ class CertificationStartTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function test_the_assignment_links_the_shipper_of_the_request_and_keeps_its_gate_out_date_in_utc(): void
+    public function test_the_assignment_links_the_shipper_of_the_request_and_keeps_its_pickup_date_in_utc(): void
     {
         $this->startedWith($this->gateOutRequest());
 
@@ -388,7 +388,7 @@ class CertificationStartTest extends TestCase
 
         $this->assertSame(['20000000002', 'EMBARCADOR DE EJEMPLO S.A.C.'], [$shipper->document_number, $shipper->business_name]);
         $this->assertSame($shipper->id, $certification->shipper_id);
-        $this->assertSame('2026-11-10 17:44:47', $certification->gate_out_at?->utc()->format('Y-m-d H:i:s'));
+        $this->assertSame('2026-11-10 17:44:47', $certification->pickup_at?->utc()->format('Y-m-d H:i:s'));
     }
 
     public function test_a_deactivated_shipper_of_the_request_is_linked_and_reactivated_without_changing_its_data(): void
@@ -405,23 +405,23 @@ class CertificationStartTest extends TestCase
         $this->assertSame($shipper->id, Certification::query()->sole()->shipper_id);
     }
 
-    public function test_without_the_ruc_of_the_shipper_or_the_gate_out_date_the_certification_leaves_them_empty(): void
+    public function test_without_the_ruc_of_the_shipper_or_the_pickup_date_the_certification_leaves_them_empty(): void
     {
         $this->startedWith($this->gateOutRequest(['ruc_shippers' => '', 'fecha_despacho' => '']));
 
         $certification = Certification::query()->sole();
 
         $this->assertNull($certification->shipper_id);
-        $this->assertNull($certification->gate_out_at);
+        $this->assertNull($certification->pickup_at);
         $this->assertSame(0, Shipper::query()->count());
     }
 
-    public function test_the_details_show_the_shipper_and_the_gate_out_date_in_lima_time(): void
+    public function test_the_details_show_the_shipper_and_the_pickup_date_in_lima_time(): void
     {
         $shipper = Shipper::factory()->create(['document_number' => '20601234567', 'business_name' => 'AQU ANQA II S.A.C.']);
         $withShipper = Certification::factory()->create([
             'shipper_id' => $shipper->id,
-            'gate_out_at' => '2026-10-16 23:53:00',
+            'pickup_at' => '2026-10-16 23:53:00',
             'yard_zone_id' => $this->yardZone->id,
             'certified_by' => $this->inspector->id,
         ]);

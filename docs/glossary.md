@@ -23,7 +23,8 @@ Registra el único nombre en inglés de cada término del negocio sin traducció
 | Guía (de remisión) | `dispatch_number` | Número de la guía con que llegó el lote (H07). |
 | Solicitud de retiro | `gate_out_request` | Solicitud de SIGLA 1.0 que se consulta por booking y contenedor (H05). Su número es `reference`. |
 | Cliente (operador) | `client` | Operador de la solicitud de retiro (H05). |
-| Embarcador | `shipper` | Dueño de la carga, cliente de la naviera (H05). |
+| Embarcador | `shipper` | Dueño de la carga, cliente de la naviera (H05). Catálogo `shippers` (H60). |
+| Fecha de retiro | `pickup_at` | Cuándo se retiró la unidad, según la solicitud de retiro (`fecha_despacho` de SIGLA 1.0); la guarda la certificación (H60, aprobado por el usuario el 2026-12-14). No se llama `gate_out_at` para no confundirla con el gate out. |
 | Nave | `vessel` | Buque que lleva la carga; catálogo `vessels` (H57, aprobado por el usuario el 2026-12-14). |
 | Número IMO | `imo_number` | Número de 7 dígitos que identifica a una nave (H57, 2026-12-14). |
 | Call sign | `call_sign` | Señal de llamada de la nave, con letras y números, como la forma la ITU (H57, 2026-12-14). |

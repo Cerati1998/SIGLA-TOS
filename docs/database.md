@@ -528,7 +528,7 @@ erDiagram
     string container
     string client
     string product
-    datetime gate_out_at "null"
+    datetime pickup_at "null"
     bigint shipping_line_id FK
     bigint shipper_id FK "null"
     bigint carrier_id FK
@@ -1286,7 +1286,7 @@ Certificaciones de contenedores (H17). Se crean en la Asignación, desde Inspecc
 | `container` | varchar(50) | El contenedor completo (ABCU1234567). En pantalla se escribe en dos partes, pero se guarda y se consulta junto. |
 | `client` | varchar(255) (null) | El cliente (operador) de la solicitud, como lo manda SIGLA 1.0 (T58). |
 | `product` | varchar(255) (null) | El producto de la solicitud, como lo manda SIGLA 1.0 (T58). |
-| `gate_out_at` | timestamp (null) | Fecha de retiro de la solicitud (`fecha_despacho` de SIGLA 1.0, H60). SIGLA 1.0 la manda en hora de Lima y se guarda en UTC. Null si no viene. |
+| `pickup_at` | timestamp (null) | Fecha de retiro de la solicitud (`fecha_despacho` de SIGLA 1.0, H60). SIGLA 1.0 la manda en hora de Lima y se guarda en UTC. Null si no viene. |
 | `shipping_line_id` | bigint FK → `shipping_lines.id` | La naviera de la solicitud, cuadrada con las navieras activas al buscarla: por `sigla1_name`, por nombre o código exactos, por el inicio del nombre y por el texto que contiene, solo si hay una única coincidencia. Si no, la elige el inspector y su elección queda en `sigla1_name`. Ya no se crean navieras al asignar (T74, 2026-11-23; antes se reactivaba o se creaba). |
 | `shipper_id` | bigint FK → `shippers.id` (null) | El embarcador, buscado por RUC o creado, y reactivado si estaba desactivado (H60, criterio 7). Null si SIGLA 1.0 no manda el RUC o la razón social. |
 | `carrier_id` | bigint FK → `carriers.id` (null) | Buscado por RUC o creado (criterio 3). Null si SIGLA 1.0 no manda el RUC o la razón social. |
