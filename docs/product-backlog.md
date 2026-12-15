@@ -34,6 +34,8 @@
 
 **Pedidas por el usuario el 2026-12-14, al planificar el Sprint 7:** H57 (catálogo de naves, E8), H58 (anuncios de nave, E5), H59 (reporte de dispositivos por nave con la plantilla GWF, E11) y H60 (catálogo de embarcadores y fecha de retiro, E8). Al revisar el diseño de H59, ese mismo día, el usuario sumó H61 (secciones de reporte naviera, E8), que da las columnas del reporte y de qué dispositivo del kit sale cada una. El usuario aprobó en el lienzo los diseños de H57, H58, H59, H60 y H61 el 2026-12-14 («sí, todo aprobado»). La nave y el embarcador se crean solos al asignar si no existen (firstOrCreate), y el anuncio guarda la nave, el viaje y la ETA que pide el reporte. El usuario aceptó las suposiciones propuestas ese día («procede con implementar el sprint 7 con lo expuesto»); sus diseños se aprueban en el lienzo antes de construir (T134 y T137). Cambian H17, H20 y H55.
 
+**Propuesta del 2026-12-15, pedida por el usuario:** E12 (ciclo operativo del contenedor), que sale de la auditoría del proyecto de ese día. Es una propuesta de Claude Code sobre la idea del usuario de una tabla `container_operational_traces`: no está aprobada, no tiene historias numeradas ni diseño, y no se construye por ahora («no armaremos nada, pero deja todo eso en el product backlog»). Queda fuera del Product Goal actual.
+
 Product Goal: ver `docs/product-goal.md`.
 
 ## Orden de las épicas (aprobado)
@@ -1536,7 +1538,44 @@ Cambios frente a la planilla, decididos por el usuario el 2026-12-10: el Inspect
 - Fuera: enviar el reporte a la naviera por correo, programarlo, las columnas de CST y el PDF del reporte.
 - Depende de: H14, H18, H34 a H36, H38, H55, H57, H58, H60 y H61.
 
+### E12 · Ciclo operativo del contenedor (propuesta del 2026-12-15, sin aprobar)
+- Que cada contenedor tenga un ciclo operativo propio, desde que ingresa hasta que sale por el gate, y que todo trabajo hecho sobre él (inspección de estructura, PTI, reparaciones, EIR del gate out, certificación y los trabajos del depósito temporal) cuelgue de ese ciclo, para ver su historia completa en un solo lugar y preparar el paso de SIGLA 2.0 a un TOS de depósito temporal.
+- Sale de la auditoría del 2026-12-15: hoy el contenedor es un texto de la certificación (`certifications.container`), sin validación, sin historial y sin sede. La idea de la tabla `container_operational_traces` es del usuario; el resto es propuesta de Claude Code.
+- **Estado:** propuesta. No está en ningún sprint, no tiene diseño en el lienzo y está fuera del Product Goal actual. Las historias de abajo son candidatas y no llevan número: lo toman cuando se armen con el usuario (acuerdo 4 del Sprint 6: un número no se reusa).
+- Decisiones del usuario del 2026-12-15:
+  - **Un ciclo por ingreso.** Todo lo que se hace con el contenedor se gestiona desde el id de su ciclo.
+  - **El inicio depende del tipo de ingreso y del tipo de operación.** No basta con el ingreso vacío.
+  - **El ciclo se cierra cuando el contenedor sale por el gate:** vacío para planta, lleno consolidado (full) o de patio para embarque directo.
+  - **La certificación es un trabajo más** de los que se hacen sobre el contenedor, igual que la inspección de estructura, el PTI, las reparaciones y el EIR del gate out. Los trabajos del depósito temporal son forrado, pesaje, consolidado y SENASA.
+  - **Hoy no existe el evento de apertura:** esta versión solo tiene la certificación.
+- Modelo propuesto por Claude Code (los nombres son propuestas: van al glosario cuando el usuario los apruebe):
+  - **Contenedor** (`containers`): lo que no cambia entre un ingreso y otro: número, validado con el dígito verificador de ISO 6346, tipo (`container_types`) y línea naviera. Un contenedor tiene muchos ciclos.
+  - **Ciclo operativo** (`container_operational_traces`, nombre previsto por el usuario): un ingreso del contenedor a una sede. Guarda el contenedor, la sede (`branch_id`), el tipo de ingreso, el tipo de operación, su estado actual, cuándo y cómo se abrió, y cuándo y con qué tipo de salida se cerró. Un contenedor tiene un solo ciclo abierto a la vez, y eso lo garantiza la base de datos, con una columna auxiliar con índice único, porque MariaDB 10.6 no tiene índices parciales.
+  - **Evento del contenedor** (`container_events`): la línea de tiempo del ciclo. Solo recibe inserciones: tipo de evento, fecha y hora, usuario, sede y el registro que lo originó. Una corrección es otro evento, no una edición.
+  - **Trabajos:** cada trabajo conserva su tabla propia, con una FK al ciclo, y deja un evento al empezar y al terminar. La certificación (`certifications`) suma esa FK; su columna `container` queda como la copia de la solicitud.
+  - El estado actual del ciclo (estado, condición y zona de patio) se guarda en el ciclo, como resumen de sus eventos, para que las listas y el stock no recorran el historial.
+- Historias candidatas, en el orden en que una necesita a la otra:
+  1. **Contenedores.** Catálogo con la identidad del contenedor y la validación de su número.
+  2. **Ciclo operativo y sus eventos.** Abrir un ciclo según el tipo de ingreso y el tipo de operación, ver su línea de tiempo y cerrarlo con su tipo de salida.
+  3. **La certificación dentro del ciclo.** Mientras SIGLA 2.0 no tenga el ingreso, el ciclo se busca o se crea al asignar, con origen SIGLA 1.0 y apertura asumida, como ya se hace con la nave y el embarcador (H57 y H60).
+  4. **Ingreso por el gate (gate in).** El evento de apertura que hoy falta.
+  5. **Inspección de estructura.**
+  6. **PTI.**
+  7. **Reparaciones.**
+  8. **EIR del gate out.** El evento que cierra el ciclo. Trae la tabla de daños por área que H20 dejó fuera y la regla de exigir la certificación al cerrar un gate out.
+  9. **Trabajos del depósito temporal:** forrado, pesaje, consolidado y SENASA, cada uno como una historia.
+- Suposiciones por confirmar:
+  1. **Lista de tipos de ingreso y de tipos de operación.** El usuario dio las tres salidas (vacío para planta, lleno consolidado y de patio para embarque directo); falta la lista de ingresos y de operaciones, y qué trabajos admite cada una.
+  2. **Lo que pasa después de la salida.** El checkpoint, la reinspección y el retiro del candado GPS (E6 y E10) ocurren fuera del depósito, después del gate out. Propuesta: el ciclo se cierra con la salida, pero sigue aceptando los eventos de la certificación que ya tenía abierta.
+  3. **Devolución.** Propuesta: si el contenedor vuelve, el reingreso abre un ciclo nuevo, enlazado al anterior, con su propio EIR y sus propios días de permanencia.
+  4. **Otros cierres:** un ingreso registrado por error o el traslado a otra sede.
+  5. **Nombre en pantalla** del ciclo operativo («traza operativa», «ciclo» u otro) y de sus eventos.
+  6. **Patio y stock.** El ciclo da el estado y la zona del contenedor, pero la posición en el patio y el control de stock son otra épica.
+- Fuera: la gestión de patio y el stock, la extranet, la facturación de servicios y las transmisiones a la aduana.
+- Depende de: H17 y H20 (la certificación), H26 (zonas de patio) y H27 (sucursales).
+
 ## Fuera del Product Goal (ideas para después, sin historias)
+- Ciclo operativo del contenedor, con el gate in, la inspección de estructura, el PTI, las reparaciones, el EIR del gate out y los trabajos del depósito temporal: ver la propuesta E12, del 2026-12-15.
 - Estimaciones.
 - Gestión de patio y stock. (El catálogo de zonas de H26 sí entra, solo como lista para elegir.)
 - Gate out (EIR del gate out, fin de lavado) y la regla de exigir certificación al cerrar un gate out.
