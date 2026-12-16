@@ -9,12 +9,13 @@ El original del manual (H52). Sigue la identidad visual de los manuales de Grupo
 | `manual.js` | Arma el índice, la lista de secciones de cada separador y el número de cada figura. |
 | `capturas/` | Las capturas (`.jpg`), sin marcadores: lo que muestra cada una se explica en el texto. |
 | `paginas.js` | Lo escribe `armar-pdf.mjs`. No se edita a mano. |
-| `manual-sigla-2.0.pdf` | El PDF exportado. No se sube al repositorio (está en `.gitignore`): se exporta y se comparte aparte. |
+| `manual-sigla-2.0.pdf` | El manual general exportado, para el Administrador y el Supervisor. |
+| `manual-sigla-2.0-bodega.pdf`, `manual-sigla-2.0-inspector-certificado.pdf`, `manual-sigla-2.0-inspector-checkpoint.pdf` | Los manuales por rol: salen del mismo `index.html` (`?rol=` en la dirección), con el capítulo 1 y solo los capítulos y secciones del rol (`data-roles` en cada capítulo y en los títulos que se apartan de él), renumerados. Ninguno de los PDF se sube al repositorio (están en `.gitignore`): se exportan y se comparten aparte. |
 | `herramientas/` | Los scripts, en Node 22 y sin paquetes. |
 
 ## Cuándo se actualiza
 
-Si una historia cambia una pantalla o un proceso que sale en el manual, su parte se actualiza en el mismo PR: el texto y las capturas, y se vuelve a exportar el PDF (Definition of Done, Parte 3, punto 7). Cada PDF publicado suma una fila al historial de versiones de la sección «Control de versiones».
+Si una historia cambia una pantalla o un proceso que sale en el manual, su parte se actualiza en el mismo PR: el texto y las capturas, y se vuelven a exportar los PDF (el general y los de rol) (Definition of Done, Parte 3, punto 7). Cada PDF publicado suma una fila al historial de versiones de la sección «Control de versiones».
 
 ## Cómo volver a tomar las capturas
 

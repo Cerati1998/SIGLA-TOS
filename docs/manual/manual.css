@@ -104,6 +104,11 @@ body { margin: 0; }
 @page cap5 { @top-right { content: 'CAPÍTULO 5 · REPORTES'; } }
 @page cap6 { @top-right { content: 'CAPÍTULO 6 · MAESTROS'; } }
 @page cap7 { @top-right { content: 'CAPÍTULO 7 · ADMINISTRACIÓN'; } }
+/* Manuales por rol (manual.js): los capítulos que cambian de número llevan su cabecera con el número nuevo. */
+.pagina-cap3-n2 { page: cap3n2; } .pagina-cap4-n2 { page: cap4n2; } .pagina-cap5-n3 { page: cap5n3; }
+@page cap3n2 { @top-right { content: 'CAPÍTULO 2 · CERTIFICACIÓN'; } }
+@page cap4n2 { @top-right { content: 'CAPÍTULO 2 · CHECKPOINT'; } }
+@page cap5n3 { @top-right { content: 'CAPÍTULO 3 · REPORTES'; } }
 
 /* ---------- Portada ---------- */
 

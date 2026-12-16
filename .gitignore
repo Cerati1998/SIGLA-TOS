@@ -40,4 +40,4 @@ yarn-error.log
 /.claude/settings.local.json
 /documentation/
 # El PDF del manual se genera con armar-pdf.mjs y se comparte aparte, no se sube
-/docs/manual/manual-sigla-2.0.pdf
+/docs/manual/manual-sigla-2.0*.pdf
