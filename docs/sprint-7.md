@@ -128,7 +128,7 @@ Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24
   - si lleva capturas de pantalla, de qué tamaño de pantalla, y con qué datos de ejemplo;
   - quién lo mantiene cuando cambie una pantalla.
 
-  Si el formato es una pantalla dentro de SIGLA, su diseño va al lienzo. Quién: Scrum Master con Claude Code. 0.5 h. Frena a T121. (Viene del Sprint 6.) (Hecho el 2026-12-16, PR #?: un solo PDF A4 para todos los roles, con la identidad de los manuales de Grupo Macromar; las decisiones quedaron en H52, en el backlog.)
+  Si el formato es una pantalla dentro de SIGLA, su diseño va al lienzo. Quién: Scrum Master con Claude Code. 0.5 h. Frena a T121. (Viene del Sprint 6.) (Hecho el 2026-12-16, PR #181: un solo PDF A4 para todos los roles, con la identidad de los manuales de Grupo Macromar; las decisiones quedaron en H52, en el backlog.)
 - [ ] **T121** · H52 · Manual de SIGLA 2.0. Escribir lo aprobado en T120. Si cubre naves, anuncios y el reporte de H59, va después de T138, para no escribirlo dos veces. Quién: Claude Code. 8 h (eran 4 h; el usuario lo subió el 2026-12-16, en T120, por unas 40 capturas de escritorio y de teléfono). (Viene del Sprint 6.)
 
 ### Ajustes que vienen del Sprint 6
