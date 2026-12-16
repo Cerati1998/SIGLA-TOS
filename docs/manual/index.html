@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual de usuario · SIGLA 2.0</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<main class="documento">
+
+<!-- ================= PORTADA ================= -->
+<section class="portada">
+    <div class="portada__banda">
+        <svg class="portada__trama" viewBox="0 0 794 780" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#D6DDF0" stroke-opacity="0.13" stroke-width="7"><circle cx="600" cy="370" r="400"/><ellipse cx="600" cy="370" rx="250" ry="400"/><ellipse cx="600" cy="370" rx="110" ry="400"/><path d="M200 370 H1000"/><path d="M600 -30 V770"/><ellipse cx="600" cy="370" rx="400" ry="230"/></g></svg>
+        <div class="portada__logo"><img src="../../public/images/grupo-macromar-logo.png" alt="Logotipo Grupo Macromar"></div>
+        <div class="portada__marca">DOCUMENTO OFICIAL<br>USO INTERNO</div>
+        <div class="portada__texto">
+            <div class="cejilla">MANUAL DE USUARIO</div>
+            <h1>Manual de usuario de SIGLA 2.0</h1>
+            <div class="portada__bajada">Guía de operación para la bodega, la certificación y el checkpoint de los contenedores, sus reportes y su administración.</div>
+            <div class="sistema"><span>SISTEMA</span><strong>SIGLA 2.0</strong></div>
+        </div>
+    </div>
+    <div class="portada__filete"></div>
+    <div class="portada__datos">
+        <div class="dato"><span>CÓDIGO DEL DOCUMENTO</span><strong class="mono">MM-MAN-[por asignar]</strong></div>
+        <div class="dato"><span>VERSIÓN</span><strong class="mono">1.0</strong></div>
+        <div class="dato"><span>FECHA DE EMISIÓN</span><strong>[DD/MM/AAAA]</strong></div>
+        <div class="dato"><span>ÁREA RESPONSABLE</span><strong>Área de TI</strong></div>
+    </div>
+    <div class="portada__pie"><span>GRUPO MACROMAR · SOLUCIONES INTEGRALES EN LOGÍSTICA</span><span>Prohibida su reproducción sin autorización</span></div>
+</section>
+
+<!-- ================= PRESENTACIÓN ================= -->
+<section class="preliminar pagina-presentacion">
+    <div class="eyebrow">Sección preliminar</div>
+    <h1>Presentación del documento</h1>
+    <div class="filete"></div>
+    <p>Este manual forma parte de la documentación oficial de Grupo Macromar. Explica cómo se usa SIGLA 2.0 para recibir y armar los dispositivos de seguridad en la bodega, certificar los contenedores, hacer el checkpoint, consultar los reportes y mantener los datos maestros.</p>
+    <p>Todos los manuales de la organización comparten la misma estructura, de modo que quien aprende a usar uno sabe dónde encontrar la información en cualquier otro.</p>
+    <div class="objetivos">
+        <div><b>OBJETIVO</b><span>Describir cómo se usa SIGLA 2.0 en cada proceso, paso a paso.</span></div>
+        <div><b>ALCANCE</b><span>Todas las sedes y áreas de Grupo Macromar que usan SIGLA 2.0.</span></div>
+        <div><b>DIRIGIDO A</b><span>Administradores, supervisores, usuarios de bodega e inspectores.</span></div>
+    </div>
+    <h2>Cómo leer este manual</h2>
+    <p>Cada capítulo empieza diciendo qué roles lo usan. Si un capítulo no es de tu rol, puedes saltarlo: lo que no puedes usar tampoco aparece en tu menú. Los avisos destacados usan un código de color fijo:</p>
+    <div class="avisos">
+        <div class="aviso nota"><b>Nota</b><div>Información útil que complementa el paso.</div></div>
+        <div class="aviso practica"><b>Buena práctica</b><div>Recomendación para trabajar mejor.</div></div>
+        <div class="aviso advertencia"><b>Advertencia</b><div>Acción que puede generar errores en los datos.</div></div>
+        <div class="aviso critico"><b>Crítico</b><div>Acción que no se puede deshacer.</div></div>
+    </div>
+    <p style="margin-top:4mm">Los nombres de los botones se escriben así: <span class="boton">Guardar</span>. La ruta del menú, así: <b style="color:#002F7F">Ruta:</b> Bodega <span style="color:#C23D00;font-weight:700">›</span> Kits. Las capturas llevan marcadores numerados, explicados debajo de cada figura. Los datos de las capturas son inventados.</p>
+</section>
+
+<!-- ================= CONTROL DE DOCUMENTO ================= -->
+<section class="preliminar pagina-control">
+    <div class="eyebrow">Sección preliminar</div>
+    <h1>Control de versiones y documentación</h1>
+    <div class="filete"></div>
+    <h2>Ficha del documento</h2>
+    <div class="ficha">
+        <div><span>Título</span>Manual de usuario de SIGLA 2.0</div>
+        <div><span>Código</span><span class="mono" style="font-weight:500;color:#101C33">MM-MAN-[por asignar]</span></div>
+        <div><span>Sistema</span>SIGLA 2.0</div>
+        <div><span>Versión vigente</span><span class="mono" style="font-weight:500;color:#101C33">1.0</span></div>
+        <div><span>Fecha de emisión</span>[DD/MM/AAAA]</div>
+        <div><span>Clasificación</span>Uso interno</div>
+    </div>
+    <h2>Historial de versiones</h2>
+    <table>
+        <thead><tr><th scope="col" style="width:12%">Versión</th><th scope="col" style="width:17%">Fecha</th><th scope="col">Descripción del cambio</th><th scope="col" style="width:17%">Elaboró</th><th scope="col" style="width:17%">Aprobó</th></tr></thead>
+        <tbody>
+            <tr><td class="mono">1.0</td><td>[DD/MM/AAAA]</td><td>Emisión inicial del manual</td><td>Área de TI</td><td>Área de TI</td></tr>
+        </tbody>
+    </table>
+    <h2>Responsables</h2>
+    <div class="firmas">
+        <div><b>ELABORÓ</b><div><span>Área de TI</span><span>Cargo</span><span class="firma">Firma</span><span>Fecha</span></div></div>
+        <div><b>REVISÓ</b><div><span>Área de TI</span><span>Cargo</span><span class="firma">Firma</span><span>Fecha</span></div></div>
+        <div><b>APROBÓ</b><div><span>Área de TI</span><span>Cargo</span><span class="firma">Firma</span><span>Fecha</span></div></div>
+    </div>
+    <div class="aviso nota"><b>Nota</b><div>Solo la versión vigente publicada en el repositorio documental tiene validez. Las copias impresas son documentos no controlados.</div></div>
+</section>
+
+<!-- ================= ÍNDICE ================= -->
+<section class="preliminar pagina-indice">
+    <div class="eyebrow">Sección preliminar</div>
+    <h1>Índice</h1>
+    <div class="filete"></div>
+    <ul class="indice" id="indice"></ul>
+</section>
+
+<!-- ================= CAPÍTULO 1 ================= -->
+<section class="separador" data-capitulo="1">
+    <svg class="separador__trama" viewBox="0 0 794 1123" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#D6DDF0" stroke-opacity="0.12" stroke-width="8"><circle cx="760" cy="880" r="520"/><ellipse cx="760" cy="880" rx="330" ry="520"/><ellipse cx="760" cy="880" rx="140" ry="520"/><path d="M240 880 H1280"/><path d="M760 360 V1400"/><ellipse cx="760" cy="880" rx="520" ry="290"/></g></svg>
+    <div class="separador__logo"><img src="../../public/images/grupo-macromar-logo.png" alt="Logotipo Grupo Macromar"></div>
+    <div class="separador__marca">SIGLA 2.0<br>MANUAL DE USUARIO</div>
+    <div class="separador__texto">
+        <div class="cejilla">CAPÍTULO</div>
+        <div class="separador__numero">01</div>
+        <h1>Primeros pasos</h1>
+        <div class="separador__bajada">Cómo entrar a SIGLA 2.0, moverse por el menú y qué ve cada rol.</div>
+    </div>
+    <ul class="separador__secciones"></ul>
+    <div class="separador__filete"></div>
+    <div class="separador__pie"><span>MM-MAN-[POR ASIGNAR] · V1.0</span><span class="separador__pagina"></span></div>
+</section>
+<section class="capitulo pagina-cap1" id="cap1" data-capitulo="1">
+    <div class="eyebrow">Capítulo 1</div>
+    <h1 class="capitulo-titulo">Primeros pasos</h1>
+    <div class="filete"></div>
+    <div class="lo-usan"><span>Lo usan:</span><span class="rol">Todos los roles</span></div>
+    <h2 id="s1-1"><span class="n">1.1</span>Iniciar sesión</h2>
+    <p>Texto de prueba. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet. </p>
+    <ol class="pasos"><li><div><b>Abre SIGLA.</b> Entra a la dirección.</div></li><li><div><b>Escribe tu correo.</b> Y tu contraseña.</div></li></ol>
+    <div class="aviso advertencia"><b>Advertencia</b><div>Prueba de aviso.</div></div>
+    <h2 id="s1-2"><span class="n">1.2</span>El panel y el menú</h2>
+    <p>Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. Más texto de prueba para pasar de página. </p>
+</section>
+
+<!--CAPITULOS-->
+
+</main>
+<script src="paginas.js"></script>
+<script src="manual.js"></script>
+</body>
+</html>

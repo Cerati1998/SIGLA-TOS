@@ -1,0 +1,287 @@
+/*
+ * Manual de SIGLA 2.0 · estilos de impresión A4.
+ * Sigue la identidad visual institucional de los manuales de Grupo Macromar (lienzo «Identidad visual institucional:
+ * Manuales Grupo Macromar», páginas «Identidad y reglas» y «Plantilla A4»). No usar colores ni tipografías de otra fuente.
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@500&display=swap');
+
+:root {
+    --azul: #002F7F;
+    --azul-profundo: #001F57;
+    --azul-enlace: #1F54B0;
+    --naranja: #F3500D;
+    --naranja-texto: #C23D00;
+    --celeste: #D6DDF0;
+    --celeste-claro: #EEF1F9;
+    --fondo-suave: #F6F8FC;
+    --tinta: #101C33;
+    --gris-texto: #4A5568;
+    --gris-borde: #CBD3E4;
+    --correcto: #1B7F4B;
+    --critico: #B42318;
+}
+
+/* ---------- Página A4: cabecera celeste con filete naranja, pie con logo, código y página ---------- */
+
+@page {
+    size: A4;
+    margin: 13mm 20mm 22mm 20mm;
+    padding-top: 10mm;
+
+    @top-left-corner { background: var(--celeste-claro); border-bottom: 0.55mm solid var(--naranja); content: ''; }
+    @top-right-corner { background: var(--celeste-claro); border-bottom: 0.55mm solid var(--naranja); content: ''; }
+    @top-left {
+        content: 'SIGLA 2.0 · MANUAL DE USUARIO';
+        background: var(--celeste-claro);
+        border-bottom: 0.55mm solid var(--naranja);
+        font: 500 7.5pt Roboto, Arial, sans-serif;
+        letter-spacing: 0.12em;
+        color: var(--gris-texto);
+        vertical-align: middle;
+    }
+    @top-right {
+        content: '';
+        background: var(--celeste-claro);
+        border-bottom: 0.55mm solid var(--naranja);
+        font: 500 7.5pt Roboto, Arial, sans-serif;
+        letter-spacing: 0.12em;
+        color: var(--gris-texto);
+        text-transform: uppercase;
+        vertical-align: middle;
+        text-align: right;
+    }
+    @bottom-left {
+        content: '';
+        width: 45mm;
+        border-top: 0.26mm solid var(--gris-borde);
+        background: url('../../public/images/grupo-macromar-logo.png') no-repeat left 3mm / 20mm auto;
+    }
+    @bottom-center {
+        width: 80mm;
+        content: 'MM-MAN-[POR ASIGNAR] · V1.0';
+        border-top: 0.26mm solid var(--gris-borde);
+        vertical-align: top;
+        padding-top: 4mm;
+        font: 500 7.5pt Roboto, Arial, sans-serif;
+        letter-spacing: 0.12em;
+        color: var(--gris-texto);
+    }
+    @bottom-right {
+        width: 45mm;
+        content: 'PÁGINA ' counter(page) ' DE ' counter(pages);
+        border-top: 0.26mm solid var(--gris-borde);
+        vertical-align: top;
+        padding-top: 4mm;
+        font: 700 7.5pt Roboto, Arial, sans-serif;
+        letter-spacing: 0.12em;
+        color: var(--azul);
+        text-align: right;
+    }
+}
+
+/* Portada y separadores: página completa, sin cabecera ni pie. */
+@page portada { margin: 0; padding: 0; @top-left-corner { content: none; } @top-right-corner { content: none; } @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-center { content: none; } @bottom-right { content: none; } }
+@page separador { margin: 0; padding: 0; @top-left-corner { content: none; } @top-right-corner { content: none; } @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-center { content: none; } @bottom-right { content: none; } }
+
+html { font-family: Roboto, Arial, sans-serif; color: var(--tinta); font-size: 10.5pt; line-height: 1.55; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; }
+* { box-sizing: border-box; }
+
+/* El texto de la derecha de la cabecera sale de la página con nombre de cada sección. */
+.pagina-presentacion { page: presentacion; }
+.pagina-control { page: control; }
+.pagina-indice { page: indice; }
+.pagina-cap1 { page: cap1; } .pagina-cap2 { page: cap2; } .pagina-cap3 { page: cap3; } .pagina-cap4 { page: cap4; }
+.pagina-cap5 { page: cap5; } .pagina-cap6 { page: cap6; } .pagina-cap7 { page: cap7; }
+@page presentacion { @top-right { content: 'PRESENTACIÓN'; } }
+@page control { @top-right { content: 'CONTROL DE DOCUMENTO'; } }
+@page indice { @top-right { content: 'ÍNDICE'; } }
+@page cap1 { @top-right { content: 'CAPÍTULO 1 · PRIMEROS PASOS'; } }
+@page cap2 { @top-right { content: 'CAPÍTULO 2 · BODEGA'; } }
+@page cap3 { @top-right { content: 'CAPÍTULO 3 · CERTIFICACIÓN'; } }
+@page cap4 { @top-right { content: 'CAPÍTULO 4 · CHECKPOINT'; } }
+@page cap5 { @top-right { content: 'CAPÍTULO 5 · REPORTES'; } }
+@page cap6 { @top-right { content: 'CAPÍTULO 6 · MAESTROS'; } }
+@page cap7 { @top-right { content: 'CAPÍTULO 7 · ADMINISTRACIÓN'; } }
+
+/* ---------- Portada ---------- */
+
+.portada { page: portada; break-after: page; position: relative; width: 210mm; height: 297mm; overflow: hidden; background: #fff; }
+.portada__banda { position: absolute; inset: 0 0 auto 0; height: 206mm; background: var(--azul); overflow: hidden; }
+.portada__trama, .separador__trama { position: absolute; inset: 0; width: 100%; height: 100%; }
+.portada__logo, .separador__logo { position: absolute; left: 15mm; top: 15mm; background: #fff; padding: 4mm 5mm; }
+.portada__logo img { width: 53mm; display: block; }
+.portada__marca, .separador__marca { position: absolute; right: 15mm; top: 17mm; text-align: right; font-size: 9pt; font-weight: 700; letter-spacing: 0.18em; line-height: 1.7; color: var(--celeste); }
+.portada__texto { position: absolute; left: 15mm; right: 15mm; bottom: 17mm; display: flex; flex-direction: column; gap: 6mm; }
+.cejilla { display: flex; align-items: center; gap: 3.7mm; font-size: 10.5pt; font-weight: 700; letter-spacing: 0.2em; color: #fff; }
+.cejilla::before { content: ''; width: 12.7mm; height: 1.3mm; background: var(--naranja); }
+.portada h1 { margin: 0; font-size: 45pt; line-height: 1.02; font-weight: 900; color: #fff; letter-spacing: -0.01em; max-width: 150mm; }
+.portada__bajada { font-size: 13.5pt; line-height: 1.5; color: var(--celeste); max-width: 127mm; }
+.sistema { margin-top: 2.6mm; display: flex; flex-direction: column; gap: 0.5mm; }
+.sistema span { font-size: 9pt; font-weight: 700; letter-spacing: 0.16em; color: var(--celeste); }
+.sistema strong { font-size: 16.5pt; font-weight: 700; color: #fff; }
+.portada__filete { position: absolute; left: 0; right: 0; top: 206mm; height: 2.1mm; background: var(--naranja); }
+.portada__datos { position: absolute; left: 15mm; right: 15mm; top: 219mm; display: grid; grid-template-columns: 1fr 1fr; gap: 7.4mm 10.6mm; }
+.dato { border-top: 0.26mm solid var(--gris-borde); padding-top: 2.6mm; }
+.dato span { display: block; font-size: 8pt; font-weight: 700; letter-spacing: 0.16em; color: var(--gris-texto); }
+.dato strong { display: block; margin-top: 1.6mm; font-size: 13.5pt; font-weight: 500; color: var(--tinta); }
+.dato strong.mono { font-family: 'Roboto Mono', monospace; color: var(--azul); }
+.portada__pie { position: absolute; left: 15mm; right: 15mm; bottom: 11.6mm; display: flex; justify-content: space-between; border-top: 0.26mm solid var(--gris-borde); padding-top: 3.7mm; font-size: 8pt; font-weight: 500; letter-spacing: 0.12em; color: var(--gris-texto); }
+
+/* ---------- Separador de capítulo ---------- */
+
+.separador { page: separador; break-before: page; break-after: page; position: relative; width: 210mm; height: 297mm; overflow: hidden; background: var(--azul); color: #fff; }
+.separador__logo { padding: 3.2mm 4.2mm; }
+.separador__logo img { width: 40mm; display: block; }
+.separador__texto { position: absolute; left: 15mm; right: 15mm; top: 87mm; display: flex; flex-direction: column; gap: 5.8mm; }
+.separador__numero { font-size: 165pt; line-height: 0.85; font-weight: 900; color: var(--naranja); letter-spacing: -0.03em; }
+.separador h1 { margin: 2mm 0 0; font-size: 40pt; line-height: 1.05; font-weight: 900; color: #fff; max-width: 150mm; }
+.separador__bajada { font-size: 13.5pt; line-height: 1.55; color: var(--celeste); max-width: 124mm; }
+.separador__secciones { position: absolute; left: 15mm; width: 100mm; bottom: 29mm; border-top: 0.26mm solid rgba(214, 221, 240, 0.5); margin: 0; padding: 0; list-style: none; }
+.separador__secciones li { display: flex; align-items: baseline; gap: 2.6mm; padding: 2.4mm 0; border-bottom: 0.26mm solid rgba(214, 221, 240, 0.25); font-size: 10.5pt; }
+.separador__secciones .num, .separador__secciones .pag { font-family: 'Roboto Mono', monospace; font-weight: 500; color: var(--celeste); }
+.separador__secciones .num { width: 9mm; }
+.separador__secciones .titulo { flex: 1; }
+.separador__filete { position: absolute; left: 0; right: 0; bottom: 0; height: 2.1mm; background: var(--naranja); }
+.separador__pie { position: absolute; left: 15mm; right: 15mm; bottom: 8.5mm; display: flex; justify-content: space-between; font-size: 7.5pt; font-weight: 500; letter-spacing: 0.12em; color: var(--celeste); }
+
+/* ---------- Títulos ---------- */
+
+.preliminar { break-before: page; }
+.eyebrow { font-size: 9pt; font-weight: 700; letter-spacing: 0.18em; color: var(--naranja-texto); text-transform: uppercase; }
+.preliminar > h1, .capitulo-titulo { margin: 2.6mm 0 0; font-size: 27pt; line-height: 1.1; font-weight: 900; color: var(--azul); }
+.filete { width: 14.8mm; height: 1.06mm; background: var(--naranja); margin: 2.6mm 0 5mm; }
+h2 { margin: 8mm 0 0; font-size: 18pt; line-height: 1.2; font-weight: 900; color: var(--azul); break-after: avoid; }
+h2 .n, h3 .n { color: var(--naranja-texto); margin-right: 1.5mm; }
+h2 + .filete { margin-top: 2.6mm; }
+h3 { margin: 6mm 0 2mm; font-size: 12pt; line-height: 1.3; font-weight: 700; color: var(--tinta); break-after: avoid; }
+.preliminar h2 { font-size: 15pt; font-weight: 700; margin-top: 6mm; }
+p { margin: 0 0 3mm; max-width: 170mm; }
+.capitulo { break-before: page; }
+.seccion { break-before: auto; }
+.seccion.nueva-pagina { break-before: page; }
+
+/* «Lo usan»: quién usa el capítulo. */
+.lo-usan { display: flex; flex-wrap: wrap; gap: 1.6mm; align-items: center; margin: 0 0 4mm; font-size: 9.5pt; }
+.lo-usan > span:first-child { font-weight: 700; color: var(--azul); margin-right: 1mm; }
+.rol { background: var(--celeste-claro); color: var(--azul); font-weight: 700; font-size: 9pt; padding: 0.6mm 3mm; border-radius: 0.5mm; }
+
+/* ---------- Avisos ---------- */
+
+.aviso { break-inside: avoid; display: flex; flex-direction: column; margin: 4mm 0; }
+.aviso > b { align-self: flex-start; font-size: 8pt; font-weight: 700; letter-spacing: 0.14em; padding: 1.3mm 3.2mm; color: #fff; text-transform: uppercase; }
+.aviso > div { padding: 3.2mm 3.7mm 3.7mm; font-size: 10pt; line-height: 1.5; }
+.aviso.nota { background: var(--celeste-claro); } .aviso.nota > b { background: var(--azul); }
+.aviso.practica { background: #E7F4EC; } .aviso.practica > b { background: var(--correcto); }
+.aviso.advertencia { background: #FEEFE6; } .aviso.advertencia > b { background: var(--naranja-texto); }
+.aviso.critico { background: #FDECEA; } .aviso.critico > b { background: var(--critico); }
+.avisos { display: grid; grid-template-columns: 1fr 1fr; gap: 3.7mm; }
+.avisos .aviso { margin: 0; }
+
+/* Cuadro de puntos clave: uno por capítulo, como máximo. */
+.clave { break-inside: avoid; background: var(--azul); color: #fff; padding: 4.8mm 5.3mm; border-bottom: 1.06mm solid var(--naranja); margin: 4mm 0; }
+.clave > b { display: block; font-size: 9pt; font-weight: 700; letter-spacing: 0.16em; color: var(--celeste); margin-bottom: 2mm; }
+
+/* ---------- Listas y pasos ---------- */
+
+ul.vinetas { list-style: none; margin: 0 0 3mm; padding: 0; }
+ul.vinetas li { position: relative; padding-left: 5mm; margin-bottom: 1.2mm; }
+ul.vinetas li::before { content: ''; position: absolute; left: 0; top: 2mm; width: 1.85mm; height: 1.85mm; background: var(--naranja); }
+ol.pasos { list-style: none; margin: 2mm 0 4mm; padding: 0; border-top: 0.26mm solid var(--gris-borde); counter-reset: paso; }
+ol.pasos > li { counter-increment: paso; display: flex; gap: 3.7mm; align-items: flex-start; padding: 2.4mm 0; border-bottom: 0.26mm solid var(--gris-borde); break-inside: avoid; }
+ol.pasos > li::before { content: counter(paso); flex: none; width: 7.4mm; height: 7.4mm; background: var(--azul); color: #fff; font-weight: 700; font-size: 10.5pt; display: flex; align-items: center; justify-content: center; border-radius: 0.5mm; }
+ol.pasos > li > div { flex: 1; }
+
+/* ---------- Interfaz ---------- */
+
+.boton { background: var(--celeste-claro); border: 0.26mm solid var(--gris-borde); color: var(--azul); font-weight: 700; font-size: 9.5pt; padding: 0.3mm 2mm; border-radius: 0.5mm; white-space: nowrap; }
+.ruta { font-size: 10pt; margin: 0 0 3mm; }
+.ruta b:first-child { color: var(--azul); }
+.ruta .sep { color: var(--naranja-texto); font-weight: 700; margin: 0 1mm; }
+.estado { font-size: 9pt; font-weight: 700; padding: 0.4mm 2.6mm; border-radius: 0.5mm; white-space: nowrap; }
+.estado.activo { background: #E7F4EC; color: #14633A; }
+.estado.pendiente { background: #FEEFE6; color: #A83300; }
+.estado.error { background: #FDECEA; color: var(--critico); }
+.estado.revision { background: var(--celeste-claro); color: var(--azul); }
+.estado.cerrado { background: #E5E9F2; color: var(--gris-texto); }
+code, .mono { font-family: 'Roboto Mono', monospace; font-weight: 500; font-size: 0.92em; }
+
+/* ---------- Tablas ---------- */
+
+.tabla-titulo { font-size: 9pt; line-height: 1.4; color: var(--gris-texto); margin: 4mm 0 1.6mm; break-after: avoid; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 9.5pt; line-height: 1.4; margin-bottom: 4mm; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th[scope='col'] { text-align: left; padding: 2.4mm 3.2mm; background: var(--azul); color: #fff; font-weight: 700; border-bottom: 0.8mm solid var(--naranja); }
+td, th[scope='row'] { text-align: left; padding: 2.4mm 3.2mm; border-bottom: 0.26mm solid var(--gris-borde); vertical-align: top; }
+th[scope='row'] { font-weight: 700; }
+tbody tr:nth-child(even) > * { background: var(--fondo-suave); }
+td.si { text-align: center; font-weight: 700; color: var(--azul); }
+td.no { text-align: center; color: var(--gris-texto); }
+th.c { text-align: center; }
+
+/* ---------- Capturas con marcadores ---------- */
+
+figure { margin: 4mm 0; break-inside: avoid; }
+.captura { position: relative; border: 0.26mm solid var(--gris-borde); background: var(--fondo-suave); }
+.captura img { display: block; width: 100%; height: auto; }
+.marcador { position: absolute; width: 7.4mm; height: 7.4mm; margin: -3.7mm 0 0 -3.7mm; border-radius: 50%; background: var(--azul); color: #fff; border: 0.53mm solid var(--naranja); font-size: 10.5pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+figcaption { font-size: 9pt; line-height: 1.4; color: var(--gris-texto); margin-top: 2.6mm; }
+.leyenda { display: grid; grid-template-columns: 1fr 1fr; gap: 2.1mm 6.4mm; margin: 2.6mm 0 0; padding: 0; list-style: none; counter-reset: leyenda; }
+.leyenda li { counter-increment: leyenda; display: flex; gap: 2.6mm; align-items: flex-start; font-size: 9.5pt; line-height: 1.4; }
+.leyenda li::before { content: counter(leyenda); flex: none; width: 5.8mm; height: 5.8mm; border-radius: 50%; background: var(--azul); color: #fff; font-size: 9pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+/* Captura de escritorio con la de teléfono al costado. */
+.par { display: grid; grid-template-columns: 1fr 48mm; gap: 5mm; align-items: start; break-inside: avoid; margin: 4mm 0; }
+.par figure { margin: 0; }
+.telefono .captura { border-radius: 3mm; overflow: hidden; border-width: 0.8mm; border-color: var(--tinta); }
+.solo-telefono { display: grid; grid-template-columns: 52mm 1fr; gap: 6mm; align-items: start; break-inside: avoid; margin: 4mm 0; }
+.solo-telefono figure { margin: 0; }
+
+/* ---------- Flujograma ---------- */
+
+.flujo { display: flex; flex-direction: column; gap: 0; margin: 4mm 0; break-inside: avoid; }
+.flujo__paso { display: grid; grid-template-columns: 30mm 1fr; gap: 4mm; align-items: center; }
+.flujo__caja { background: var(--azul); color: #fff; padding: 3mm 4mm; border-radius: 0.5mm; font-weight: 700; font-size: 10pt; }
+.flujo__caja small { display: block; font-weight: 400; font-size: 8.5pt; color: var(--celeste); }
+.flujo__quien { font-size: 8.5pt; font-weight: 700; letter-spacing: 0.1em; color: var(--naranja-texto); text-transform: uppercase; text-align: right; }
+.flujo__flecha { margin-left: 34mm; width: 0.8mm; height: 5mm; background: var(--naranja); position: relative; left: 8mm; }
+
+/* ---------- Ficha, responsables e índice ---------- */
+
+.objetivos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4.2mm; margin: 1mm 0 3mm; }
+.objetivos > div { background: var(--fondo-suave); border: 0.26mm solid var(--gris-borde); border-top: 0.8mm solid var(--azul); padding: 4.2mm; }
+.objetivos b { display: block; font-size: 9pt; letter-spacing: 0.14em; color: var(--azul); margin-bottom: 1.6mm; }
+.objetivos span { font-size: 9.5pt; line-height: 1.5; color: var(--gris-texto); }
+.ficha { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8.5mm; }
+.ficha > div { border-bottom: 0.26mm solid var(--gris-borde); padding: 2.6mm 0; display: flex; justify-content: space-between; gap: 3mm; font-size: 9.5pt; }
+.ficha span { font-weight: 700; color: var(--gris-texto); }
+.firmas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4.2mm; }
+.firmas > div { border: 0.26mm solid var(--gris-borde); }
+.firmas b { display: block; background: var(--celeste-claro); padding: 2.1mm 3.7mm; font-size: 8pt; letter-spacing: 0.14em; color: var(--azul); border-bottom: 0.26mm solid var(--gris-borde); }
+.firmas div div { padding: 3.7mm; display: flex; flex-direction: column; gap: 3.7mm; font-size: 9pt; color: var(--gris-texto); }
+.firmas div div span { border-bottom: 0.26mm solid var(--gris-borde); padding-bottom: 1mm; }
+.firmas div div span.firma { height: 7.4mm; }
+.indice { list-style: none; margin: 0; padding: 0; }
+.indice > li { border-bottom: 0.26mm solid var(--gris-borde); }
+.indice a { color: inherit; text-decoration: none; }
+.indice .fila { display: flex; align-items: baseline; gap: 2.6mm; padding: 2.1mm 0; }
+.indice .fila .num { width: 10mm; font-family: 'Roboto Mono', monospace; font-weight: 500; color: var(--naranja-texto); }
+.indice .fila .titulo { flex: 1; }
+.indice .fila .pag { font-family: 'Roboto Mono', monospace; font-weight: 500; color: var(--azul); }
+.indice > li > .fila { font-weight: 700; color: var(--azul); font-size: 11.5pt; padding-top: 3.2mm; }
+.indice ul { list-style: none; margin: 0 0 2mm; padding: 0 0 0 10mm; font-size: 10pt; }
+
+/* Marcas para numerar el índice (ver herramientas/armar-pdf.mjs): no se ven. */
+.marca-pagina { font-size: 1pt; color: transparent; }
+
+/* ---------- En pantalla: las páginas se ven como hojas ---------- */
+
+@media screen {
+    body { background: #E5E9F2; padding: 10mm 0; }
+    .documento { width: 210mm; margin: 0 auto; background: #fff; padding: 25mm 20mm; box-shadow: 0 1mm 4mm rgba(16, 28, 51, 0.15); }
+    .portada, .separador { margin: 0 -20mm 10mm; }
+    .portada { margin-top: -25mm; }
+    .capitulo, .preliminar { border-top: 1mm dashed var(--gris-borde); padding-top: 10mm; margin-top: 10mm; }
+}
