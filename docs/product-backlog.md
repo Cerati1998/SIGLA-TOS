@@ -36,10 +36,12 @@
 
 **Propuesta del 2026-12-15, pedida por el usuario:** E12 (ciclo operativo del contenedor), que sale de la auditoría del proyecto de ese día. Es una propuesta de Claude Code sobre la idea del usuario de una tabla `container_operational_traces`: no está aprobada, no tiene historias numeradas ni diseño, y no se construye por ahora («no armaremos nada, pero deja todo eso en el product backlog»). Queda fuera del Product Goal actual.
 
+**Armada y aprobada con el usuario el 2026-12-16 (T120):** H52 (manual de SIGLA 2.0), sin épica: un solo PDF A4 para todos los roles, con la identidad de los manuales de Grupo Macromar. Se escribe en el Sprint 7 (T121).
+
 Product Goal: ver `docs/product-goal.md`.
 
 ## Orden de las épicas (aprobado)
-E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6. E11 se agregó el 2026-12-11, después de E10. Las historias del 2026-12-14 van en épicas que ya existen: H57, H60 y H61 en E8, H58 en E5 y H59 en E11.
+E1, E7, E8, E2, E3, E4, E9, E5, E6. E10 se agregó el 2026-11-27, después de E6. E11 se agregó el 2026-12-11, después de E10. Las historias del 2026-12-14 van en épicas que ya existen: H57, H60 y H61 en E8, H58 en E5 y H59 en E11. H52 (manual) no va en ninguna épica: queda aparte, después de E11.
 
 ## Roles del módulo (todos INTRANET)
 - Admin
@@ -1537,6 +1539,45 @@ Cambios frente a la planilla, decididos por el usuario el 2026-12-10: el Inspect
 - Diseño: el filtro Nave y el botón nuevo en Reportes → Certificaciones, y una muestra de las hojas del archivo, van al lienzo, en la página «E11 · Reportes y dashboard», y se aprueban antes de construir (T137).
 - Fuera: enviar el reporte a la naviera por correo, programarlo, las columnas de CST y el PDF del reporte.
 - Depende de: H14, H18, H34 a H36, H38, H55, H57, H58, H60 y H61.
+
+### Manual de SIGLA 2.0 (sin épica)
+
+**H52 · Manual de SIGLA 2.0** (pedida por el usuario el 2026-12-11; armada y aprobada con el usuario el 2026-12-16, en T120)
+- Como usuario de SIGLA 2.0, de cualquier rol, quiero un manual con los procesos y las pantallas del sistema, para aprender a usarlo y consultarlo sin pedir ayuda.
+- **Identidad obligatoria:** la de los manuales de Grupo Macromar, en el lienzo «Identidad visual institucional: Manuales Grupo Macromar» (https://claude.ai/artifact/PDJgWJ1vZGUFu8fgDw2JyK), páginas «Identidad y reglas» y «Plantilla A4». Vale para todos los manuales del grupo, así que en el manual manda sobre la identidad visual de SIGLA: paleta institucional, Roboto, retícula, avisos (nota, buena práctica, advertencia y crítico), tablas, pasos numerados, marcadores de captura, cabecera y pie. El lienzo es la plantilla maestra y no se edita para armar el manual.
+- Decisiones del usuario del 2026-12-16 (T120):
+  1. **Formato:** un PDF A4 armado sobre la plantilla A4: portada, presentación, control de versiones, índice, un separador por capítulo y las páginas interiores.
+  2. **SIGLA en la portada:** solo el nombre, «SIGLA 2.0», en Roboto 700 blanco (variante A de la zona del sistema). El logo de SIGLA no se usa: es a color, y la identidad pide el símbolo del sistema en una sola tinta, blanco o azul. Si más adelante llega una versión del ícono en blanco, se pasa a la variante B (símbolo y nombre).
+  3. **Un solo manual para todos los roles.** Cada capítulo empieza con quién lo usa («Lo usan: Supervisor y Usuario de bodega»). El capítulo de Administración abre con una NOTA: «Este capítulo es para el Administrador. Si estas opciones no aparecen en tu menú, puedes saltarlo.» La nota habla del menú, y no solo del rol, porque los roles se pueden editar (H24).
+  4. **Qué cubre:** todo el menú, en siete capítulos. Los capítulos 1 a 5 van paso a paso, con capturas y avisos; los capítulos 6 y 7 son de consulta: una página por grupo, con qué guarda cada pantalla y quién puede editarla, sin paso a paso.
+
+     | Cap. | Capítulo | Qué entra |
+     |---|---|---|
+     | 1 | Primeros pasos | Iniciar sesión, el panel, el menú en el teléfono, el perfil, qué ve cada rol |
+     | 2 | Bodega | Ingreso de lotes, tipos de kit, kits, dispositivos GPS, despachos de kits y a granel |
+     | 3 | Certificación | Solicitudes de retiro, anuncios de nave, asignar un kit, inspección y cierre |
+     | 4 | Checkpoint | Registrar un checkpoint y la lista de checkpoints |
+     | 5 | Reportes | Certificaciones, despachos de kits y reporte de dispositivos por nave |
+     | 6 | Maestros | Líneas navieras, naves, terceros, trabajadores, zonas de patio, tipos de dispositivo, modelos GPS, secciones y transporte |
+     | 7 | Administración | Usuarios, roles y permisos, sucursales y datos de la empresa |
+  5. **Capturas:** de escritorio en todo el manual y, además, de teléfono (390 px) en los pasos del inspector: asignar un kit, la inspección y el checkpoint. Se toman con datos inventados en una base local: ningún dato real de clientes, embarcadores ni trabajadores.
+  6. **Dónde vive y quién lo mantiene:** el original vive en el repositorio, en `docs/manual/`, en HTML con los estilos de la plantilla A4 y las capturas como imágenes; el PDF se exporta desde ahí. La historia que cambie una pantalla que sale en el manual actualiza su parte en el mismo PR: al entregar H52 se suma ese punto a `docs/definition-of-done.md`. Cada PDF publicado suma una fila al historial de versiones. Para revisarlo: el HTML en el navegador, el PDF en el PR y una copia privada publicada como página en Claude, para comentarla; lo que vale es lo del repositorio.
+  7. **Control del documento:** Elaboró, Revisó y Aprobó: «Área de TI», sin nombres de personas. Clasificación: uso interno. Código: `MM-MAN-[por asignar]`, que se completa antes de publicar la versión 1.0.
+- Criterios de aceptación:
+  1. El PDF es A4 y trae portada, presentación, control de versiones, índice, un separador por capítulo y los siete capítulos, con la identidad de manuales: cabecera «SIGLA 2.0 · MANUAL DE USUARIO» con el capítulo a la derecha, y pie con el logo de Grupo Macromar, el código, la versión y «Página X de Y».
+  2. Cada capítulo dice quién lo usa, y el de Administración abre con su NOTA.
+  3. Los capítulos 1 a 5 explican cada proceso en pasos numerados, con capturas de escritorio con marcadores numerados y su leyenda, y con capturas de teléfono en los pasos del inspector. Las acciones que no se deshacen, como anular o cerrar, llevan un aviso de advertencia o crítico.
+  4. Los capítulos 6 y 7 tienen una página por grupo, con qué guarda cada pantalla y quién puede editarla.
+  5. Los textos de botones, menús, estados y roles se escriben como salen en pantalla. El manual no nombra historias ni tareas (H##, T##).
+  6. Las capturas usan solo datos inventados.
+  7. El original queda en `docs/manual/` y el PDF exportado va en el PR.
+- Suposiciones (propuestas de Claude Code, por confirmar):
+  1. **Épica:** H52 no va en ninguna épica, porque no es una función del sistema. Queda aparte, después de E11.
+  2. **Flujograma:** el capítulo 1 lleva un flujograma del recorrido del dispositivo, de la bodega al checkpoint, con la página «Interior: flujograma» de la plantilla, para ubicar los capítulos 2 a 4.
+  3. **Cómo se exporta el PDF:** imprimiendo el HTML a PDF desde Chrome, con páginas A4 definidas en el CSS. No se agregan paquetes.
+- Estimación: con unas 40 capturas, escribirlo (T121) toma unas 8 h, no las 4 h del sprint; solo texto serían unas 4 h. Lo decide el usuario en el sprint.
+- Fuera: guías cortas por rol, ayuda dentro de SIGLA, videos, el manual en inglés, la versión en blanco del logo de SIGLA, E12 y lo que no esté construido al escribirlo.
+- Depende de: H24 (los roles) y de lo construido en el Sprint 7; si cubre naves, anuncios y el reporte por nave, de T138.
 
 ### E12 · Ciclo operativo del contenedor (propuesta del 2026-12-15, sin aprobar)
 - Que cada contenedor tenga un ciclo operativo propio, desde que ingresa hasta que sale por el gate, y que todo trabajo hecho sobre él (inspección de estructura, PTI, reparaciones, EIR del gate out, certificación y los trabajos del depósito temporal) cuelgue de ese ciclo, para ver su historia completa en un solo lugar y preparar el paso de SIGLA 2.0 a un TOS de depósito temporal.
