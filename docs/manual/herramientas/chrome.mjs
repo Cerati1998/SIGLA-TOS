@@ -44,7 +44,11 @@ export async function abrirChrome() {
         pestana.socket.close();
         proceso.kill();
         await esperar(500);
-        rmSync(perfil, { recursive: true, force: true });
+        try {
+            rmSync(perfil, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+        } catch {
+            // Chrome a veces deja un archivo tomado: la carpeta temporal se borra después.
+        }
     };
 
     return pestana;
@@ -96,8 +100,8 @@ export class Pestana {
     }
 
     /** Fija el tamaño de la pantalla: escritorio o teléfono. */
-    async tamano(ancho, alto, telefono = false) {
-        await this.enviar('Emulation.setDeviceMetricsOverride', { width: ancho, height: alto, deviceScaleFactor: telefono ? 3 : 2, mobile: telefono });
+    async tamano(ancho, alto, telefono = false, escala = null) {
+        await this.enviar('Emulation.setDeviceMetricsOverride', { width: ancho, height: alto, deviceScaleFactor: escala ?? (telefono ? 3 : 2), mobile: telefono });
         await this.enviar('Emulation.setTouchEmulationEnabled', { enabled: telefono });
     }
 
@@ -158,14 +162,20 @@ export class Pestana {
         await this.calma();
     }
 
-    /** Guarda una captura PNG de toda la pantalla o de un elemento. */
-    async capturar(archivo, selector = null) {
+    /** Borra las cookies, para entrar con otro usuario. */
+    async borrarCookies() {
+        await this.enviar('Network.clearBrowserCookies');
+    }
+
+    /** Guarda una captura de toda la pantalla o de un elemento: JPEG si el archivo termina en .jpg, si no PNG. */
+    async capturar(archivo, selector = null, calidad = 85) {
         let clip;
         if (selector) {
             const caja = await this.js(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height }; })()`);
             clip = { ...caja, scale: 1 };
         }
-        const { data } = await this.enviar('Page.captureScreenshot', { format: 'png', clip, captureBeyondViewport: !!selector });
+        const jpeg = /\.jpe?g$/i.test(archivo);
+        const { data } = await this.enviar('Page.captureScreenshot', { format: jpeg ? 'jpeg' : 'png', quality: jpeg ? calidad : undefined, clip, captureBeyondViewport: !!selector });
         writeFileSync(archivo, Buffer.from(data, 'base64'));
     }
 

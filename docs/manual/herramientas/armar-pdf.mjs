@@ -5,7 +5,7 @@
 // Uso: node docs/manual/herramientas/armar-pdf.mjs
 
 import { execFileSync } from 'node:child_process';
-import { writeFileSync, unlinkSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -15,6 +15,11 @@ const carpeta = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const manual = pathToFileURL(join(carpeta, 'index.html')).href;
 const salida = join(carpeta, 'manual-sigla-2.0.pdf');
 const PDFTOTEXT = process.env.PDFTOTEXT ?? 'C:/Program Files/Git/mingw64/bin/pdftotext.exe';
+
+const marcadores = join(carpeta, 'capturas', 'marcadores.json');
+if (existsSync(marcadores)) {
+    writeFileSync(join(carpeta, 'capturas', 'marcadores.js'), `// Lo escribe herramientas/armar-pdf.mjs desde marcadores.json. No se edita a mano.\nwindow.MARCADORES = ${readFileSync(marcadores, 'utf8').trim()};\n`);
+}
 
 const pestana = await abrirChrome();
 
