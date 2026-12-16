@@ -1,8 +1,9 @@
 // Exporta el manual a PDF con Chrome, en dos pasadas:
 // 1. imprime el manual con una marca invisible en cada título y busca en qué página quedó cada una (con pdftotext,
 //    que trae Git para Windows), y escribe esos números en paginas.js, para el índice y los separadores;
-// 2. vuelve a imprimirlo, ya sin marcas, en docs/manual/manual-sigla-2.0.pdf.
-// Uso: node docs/manual/herramientas/armar-pdf.mjs
+// 2. vuelve a imprimirlo, ya sin marcas, en docs/manual/manual-sigla-2.0.pdf, o en el archivo que se indique (útil
+//    cuando el PDF está abierto en un visor y Windows no deja reemplazarlo).
+// Uso: node docs/manual/herramientas/armar-pdf.mjs [salida.pdf]
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
@@ -13,7 +14,7 @@ import { abrirChrome } from './chrome.mjs';
 
 const carpeta = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const manual = pathToFileURL(join(carpeta, 'index.html')).href;
-const salida = join(carpeta, 'manual-sigla-2.0.pdf');
+const salida = process.argv[2] ? resolve(process.argv[2]) : join(carpeta, 'manual-sigla-2.0.pdf');
 const PDFTOTEXT = process.env.PDFTOTEXT ?? 'C:/Program Files/Git/mingw64/bin/pdftotext.exe';
 
 const marcadores = join(carpeta, 'capturas', 'marcadores.json');

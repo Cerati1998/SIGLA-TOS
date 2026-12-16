@@ -162,6 +162,12 @@ p { margin: 0 0 3mm; max-width: 170mm; }
 .seccion { break-before: auto; }
 .seccion.nueva-pagina { break-before: page; }
 
+/* Paginación: el título va con su texto y su primera captura (manual.js los agrupa en .juntos), y el párrafo que
+   presenta una captura no se separa de ella. */
+.juntos { break-inside: avoid; }
+p { orphans: 3; widows: 3; }
+p:has(+ figure), p:has(+ .par), p:has(+ .solo-telefono), p:has(+ table), p:has(+ .tabla-titulo) { break-after: avoid; }
+
 /* «Lo usan»: quién usa el capítulo. */
 .lo-usan { display: flex; flex-wrap: wrap; gap: 1.6mm; align-items: center; margin: 0 0 4mm; font-size: 9.5pt; }
 .lo-usan > span:first-child { font-weight: 700; color: var(--azul); margin-right: 1mm; }
@@ -264,7 +270,7 @@ figcaption { font-size: 9pt; line-height: 1.4; color: var(--gris-texto); margin-
 .firmas div div span { border-bottom: 0.26mm solid var(--gris-borde); padding-bottom: 1mm; }
 .firmas div div span.firma { height: 7.4mm; }
 .indice { list-style: none; margin: 0; padding: 0; }
-.indice > li { border-bottom: 0.26mm solid var(--gris-borde); }
+.indice > li { border-bottom: 0.26mm solid var(--gris-borde); break-inside: avoid; }
 .indice a { color: inherit; text-decoration: none; }
 .indice .fila { display: flex; align-items: baseline; gap: 2.6mm; padding: 2.1mm 0; }
 .indice .fila .num { width: 10mm; font-family: 'Roboto Mono', monospace; font-weight: 500; color: var(--naranja-texto); }

@@ -117,3 +117,32 @@
         figura.appendChild(leyenda);
     });
 })();
+
+// Paginación: cada título de sección viaja a la página siguiente junto con su texto y su primera captura, tabla o
+// figura, para que no quede un título al pie de una hoja y su captura en la otra. Si no hay ninguna antes del título
+// siguiente, el título se queda con su primer párrafo.
+(function () {
+    const visual = 'figure, .par, .solo-telefono, table, .flujo, .clave';
+
+    document.querySelectorAll('section.capitulo h2').forEach((titulo) => {
+        const grupo = [titulo];
+        let siguiente = titulo.nextElementSibling;
+
+        while (siguiente && !siguiente.matches('h2, h1')) {
+            grupo.push(siguiente);
+            if (siguiente.matches(visual)) {
+                break;
+            }
+            siguiente = siguiente.nextElementSibling;
+        }
+
+        if (!grupo[grupo.length - 1].matches(visual)) {
+            grupo.splice(2);
+        }
+
+        const juntos = document.createElement('div');
+        juntos.className = 'juntos';
+        titulo.before(juntos);
+        grupo.forEach((elemento) => juntos.appendChild(elemento));
+    });
+})();
