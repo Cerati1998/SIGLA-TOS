@@ -55,7 +55,7 @@
         content: '';
         width: 45mm;
         border-top: 0.26mm solid var(--gris-borde);
-        background: url('../../public/images/grupo-macromar-logo.png') no-repeat left 3mm / 20mm auto;
+        background: url('logo-grupo-macromar.png') no-repeat left 3mm / 20mm auto;
     }
     @bottom-center {
         width: 80mm;
