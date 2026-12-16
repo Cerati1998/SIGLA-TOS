@@ -153,7 +153,7 @@ body { margin: 0; }
 .preliminar > h1, .capitulo-titulo { margin: 2.6mm 0 0; font-size: 27pt; line-height: 1.1; font-weight: 900; color: var(--azul); }
 .filete { width: 14.8mm; height: 1.06mm; background: var(--naranja); margin: 2.6mm 0 5mm; }
 h2 { margin: 8mm 0 0; font-size: 18pt; line-height: 1.2; font-weight: 900; color: var(--azul); break-after: avoid; }
-h2 .n, h3 .n { color: inherit; margin-right: 1.5mm; } /* La numeración va del color de su título (lienzo, 2026-12-16). */
+h2 .n, h3 .n { color: inherit; margin-right: 1.5mm; } /* Solo en el manual de SIGLA: la numeración va del color de su título, no en naranja como en el lienzo (2026-12-16). */
 h2 + .filete { margin-top: 2.6mm; }
 h3 { margin: 6mm 0 2mm; font-size: 12pt; line-height: 1.3; font-weight: 700; color: var(--tinta); break-after: avoid; }
 .preliminar h2 { font-size: 15pt; font-weight: 700; margin-top: 6mm; }
@@ -227,7 +227,7 @@ td.si { text-align: center; font-weight: 700; color: var(--azul); }
 td.no { text-align: center; color: var(--gris-texto); }
 th.c { text-align: center; }
 
-/* ---------- Capturas (sin marcadores: lo que muestran se explica en el texto) ---------- */
+/* ---------- Capturas: solo en el manual de SIGLA van sin marcadores (el lienzo los tiene); lo que muestran se explica en el texto ---------- */
 
 figure { margin: 4mm 0; break-inside: avoid; }
 .captura { position: relative; border: 0.26mm solid var(--gris-borde); background: var(--fondo-suave); }
