@@ -39,3 +39,5 @@ yarn-error.log
 # Configuración personal de Claude Code (la del proyecto sí se versiona)
 /.claude/settings.local.json
 /documentation/
+# El PDF del manual se genera con armar-pdf.mjs y se comparte aparte, no se sube
+/docs/manual/manual-sigla-2.0.pdf

@@ -28,4 +28,4 @@ Una historia se considera terminada solo si cumple todo lo de abajo. Si falta al
 4. Si el trabajo cambió algo del producto (un criterio, una regla o una historia), el cambio queda actualizado en `docs/product-backlog.md` y el usuario lo vio.
 5. Si el usuario corrigió algo de la forma de escribir el código, Claude Code le preguntó si lo anota en las rules.
 6. Hay un PR abierto con lo hecho, listo para su revisión. El merge lo hace el usuario.
-7. Si la historia cambia una pantalla o un proceso que sale en el manual (`docs/manual/`), su parte del manual se actualiza en el mismo PR: el texto, las capturas (se vuelven a tomar con `docs/manual/herramientas/capturar.mjs`) y el PDF. (Agregado el 2026-12-16, con H52.)
+7. Si la historia cambia una pantalla o un proceso que sale en el manual (`docs/manual/`), su parte del manual se actualiza en el mismo PR: el texto, las capturas (se vuelven a tomar con `docs/manual/herramientas/capturar.mjs`) y el PDF se vuelve a exportar con `docs/manual/herramientas/armar-pdf.mjs`. El PDF no se sube al repositorio. (Agregado el 2026-12-16, con H52.)

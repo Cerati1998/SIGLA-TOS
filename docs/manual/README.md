@@ -9,12 +9,12 @@ El original del manual (H52). Sigue la identidad visual de los manuales de Grupo
 | `manual.js` | Arma el índice, la lista de secciones de cada separador y los marcadores de las figuras. |
 | `capturas/` | Las capturas (`.jpg`) y sus marcadores (`marcadores.json`). |
 | `paginas.js`, `capturas/marcadores.js` | Los escribe `armar-pdf.mjs`. No se editan a mano. |
-| `manual-sigla-2.0.pdf` | El PDF exportado. |
+| `manual-sigla-2.0.pdf` | El PDF exportado. No se sube al repositorio (está en `.gitignore`): se exporta y se comparte aparte. |
 | `herramientas/` | Los scripts, en Node 22 y sin paquetes. |
 
 ## Cuándo se actualiza
 
-Si una historia cambia una pantalla o un proceso que sale en el manual, su parte se actualiza en el mismo PR: el texto, las capturas y el PDF (Definition of Done, Parte 3, punto 7). Cada PDF publicado suma una fila al historial de versiones de la sección «Control de versiones».
+Si una historia cambia una pantalla o un proceso que sale en el manual, su parte se actualiza en el mismo PR: el texto y las capturas, y se vuelve a exportar el PDF (Definition of Done, Parte 3, punto 7). Cada PDF publicado suma una fila al historial de versiones de la sección «Control de versiones».
 
 ## Cómo volver a tomar las capturas
 
