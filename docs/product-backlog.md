@@ -1571,11 +1571,11 @@ Cambios frente a la planilla, decididos por el usuario el 2026-12-10: el Inspect
   5. Los textos de botones, menús, estados y roles se escriben como salen en pantalla. El manual no nombra historias ni tareas (H##, T##).
   6. Las capturas usan solo datos inventados.
   7. El original queda en `docs/manual/` y el PDF exportado va en el PR.
-- Suposiciones (propuestas de Claude Code, por confirmar):
+- Suposiciones (propuestas de Claude Code, confirmadas por el usuario el 2026-12-16):
   1. **Épica:** H52 no va en ninguna épica, porque no es una función del sistema. Queda aparte, después de E11.
   2. **Flujograma:** el capítulo 1 lleva un flujograma del recorrido del dispositivo, de la bodega al checkpoint, con la página «Interior: flujograma» de la plantilla, para ubicar los capítulos 2 a 4.
   3. **Cómo se exporta el PDF:** imprimiendo el HTML a PDF desde Chrome, con páginas A4 definidas en el CSS. No se agregan paquetes.
-- Estimación: con unas 40 capturas, escribirlo (T121) toma unas 8 h, no las 4 h del sprint; solo texto serían unas 4 h. Lo decide el usuario en el sprint.
+- Estimación: con unas 40 capturas, escribirlo (T121) toma unas 8 h. El usuario subió T121 de 4 h a 8 h el 2026-12-16.
 - Fuera: guías cortas por rol, ayuda dentro de SIGLA, videos, el manual en inglés, la versión en blanco del logo de SIGLA, E12 y lo que no esté construido al escribirlo.
 - Depende de: H24 (los roles) y de lo construido en el Sprint 7; si cubre naves, anuncios y el reporte por nave, de T138.
 
