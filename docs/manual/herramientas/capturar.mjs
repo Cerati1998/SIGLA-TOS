@@ -70,18 +70,19 @@ const ingresarKit = async (p) => {
 // Marcadores: selector CSS y, si se da, texto que debe contener el elemento.
 const m = (sel, texto, etiqueta) => ({ sel, texto, etiqueta });
 const TITULO = 'h1, [data-flux-heading], main h2';
-const TABLA = 'table, main [wire\\:key]';
+/** La tabla; si la pantalla no tiene, el bloque de Livewire con la lista. */
+const TABLA = ['table', 'main [wire\\:key]'];
 const BUSCAR = 'input[type=search], input[placeholder*="Buscar"], input[wire\\:model\\.live\\.debounce\\.300ms]';
 const FILTROS = 'button';
 
 /**
  * La lista de capturas, en orden: algunas dependen de lo que hizo la anterior.
  *
- * @type {Array<{ nombre: string, rol: string|null, vista: object, url: string, pasos?: Function, marcadores?: Array, pagina?: boolean }>}
+ * @type {Array<{ nombre: string, rol: string|null, vista: object, url: string, pasos?: Function, marcadores?: Array, pagina?: boolean, diametro?: number }>}
  */
 const CAPTURAS = [
     // Cap. 1 · Primeros pasos
-    { nombre: '01-ingreso', rol: null, vista: ESCRITORIO, url: '/login', marcadores: [m('input[name=email]', null, 'Correo'), m('input[name=password]', null, 'Contraseña'), m('[data-test=login-button]', null, 'Iniciar sesión')] },
+    { nombre: '01-ingreso', rol: null, vista: ESCRITORIO, url: '/login', diametro: 92, marcadores: [m('input[name=email]', null, 'Correo'), m('input[name=password]', null, 'Contraseña'), m('[data-test=login-button]', null, 'Iniciar sesión')] },
     { nombre: '01-ingreso-telefono', rol: null, vista: TELEFONO, url: '/login', marcadores: [m('input[name=email]', null, 'Correo'), m('input[name=password]', null, 'Contraseña'), m('[data-test=login-button]', null, 'Iniciar sesión')] },
     { nombre: '01-inicio', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/dashboard', marcadores: [m('a', 'Inicio', 'Menú'), m(TITULO, null, 'Título de la pantalla'), m('main section, main .grid', null, 'Indicadores')] },
     { nombre: '01-menu-telefono', rol: 'administrador', vista: TELEFONO, url: '/intranet/dashboard', pasos: abrirMenuTelefono, marcadores: [m('[data-open]', null, 'Menú abierto')] },
@@ -159,16 +160,91 @@ const CAPTURAS = [
     { nombre: '07-empresa', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/company', marcadores: [m(TITULO, null, 'Empresa'), m('input[wire\\:model="form.ruc"]', null, 'Datos'), m('button', 'Subir logo', 'Logo')] },
 ];
 
-/** Busca en la página el elemento visible de un marcador y devuelve su esquina superior izquierda en %. */
-const POSICION = (sel, texto) => `(() => {
+/**
+ * Diámetro del marcador en píxeles de la pantalla capturada: los 7,4 mm del marcador en el PDF, según el ancho con que
+ * se imprime la captura (170 mm la de escritorio, unos 50 mm la de teléfono), más un poco de aire.
+ */
+const DIAMETRO = { escritorio: 66, telefono: 62 };
+
+/**
+ * Busca en la página el elemento visible de un marcador y devuelve, en %, el centro de un hueco pegado a él, para que
+ * el círculo no tape la pantalla: lo mejor es un hueco sin texto, campos, botones, íconos ni otros marcadores debajo;
+ * si no hay, el que tape menos, y nunca palabras si se puede evitar (las de la pantalla y las escritas en los campos).
+ * Prefiere la esquina superior izquierda del elemento y su misma zona de la pantalla (menú, contenido o ventana), y no
+ * pone el centro dentro de otro botón o campo. Las imágenes de fondo no cuentan (lo que cubre más de un cuarto de la
+ * pantalla). `sel` puede ser una lista de selectores: vale el primero que encuentre algo. `ocupados` son los
+ * marcadores ya puestos en esta captura.
+ */
+const POSICION = (sel, texto, diametro, ocupados) => `(() => {
     const visible = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
-    const e = [...document.querySelectorAll(${JSON.stringify(sel)})].find((e) => visible(e) && (${JSON.stringify(texto)} === null || e.textContent.includes(${JSON.stringify(texto)})));
+    const e = [].concat(${JSON.stringify(sel)}).map((s) => [...document.querySelectorAll(s)].find((e) => visible(e) && (${JSON.stringify(texto)} === null || e.textContent.includes(${JSON.stringify(texto)})))).find(Boolean);
     if (!e) { return null; }
     const r = e.getBoundingClientRect();
-    const x = Math.max(r.left, 0) + Math.min(14, r.width / 2);
-    const y = Math.max(r.top, 0) + Math.min(14, r.height / 2);
+    const radio = ${diametro} / 2;
+    const W = innerWidth;
+    const H = innerHeight;
+
+    const obstaculos = [];
+    const palabras = [];
+    const agregar = (q, lista = obstaculos) => { if (q.width * q.height < W * H / 4 && q.width > 0 && q.height > 0 && q.bottom > 0 && q.top < H && q.right > 0 && q.left < W) { lista.push(q); } };
+    const recorrido = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (t) => t.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+    const rango = document.createRange();
+    for (let t = recorrido.nextNode(); t; t = recorrido.nextNode()) {
+        if (!t.parentElement || getComputedStyle(t.parentElement).visibility === 'hidden') { continue; }
+        rango.selectNodeContents(t);
+        [...rango.getClientRects()].forEach((q) => { agregar(q); agregar(q, palabras); });
+    }
+    document.querySelectorAll('input:not([type=hidden]), select, textarea, button, img, svg, i, canvas, [data-flux-button], [data-flux-badge], [class*="badge"]').forEach((o) => { if (visible(o)) { agregar(o.getBoundingClientRect()); } });
+    const regla = document.createElement('canvas').getContext('2d');
+    document.querySelectorAll('input:not([type=hidden]), select, textarea').forEach((o) => {
+        const escrito = o.tagName === 'SELECT' ? (o.selectedOptions[0]?.text ?? '') : (o.value || o.placeholder || '');
+        if (!visible(o) || !escrito) { return; }
+        const q = o.getBoundingClientRect();
+        const estilo = getComputedStyle(o);
+        regla.font = estilo.font;
+        const izquierda = q.left + parseFloat(estilo.paddingLeft);
+        const ancho = Math.min(regla.measureText(escrito).width, q.right - izquierda);
+        agregar({ left: izquierda, right: izquierda + ancho, top: q.top, bottom: q.bottom, width: ancho, height: q.height }, palabras);
+    });
+    document.querySelectorAll('svg, i, img').forEach((o) => { if (visible(o)) { agregar(o.getBoundingClientRect(), palabras); } });
+    ${JSON.stringify(ocupados)}.forEach((m) => {
+        const cx = m.x * W / 100;
+        const cy = m.y * H / 100;
+        const caja = { left: cx - radio, right: cx + radio, top: cy - radio, bottom: cy + radio, width: radio * 2, height: radio * 2 };
+        agregar(caja);
+        agregar(caja, palabras);
+    });
+
+    /** Cuánto tapa un círculo en (cx, cy) de una lista de rectángulos, en píxeles cuadrados (con su caja, por simpleza). */
+    const tapa = (cx, cy, lista) => lista.reduce((suma, o) => suma + Math.max(0, Math.min(o.right, cx + radio) - Math.max(o.left, cx - radio)) * Math.max(0, Math.min(o.bottom, cy + radio) - Math.max(o.top, cy - radio)), 0);
+    const zona = (x, y) => document.elementFromPoint(x, y)?.closest('aside, nav, header, main, [role=dialog], [data-flux-sidebar]') ?? null;
+    const suZona = zona(Math.min(Math.max(r.left + 2, 0), W - 1), Math.min(Math.max(r.top + 2, 0), H - 1));
+    const control = 'button, a, input, select, textarea, label, [role=button]';
+    /** Si el centro cae dentro de otro botón o campo, el marcador parecería señalar ese y no el suyo. */
+    const enOtroControl = (x, y) => { const c = document.elementFromPoint(x, y)?.closest(control); return Boolean(c) && !e.contains(c) && !c.contains(e); };
+
+    // Puntaje de cada hueco: lo más cerca posible del elemento y de su esquina superior izquierda, en su misma zona,
+    // y lo que tape de otras cosas cuesta caro (las palabras, mucho más).
+    const alcance = 150;
+    let mejor = null;
+    for (let cy = Math.max(radio, r.top - alcance); cy <= Math.min(H - radio, r.bottom + alcance); cy += 6) {
+        for (let cx = Math.max(radio, r.left - alcance); cx <= Math.min(W - radio, r.right + alcance); cx += 6) {
+            const lejos = Math.hypot(Math.max(r.left - cx, 0, cx - r.right), Math.max(r.top - cy, 0, cy - r.bottom));
+            if (lejos > alcance) { continue; }
+            let puntaje = lejos + 0.25 * Math.hypot(cx - Math.max(r.left, 0), cy - Math.max(r.top, 0));
+            if (mejor && puntaje >= mejor.puntaje) { continue; }
+            if (zona(cx, cy) !== suZona) { puntaje += 120; }
+            if (enOtroControl(cx, cy)) { puntaje += 1000; }
+            if (mejor && puntaje >= mejor.puntaje) { continue; }
+            const palabrasTapadas = tapa(cx, cy, palabras);
+            puntaje += 20 * palabrasTapadas + 0.5 * tapa(cx, cy, obstaculos);
+            if (!mejor || puntaje < mejor.puntaje) { mejor = { cx, cy, puntaje, palabrasTapadas }; }
+        }
+    }
+    const x = mejor ? mejor.cx : Math.max(r.left, 0) + Math.min(14, r.width / 2);
+    const y = mejor ? mejor.cy : Math.max(r.top, 0) + Math.min(14, r.height / 2);
     const acotar = (v) => Math.round(Math.min(97, Math.max(3, v)) * 10) / 10;
-    return { x: acotar(x / innerWidth * 100), y: acotar(y / innerHeight * 100) };
+    return { x: acotar(x / W * 100), y: acotar(y / H * 100), libre: Boolean(mejor) && mejor.palabrasTapadas === 0 };
 })()`;
 
 /** Los textos visibles de la pantalla, para describirla en el manual. */
@@ -240,9 +316,13 @@ async function main() {
 
                 const puntos = [];
                 for (const marcador of captura.marcadores ?? []) {
-                    const posicion = await p.js(POSICION(marcador.sel, marcador.texto ?? null));
+                    const diametro = captura.diametro ?? (captura.vista.telefono ? DIAMETRO.telefono : DIAMETRO.escritorio);
+                    const posicion = await p.js(POSICION(marcador.sel, marcador.texto ?? null, diametro, puntos));
                     if (posicion) {
-                        puntos.push({ n: puntos.length + 1, ...posicion, texto: marcador.etiqueta });
+                        if (!posicion.libre) {
+                            console.warn(`  ${captura.nombre}: el marcador "${marcador.etiqueta}" no encontró un hueco libre`);
+                        }
+                        puntos.push({ n: puntos.length + 1, x: posicion.x, y: posicion.y, texto: marcador.etiqueta });
                     } else {
                         console.warn(`  ${captura.nombre}: sin marcador "${marcador.etiqueta}"`);
                     }
