@@ -121,15 +121,15 @@ Sumados por el usuario el 2026-12-14. Cada historia se arma con el usuario, de a
 ### Manual de SIGLA 2.0 (H52)
 Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24 en `main`, puede ir por rol.
 
-- [ ] **T120** · Armar y aprobar H52 · Manual de SIGLA 2.0. Cerrar con el usuario:
+- [x] **T120** · Armar y aprobar H52 · Manual de SIGLA 2.0. Cerrar con el usuario:
   - para quién es: uno solo o uno por rol;
   - en qué formato: un PDF, páginas de ayuda dentro de SIGLA o un documento aparte;
   - qué módulos y procesos cubre (lotes y kits, certificación, checkpoint, candados GPS, reportes, maestros y administración);
   - si lleva capturas de pantalla, de qué tamaño de pantalla, y con qué datos de ejemplo;
   - quién lo mantiene cuando cambie una pantalla.
 
-  Si el formato es una pantalla dentro de SIGLA, su diseño va al lienzo. Quién: Scrum Master con Claude Code. 0.5 h. Frena a T121. (Viene del Sprint 6.)
-- [ ] **T121** · H52 · Manual de SIGLA 2.0. Escribir lo aprobado en T120. Si cubre naves, anuncios y el reporte de H59, va después de T138, para no escribirlo dos veces. Quién: Claude Code. 4 h (por confirmar en T120: depende del formato y de las capturas). (Viene del Sprint 6.)
+  Si el formato es una pantalla dentro de SIGLA, su diseño va al lienzo. Quién: Scrum Master con Claude Code. 0.5 h. Frena a T121. (Viene del Sprint 6.) (Hecho el 2026-12-16, PR #181: un solo PDF A4 para todos los roles, con la identidad de los manuales de Grupo Macromar; las decisiones quedaron en H52, en el backlog.)
+- [ ] **T121** · H52 · Manual de SIGLA 2.0. Escribir lo aprobado en T120. Si cubre naves, anuncios y el reporte de H59, va después de T138, para no escribirlo dos veces. Quién: Claude Code. 8 h (eran 4 h; el usuario lo subió el 2026-12-16, en T120, por unas 40 capturas de escritorio y de teléfono). (Viene del Sprint 6.)
 
 ### Ajustes que vienen del Sprint 6
 - [x] **T123** · Tablas que crecen con el tiempo. Pasar a la rule (Desde y Hasta, con los últimos 30 días al abrir) las tablas que ya existen: Asignaciones, Checkpoints, Despachos de kits y a granel, Kits y Anuncios de ingreso de lotes. Si va, también la lista de anuncios de nave (H58). Primero el usuario decide en este Sprint Planning si se hace y cómo se ven los pendientes de más de 30 días (acuerdo 3 propuesto); Retirados queda sin corte. Si no se hace, se descarta. Quién: Claude Code. 2 h. (Viene del Sprint 6.)
@@ -141,11 +141,11 @@ Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24
 | Producción | T139, T119, T122 | 1 h |
 | Naves, embarcadores y anuncios de nave (H57, H60 y H58) | T134, T135, T140, T136 | 6 h |
 | Reporte de dispositivos por nave y secciones de reporte naviera (H59 y H61) | T137, T141, T138 | 5.5 h |
-| Manual de SIGLA 2.0 (H52) | T120, T121 | 4.5 h |
+| Manual de SIGLA 2.0 (H52) | T120, T121 | 8.5 h |
 | Tablas con Desde y Hasta | T123 | 2 h |
-| **Total** | | **19 h** |
+| **Total** | | **23 h** |
 
-Capacidad para tareas: unas 28 h, con las 30 h confirmadas. El plan deja unas 9 h de margen (eran 10.5 h; T141 se sumó el 2026-12-14) para lo que salga de la Review del Sprint 6, de la prueba de los roles en producción y de los pedidos del sprint; lo decide el usuario. Si el plan se atrasa, lo primero que sale es T123, y después la escritura del manual (T121).
+Capacidad para tareas: unas 28 h, con las 30 h confirmadas. El plan deja unas 5 h de margen (eran 10.5 h; T141 se sumó el 2026-12-14 y T121 pasó de 4 h a 8 h el 2026-12-16) para lo que salga de la Review del Sprint 6, de la prueba de los roles en producción y de los pedidos del sprint; lo decide el usuario. Si el plan se atrasa, lo primero que sale es T123, y después la escritura del manual (T121).
 
 ## Orden de trabajo
 Lo que frena el trabajo son el despliegue (T139) y las decisiones de T134, T137, T120 y T123.
