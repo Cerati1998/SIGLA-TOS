@@ -14,11 +14,11 @@
 //      o solo algunas, por nombre:
 //        node docs/manual/herramientas/capturar.mjs kits-lista certificacion-kit-listo
 //
-// Salida: docs/manual/capturas/<nombre>.jpg y docs/manual/capturas/marcadores.json (marcadores numerados, en % del
-// ancho y del alto de la imagen). Algunas capturas crean datos (asignar un kit, iniciar un checkpoint): la corrida
-// completa está pensada para una base recién cargada. Con una sola captura, marcadores.json conserva las demás.
+// Salida: docs/manual/capturas/<nombre>.jpg, sin marcadores: lo que muestra cada captura se explica en el texto del
+// manual. Algunas capturas crean datos (asignar un kit, iniciar un checkpoint): la corrida completa está pensada para
+// una base recién cargada.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { abrirChrome } from './chrome.mjs';
@@ -67,71 +67,63 @@ const ingresarKit = async (p) => {
     await p.calma();
 };
 
-// Marcadores: selector CSS y, si se da, texto que debe contener el elemento.
-const m = (sel, texto, etiqueta) => ({ sel, texto, etiqueta });
-const TITULO = 'h1, [data-flux-heading], main h2';
-/** La tabla; si la pantalla no tiene, el bloque de Livewire con la lista. */
-const TABLA = ['table', 'main [wire\\:key]'];
-const BUSCAR = 'input[type=search], input[placeholder*="Buscar"], input[wire\\:model\\.live\\.debounce\\.300ms]';
-const FILTROS = 'button';
-
 /**
  * La lista de capturas, en orden: algunas dependen de lo que hizo la anterior.
  *
- * @type {Array<{ nombre: string, rol: string|null, vista: object, url: string, pasos?: Function, marcadores?: Array, pagina?: boolean, diametro?: number }>}
+ * @type {Array<{ nombre: string, rol: string|null, vista: object, url: string, pasos?: Function, pagina?: boolean }>}
  */
 const CAPTURAS = [
     // Cap. 1 · Primeros pasos
-    { nombre: '01-ingreso', rol: null, vista: ESCRITORIO, url: '/login', diametro: 92, marcadores: [m('input[name=email]', null, 'Correo'), m('input[name=password]', null, 'Contraseña'), m('[data-test=login-button]', null, 'Iniciar sesión')] },
-    { nombre: '01-ingreso-telefono', rol: null, vista: TELEFONO, url: '/login', marcadores: [m('input[name=email]', null, 'Correo'), m('input[name=password]', null, 'Contraseña'), m('[data-test=login-button]', null, 'Iniciar sesión')] },
-    { nombre: '01-inicio', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/dashboard', marcadores: [m('a', 'Inicio', 'Menú'), m(TITULO, null, 'Título de la pantalla'), m('main section, main .grid', null, 'Indicadores')] },
-    { nombre: '01-menu-telefono', rol: 'administrador', vista: TELEFONO, url: '/intranet/dashboard', pasos: abrirMenuTelefono, marcadores: [m('[data-open]', null, 'Menú abierto')] },
-    { nombre: '01-perfil', rol: 'administrador', vista: ESCRITORIO, url: '/settings/profile', marcadores: [m(TITULO, null, 'Perfil'), m('input', null, 'Datos'), m('button[type=submit]', null, 'Guardar')] },
-    { nombre: '01-menu-inspector', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/dashboard', marcadores: [m('a', 'Inicio', 'Menú del inspector'), m('a', 'Solicitudes de retiro', 'Solo sus opciones')] },
+    { nombre: '01-ingreso', rol: null, vista: ESCRITORIO, url: '/login' },
+    { nombre: '01-ingreso-telefono', rol: null, vista: TELEFONO, url: '/login' },
+    { nombre: '01-inicio', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/dashboard' },
+    { nombre: '01-menu-telefono', rol: 'administrador', vista: TELEFONO, url: '/intranet/dashboard', pasos: abrirMenuTelefono },
+    { nombre: '01-perfil', rol: 'administrador', vista: ESCRITORIO, url: '/settings/profile' },
+    { nombre: '01-menu-inspector', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/dashboard' },
 
     // Cap. 2 · Bodega
-    { nombre: '02-anuncios-lista', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/security-device-announcements', marcadores: [m(TITULO, null, 'Anuncios'), m('a,button', 'Nuevo', 'Nuevo anuncio'), m(TABLA, null, 'Lista')] },
-    { nombre: '02-anuncio-nuevo', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/security-device-announcements/create', marcadores: [m(TITULO, null, 'Nuevo anuncio'), m('form input, form select, form button', null, 'Datos del anuncio')] },
-    { nombre: '02-anuncio-detalle', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/security-device-announcements/1', marcadores: [m(TITULO, null, 'Anuncio'), m(TABLA, null, 'Lotes')] },
-    { nombre: '02-lote-detalle', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/security-device-lots/1', marcadores: [m(TITULO, null, 'Lote'), m('button', 'Registrar aprobación', 'Registrar aprobación'), m(TABLA, null, 'Dispositivos')] },
-    { nombre: '02-tipos-kit-lista', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/kit-types', marcadores: [m(TITULO, null, 'Tipos de kit'), m('button', 'Nuevo', 'Nuevo tipo'), m(TABLA, null, 'Lista')] },
-    { nombre: '02-tipo-kit-nuevo', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/kit-types', pasos: abrirNuevo('Nuevo'), marcadores: [m('[role=dialog] input, .modal input, input:not([type=search])', null, 'Datos del tipo')] },
-    { nombre: '02-kits-lista', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/kits', marcadores: [m(TITULO, null, 'Kits'), m('a,button', 'Nuevo', 'Nuevo kit'), m(BUSCAR, null, 'Buscar'), m(TABLA, null, 'Lista')] },
-    { nombre: '02-kit-armar', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/kits/create', marcadores: [m(TITULO, null, 'Armar kit'), m('input, select', null, 'Datos del kit')] },
-    { nombre: '02-kit-detalle', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/kits/3', marcadores: [m(TITULO, null, 'Kit'), m(TABLA, null, 'Dispositivos')] },
-    { nombre: '02-gps-lista', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/gps-devices', marcadores: [m(TITULO, null, 'Dispositivos GPS'), m('button', 'Nuevo', 'Nuevo dispositivo GPS'), m(TABLA, null, 'Lista')] },
-    { nombre: '02-gps-detalle', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/gps-devices/1', marcadores: [m(TITULO, null, 'GPS')] },
-    { nombre: '02-despachos-lista', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/kit-dispatches', marcadores: [m(TITULO, null, 'Despachos'), m('button', 'Despachar kits', 'Despachar kits'), m(TABLA, null, 'Lista')] },
-    { nombre: '02-despacho-nuevo', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/kit-dispatches', pasos: abrirNuevo('Despachar kits'), marcadores: [m('input[wire\\:model^="form"], select[wire\\:model^="form"]', null, 'Trabajador que recibe'), m('table input[type=checkbox]', null, 'Marcar kits')] },
-    { nombre: '02-despachos-masivos', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/bulk-dispatches', marcadores: [m(TITULO, null, 'Despachos a granel'), m(TABLA, null, 'Lista')] },
+    { nombre: '02-anuncios-lista', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/security-device-announcements' },
+    { nombre: '02-anuncio-nuevo', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/security-device-announcements/create' },
+    { nombre: '02-anuncio-detalle', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/security-device-announcements/1' },
+    { nombre: '02-lote-detalle', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/security-device-lots/1' },
+    { nombre: '02-tipos-kit-lista', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/kit-types' },
+    { nombre: '02-tipo-kit-nuevo', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/kit-types', pasos: abrirNuevo('Nuevo') },
+    { nombre: '02-kits-lista', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/kits' },
+    { nombre: '02-kit-armar', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/kits/create' },
+    { nombre: '02-kit-detalle', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/kits/3' },
+    { nombre: '02-gps-lista', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/gps-devices' },
+    { nombre: '02-gps-detalle', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/gps-devices/1' },
+    { nombre: '02-despachos-lista', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/kit-dispatches' },
+    { nombre: '02-despacho-nuevo', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/kit-dispatches', pasos: abrirNuevo('Despachar kits') },
+    { nombre: '02-despachos-masivos', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/bulk-dispatches' },
 
     // Cap. 3 · Certificación
-    { nombre: '03-solicitudes-retiro', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/gate-out-requests', pasos: async (p) => { await p.escribir('input[wire\\:model="container"]', 'CXRU1172093'); await p.escribir('input[wire\\:model="booking"]', 'CHQTBK20460'); await p.clic('button', 'Consultar'); await esperar(1200); await p.calma(); }, marcadores: [m(TITULO, null, 'Solicitudes de retiro'), m('input[wire\\:model="booking"]', null, 'Booking'), m('button', 'Consultar', 'Consultar')] },
-    { nombre: '03-anuncios-nave', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/vessel-calls', marcadores: [m(TITULO, null, 'Anuncios de nave'), m(TABLA, null, 'Lista')] },
-    { nombre: '03-asignar-buscar-telefono', rol: 'inspector', vista: TELEFONO, url: '/intranet/certifications/create', pasos: buscarSolicitud, marcadores: [m('[wire\\:model="form.containerOwner"]', null, 'Contenedor'), m('[wire\\:model="form.booking"]', null, 'Booking')] },
-    { nombre: '03-asignar-kit-telefono', rol: 'inspector', vista: TELEFONO, url: '/intranet/certifications/create', pasos: async (p) => { await buscarSolicitud(p); await p.clic('button', 'Siguiente').catch(() => {}); await ingresarKit(p); }, marcadores: [m('[wire\\:model="form.pouchCode"]', null, 'Funda'), m('[wire\\:model="form.inspectionSheetCode"]', null, 'Formato')] },
-    { nombre: '03-asignar-buscar', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/certifications/create', pasos: buscarSolicitud, marcadores: [m('[wire\\:model="form.containerOwner"]', null, 'Contenedor'), m('[wire\\:model="form.booking"]', null, 'Booking'), m('form[wire\\:submit="search"] button[type=submit]', null, 'Buscar')] },
-    { nombre: '03-asignar-kit-listo', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/certifications/create', pagina: true, pasos: async (p) => { await buscarSolicitud(p); await ingresarKit(p); await p.clic('input[wire\\:model="form.yardZoneId"]'); }, marcadores: [m('[wire\\:model="form.pouchCode"]', null, 'Funda del kit'), m('input[wire\\:model="form.yardZoneId"]', null, 'Zona de patio'), m('[wire\\:click="start"]', null, 'Iniciar')] },
-    { nombre: '03-asignar-hecho', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/certifications/create', pasos: async (p) => { await buscarSolicitud(p); await ingresarKit(p); await p.clic('input[wire\\:model="form.yardZoneId"]'); await p.clic('[wire\\:click="start"]'); await esperar(2500); await p.calma(); }, marcadores: [m(TITULO, null, 'Certificación iniciada')] },
-    { nombre: '03-inspecciones-internas', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/inspections/internal', marcadores: [m(TITULO, null, 'Inspección interna'), m(TABLA, null, 'Lista')] },
-    { nombre: '03-inspecciones-externas', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/inspections/external', marcadores: [m(TITULO, null, 'Inspección externa'), m(TABLA, null, 'Lista')] },
-    { nombre: '03-inspeccion-telefono', rol: 'inspector', vista: TELEFONO, url: '/intranet/inspections/internal/6', marcadores: [m(TITULO, null, 'Inspección'), m('button', 'Tomar foto', 'Tomar foto'), m('button', 'Siguiente sección', 'Siguiente sección')] },
-    { nombre: '03-inspeccion', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/inspections/internal/6', marcadores: [m(TITULO, null, 'Inspección'), m('button', '1 EIR', 'Secciones')] },
-    { nombre: '03-certificaciones-lista', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/certifications/list', marcadores: [m(TITULO, null, 'Certificaciones'), m(BUSCAR, null, 'Buscar'), m(TABLA, null, 'Lista')] },
-    { nombre: '03-certificaciones-tablero', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/certifications', marcadores: [m(TITULO, null, 'Certificaciones')] },
-    { nombre: '03-certificacion-cerrada', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/certifications/1', marcadores: [m(TITULO, null, 'Certificación cerrada')] },
+    { nombre: '03-solicitudes-retiro', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/gate-out-requests', pasos: async (p) => { await p.escribir('input[wire\\:model="container"]', 'CXRU1172093'); await p.escribir('input[wire\\:model="booking"]', 'CHQTBK20460'); await p.clic('button', 'Consultar'); await esperar(1200); await p.calma(); } },
+    { nombre: '03-anuncios-nave', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/vessel-calls' },
+    { nombre: '03-asignar-buscar-telefono', rol: 'inspector', vista: TELEFONO, url: '/intranet/certifications/create', pasos: buscarSolicitud },
+    { nombre: '03-asignar-kit-telefono', rol: 'inspector', vista: TELEFONO, url: '/intranet/certifications/create', pasos: async (p) => { await buscarSolicitud(p); await p.clic('button', 'Siguiente').catch(() => {}); await ingresarKit(p); } },
+    { nombre: '03-asignar-buscar', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/certifications/create', pasos: buscarSolicitud },
+    { nombre: '03-asignar-kit-listo', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/certifications/create', pagina: true, pasos: async (p) => { await buscarSolicitud(p); await ingresarKit(p); await p.clic('input[wire\\:model="form.yardZoneId"]'); } },
+    { nombre: '03-asignar-hecho', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/certifications/create', pasos: async (p) => { await buscarSolicitud(p); await ingresarKit(p); await p.clic('input[wire\\:model="form.yardZoneId"]'); await p.clic('[wire\\:click="start"]'); await esperar(2500); await p.calma(); } },
+    { nombre: '03-inspecciones-internas', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/inspections/internal' },
+    { nombre: '03-inspecciones-externas', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/inspections/external' },
+    { nombre: '03-inspeccion-telefono', rol: 'inspector', vista: TELEFONO, url: '/intranet/inspections/internal/6' },
+    { nombre: '03-inspeccion', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/inspections/internal/6' },
+    { nombre: '03-certificaciones-lista', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/certifications/list' },
+    { nombre: '03-certificaciones-tablero', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/certifications' },
+    { nombre: '03-certificacion-cerrada', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/certifications/1' },
 
     // Cap. 4 · Checkpoint
-    { nombre: '04-checkpoint-pendientes-telefono', rol: 'checkpoint', vista: TELEFONO, url: '/intranet/checkpoints/pending', marcadores: [m(TITULO, null, 'Registrar checkpoint'), m('button[wire\\:click^="open("]', null, 'Unidad pendiente')] },
-    { nombre: '04-checkpoint-pendientes', rol: 'checkpoint', vista: ESCRITORIO, url: '/intranet/checkpoints/pending', marcadores: [m(TITULO, null, 'Registrar checkpoint'), m('button[wire\\:click^="open("]', null, 'Unidad pendiente')] },
-    { nombre: '04-checkpoint-en-proceso-telefono', rol: 'checkpoint', vista: TELEFONO, url: '/intranet/checkpoints/pending', pasos: async (p) => { await p.clic('button[wire\\:click="open(4)"]'); await esperar(2500); await p.calma(); }, marcadores: [m(TITULO, null, 'Checkpoint'), m('button', 'Tomar foto', 'Tomar foto'), m('button', 'Siguiente paso', 'Siguiente paso')] },
-    { nombre: '04-checkpoint-en-proceso', rol: 'checkpoint', vista: ESCRITORIO, url: '/intranet/checkpoints/4', marcadores: [m(TITULO, null, 'Checkpoint'), m('button', '1 Placa', 'Pasos')] },
-    { nombre: '04-checkpoints-lista', rol: 'checkpoint', vista: ESCRITORIO, url: '/intranet/checkpoints', marcadores: [m(TITULO, null, 'Checkpoints'), m(BUSCAR, null, 'Buscar'), m(TABLA, null, 'Lista')] },
-    { nombre: '04-checkpoint-cerrado', rol: 'checkpoint', vista: ESCRITORIO, url: '/intranet/checkpoints/1', marcadores: [m(TITULO, null, 'Checkpoint cerrado'), m('button', '1 Placa', 'Pasos')] },
+    { nombre: '04-checkpoint-pendientes-telefono', rol: 'checkpoint', vista: TELEFONO, url: '/intranet/checkpoints/pending' },
+    { nombre: '04-checkpoint-pendientes', rol: 'checkpoint', vista: ESCRITORIO, url: '/intranet/checkpoints/pending' },
+    { nombre: '04-checkpoint-en-proceso-telefono', rol: 'checkpoint', vista: TELEFONO, url: '/intranet/checkpoints/pending', pasos: async (p) => { await p.clic('button[wire\\:click="open(4)"]'); await esperar(2500); await p.calma(); } },
+    { nombre: '04-checkpoint-en-proceso', rol: 'checkpoint', vista: ESCRITORIO, url: '/intranet/checkpoints/4' },
+    { nombre: '04-checkpoints-lista', rol: 'checkpoint', vista: ESCRITORIO, url: '/intranet/checkpoints' },
+    { nombre: '04-checkpoint-cerrado', rol: 'checkpoint', vista: ESCRITORIO, url: '/intranet/checkpoints/1' },
 
     // Cap. 5 · Reportes
-    { nombre: '05-reporte-certificaciones', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/reports/certifications', marcadores: [m(TITULO, null, 'Reporte'), m('button,a', 'Exportar a Excel', 'Exportar a Excel'), m('button,a', 'Exportar plantilla GWF', 'Plantilla GWF'), m(TABLA, null, 'Resultado')] },
-    { nombre: '05-reporte-despachos', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/reports/kit-dispatches', marcadores: [m(TITULO, null, 'Reporte'), m('button,a', 'Exportar', 'Exportar'), m(TABLA, null, 'Resultado')] },
+    { nombre: '05-reporte-certificaciones', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/reports/certifications' },
+    { nombre: '05-reporte-despachos', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/reports/kit-dispatches' },
 
     // Cap. 6 · Maestros
     ...[
@@ -149,103 +141,16 @@ const CAPTURAS = [
         ['transportistas', '/intranet/carriers'],
         ['vehiculos', '/intranet/vehicles'],
         ['carrocerias', '/intranet/vehicle-bodies'],
-    ].map(([nombre, url]) => ({ nombre: `06-${nombre}`, rol: 'administrador', vista: ESCRITORIO, url, marcadores: [m(TITULO, null, 'Título'), m('button', 'Nuev', 'Nuevo'), m(BUSCAR, null, 'Buscar'), m(TABLA, null, 'Lista')] })),
-    { nombre: '06-embarcador-nuevo', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/shippers', pasos: abrirNuevo('Nuev'), marcadores: [m('input[wire\\:model^="form"]', null, 'Datos'), m('button', 'Guardar', 'Guardar')] },
+    ].map(([nombre, url]) => ({ nombre: `06-${nombre}`, rol: 'administrador', vista: ESCRITORIO, url })),
+    { nombre: '06-embarcador-nuevo', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/shippers', pasos: abrirNuevo('Nuev') },
 
     // Cap. 7 · Administración
-    { nombre: '07-usuarios', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/users', marcadores: [m(TITULO, null, 'Usuarios'), m('button', 'Nuevo', 'Nuevo usuario'), m(TABLA, null, 'Lista')] },
-    { nombre: '07-roles', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/roles', marcadores: [m(TITULO, null, 'Roles'), m('a,button', 'Nuevo', 'Nuevo rol'), m(TABLA, null, 'Lista')] },
-    { nombre: '07-rol-editar', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/roles/4/edit', marcadores: [m(TITULO, null, 'Editar rol'), m('button', 'Marcar todos', 'Marcar todos'), m('input[type=checkbox]', null, 'Permisos')] },
-    { nombre: '07-sedes', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/branches', marcadores: [m(TITULO, null, 'Sucursales'), m(TABLA, null, 'Lista')] },
-    { nombre: '07-empresa', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/company', marcadores: [m(TITULO, null, 'Empresa'), m('input[wire\\:model="form.ruc"]', null, 'Datos'), m('button', 'Subir logo', 'Logo')] },
+    { nombre: '07-usuarios', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/users' },
+    { nombre: '07-roles', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/roles' },
+    { nombre: '07-rol-editar', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/roles/4/edit' },
+    { nombre: '07-sedes', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/branches' },
+    { nombre: '07-empresa', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/company' },
 ];
-
-/**
- * Diámetro del marcador en píxeles de la pantalla capturada: los 7,4 mm del marcador en el PDF, según el ancho con que
- * se imprime la captura (170 mm la de escritorio, unos 50 mm la de teléfono), más un poco de aire.
- */
-const DIAMETRO = { escritorio: 66, telefono: 62 };
-
-/**
- * Busca en la página el elemento visible de un marcador y devuelve, en %, el centro de un hueco pegado a él, para que
- * el círculo no tape la pantalla: lo mejor es un hueco sin texto, campos, botones, íconos ni otros marcadores debajo;
- * si no hay, el que tape menos, y nunca palabras si se puede evitar (las de la pantalla y las escritas en los campos).
- * Prefiere la esquina superior izquierda del elemento y su misma zona de la pantalla (menú, contenido o ventana), y no
- * pone el centro dentro de otro botón o campo. Las imágenes de fondo no cuentan (lo que cubre más de un cuarto de la
- * pantalla). `sel` puede ser una lista de selectores: vale el primero que encuentre algo. `ocupados` son los
- * marcadores ya puestos en esta captura.
- */
-const POSICION = (sel, texto, diametro, ocupados) => `(() => {
-    const visible = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden' && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
-    const e = [].concat(${JSON.stringify(sel)}).map((s) => [...document.querySelectorAll(s)].find((e) => visible(e) && (${JSON.stringify(texto)} === null || e.textContent.includes(${JSON.stringify(texto)})))).find(Boolean);
-    if (!e) { return null; }
-    const r = e.getBoundingClientRect();
-    const radio = ${diametro} / 2;
-    const W = innerWidth;
-    const H = innerHeight;
-
-    const obstaculos = [];
-    const palabras = [];
-    const agregar = (q, lista = obstaculos) => { if (q.width * q.height < W * H / 4 && q.width > 0 && q.height > 0 && q.bottom > 0 && q.top < H && q.right > 0 && q.left < W) { lista.push(q); } };
-    const recorrido = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: (t) => t.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
-    const rango = document.createRange();
-    for (let t = recorrido.nextNode(); t; t = recorrido.nextNode()) {
-        if (!t.parentElement || getComputedStyle(t.parentElement).visibility === 'hidden') { continue; }
-        rango.selectNodeContents(t);
-        [...rango.getClientRects()].forEach((q) => { agregar(q); agregar(q, palabras); });
-    }
-    document.querySelectorAll('input:not([type=hidden]), select, textarea, button, img, svg, i, canvas, [data-flux-button], [data-flux-badge], [class*="badge"]').forEach((o) => { if (visible(o)) { agregar(o.getBoundingClientRect()); } });
-    const regla = document.createElement('canvas').getContext('2d');
-    document.querySelectorAll('input:not([type=hidden]), select, textarea').forEach((o) => {
-        const escrito = o.tagName === 'SELECT' ? (o.selectedOptions[0]?.text ?? '') : (o.value || o.placeholder || '');
-        if (!visible(o) || !escrito) { return; }
-        const q = o.getBoundingClientRect();
-        const estilo = getComputedStyle(o);
-        regla.font = estilo.font;
-        const izquierda = q.left + parseFloat(estilo.paddingLeft);
-        const ancho = Math.min(regla.measureText(escrito).width, q.right - izquierda);
-        agregar({ left: izquierda, right: izquierda + ancho, top: q.top, bottom: q.bottom, width: ancho, height: q.height }, palabras);
-    });
-    document.querySelectorAll('svg, i, img').forEach((o) => { if (visible(o)) { agregar(o.getBoundingClientRect(), palabras); } });
-    ${JSON.stringify(ocupados)}.forEach((m) => {
-        const cx = m.x * W / 100;
-        const cy = m.y * H / 100;
-        const caja = { left: cx - radio, right: cx + radio, top: cy - radio, bottom: cy + radio, width: radio * 2, height: radio * 2 };
-        agregar(caja);
-        agregar(caja, palabras);
-    });
-
-    /** Cuánto tapa un círculo en (cx, cy) de una lista de rectángulos, en píxeles cuadrados (con su caja, por simpleza). */
-    const tapa = (cx, cy, lista) => lista.reduce((suma, o) => suma + Math.max(0, Math.min(o.right, cx + radio) - Math.max(o.left, cx - radio)) * Math.max(0, Math.min(o.bottom, cy + radio) - Math.max(o.top, cy - radio)), 0);
-    const zona = (x, y) => document.elementFromPoint(x, y)?.closest('aside, nav, header, main, [role=dialog], [data-flux-sidebar]') ?? null;
-    const suZona = zona(Math.min(Math.max(r.left + 2, 0), W - 1), Math.min(Math.max(r.top + 2, 0), H - 1));
-    const control = 'button, a, input, select, textarea, label, [role=button]';
-    /** Si el centro cae dentro de otro botón o campo, el marcador parecería señalar ese y no el suyo. */
-    const enOtroControl = (x, y) => { const c = document.elementFromPoint(x, y)?.closest(control); return Boolean(c) && !e.contains(c) && !c.contains(e); };
-
-    // Puntaje de cada hueco: lo más cerca posible del elemento y de su esquina superior izquierda, en su misma zona,
-    // y lo que tape de otras cosas cuesta caro (las palabras, mucho más).
-    const alcance = 150;
-    let mejor = null;
-    for (let cy = Math.max(radio, r.top - alcance); cy <= Math.min(H - radio, r.bottom + alcance); cy += 6) {
-        for (let cx = Math.max(radio, r.left - alcance); cx <= Math.min(W - radio, r.right + alcance); cx += 6) {
-            const lejos = Math.hypot(Math.max(r.left - cx, 0, cx - r.right), Math.max(r.top - cy, 0, cy - r.bottom));
-            if (lejos > alcance) { continue; }
-            let puntaje = lejos + 0.25 * Math.hypot(cx - Math.max(r.left, 0), cy - Math.max(r.top, 0));
-            if (mejor && puntaje >= mejor.puntaje) { continue; }
-            if (zona(cx, cy) !== suZona) { puntaje += 120; }
-            if (enOtroControl(cx, cy)) { puntaje += 1000; }
-            if (mejor && puntaje >= mejor.puntaje) { continue; }
-            const palabrasTapadas = tapa(cx, cy, palabras);
-            puntaje += 20 * palabrasTapadas + 0.5 * tapa(cx, cy, obstaculos);
-            if (!mejor || puntaje < mejor.puntaje) { mejor = { cx, cy, puntaje, palabrasTapadas }; }
-        }
-    }
-    const x = mejor ? mejor.cx : Math.max(r.left, 0) + Math.min(14, r.width / 2);
-    const y = mejor ? mejor.cy : Math.max(r.top, 0) + Math.min(14, r.height / 2);
-    const acotar = (v) => Math.round(Math.min(97, Math.max(3, v)) * 10) / 10;
-    return { x: acotar(x / W * 100), y: acotar(y / H * 100), libre: Boolean(mejor) && mejor.palabrasTapadas === 0 };
-})()`;
 
 /** Los textos visibles de la pantalla, para describirla en el manual. */
 const LEER_TEXTOS = `(() => {
@@ -279,8 +184,6 @@ async function main() {
     }
 
     mkdirSync(SALIDA, { recursive: true });
-    const archivoMarcadores = join(SALIDA, 'marcadores.json');
-    const marcadores = existsSync(archivoMarcadores) && pedidas.length > 0 ? JSON.parse(readFileSync(archivoMarcadores, 'utf8')) : {};
     const textos = {};
     const fallidas = [];
 
@@ -314,20 +217,6 @@ async function main() {
                     await esperar(500);
                 }
 
-                const puntos = [];
-                for (const marcador of captura.marcadores ?? []) {
-                    const diametro = captura.diametro ?? (captura.vista.telefono ? DIAMETRO.telefono : DIAMETRO.escritorio);
-                    const posicion = await p.js(POSICION(marcador.sel, marcador.texto ?? null, diametro, puntos));
-                    if (posicion) {
-                        if (!posicion.libre) {
-                            console.warn(`  ${captura.nombre}: el marcador "${marcador.etiqueta}" no encontró un hueco libre`);
-                        }
-                        puntos.push({ n: puntos.length + 1, x: posicion.x, y: posicion.y, texto: marcador.etiqueta });
-                    } else {
-                        console.warn(`  ${captura.nombre}: sin marcador "${marcador.etiqueta}"`);
-                    }
-                }
-                marcadores[captura.nombre] = puntos;
                 textos[captura.nombre] = { url: await p.js('location.pathname'), ...(await p.js(LEER_TEXTOS)) };
 
                 await p.capturar(join(SALIDA, `${captura.nombre}.jpg`));
@@ -341,7 +230,6 @@ async function main() {
         await p.cerrarChrome();
     }
 
-    writeFileSync(archivoMarcadores, `${JSON.stringify(marcadores, null, 2)}\n`);
     if (TEXTOS) {
         writeFileSync(TEXTOS, JSON.stringify(textos, null, 1));
     }

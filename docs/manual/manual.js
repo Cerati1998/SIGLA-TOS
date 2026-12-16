@@ -78,43 +78,14 @@
     });
 })();
 
-// Figuras: numera cada captura y le pone sus marcadores y su leyenda, desde capturas/marcadores.js
-// (lo escribe herramientas/armar-pdf.mjs a partir de capturas/marcadores.json, que escribe capturar.mjs).
+// Figuras: numera cada captura en su pie («Figura 1.»). Las capturas van sin marcadores: lo que muestran se explica
+// en el texto.
 (function () {
-    const marcadores = window.MARCADORES || {};
-    let numero = 0;
-
-    document.querySelectorAll('figure[data-captura]').forEach((figura) => {
-        numero++;
-        const nombre = figura.dataset.captura;
-        const caja = figura.querySelector('.captura');
+    document.querySelectorAll('figure[data-captura]').forEach((figura, indice) => {
         const pie = figura.querySelector('figcaption');
-        const lista = marcadores[nombre] || [];
-        const elegidos = figura.dataset.marcadores ? figura.dataset.marcadores.split(',').map(Number) : null;
-        const visibles = lista.filter((m) => !elegidos || elegidos.includes(m.n));
-
         if (pie) {
-            pie.innerHTML = `<b>Figura ${numero}.</b> ${pie.innerHTML}`;
+            pie.innerHTML = `<b>Figura ${indice + 1}.</b> ${pie.innerHTML}`;
         }
-
-        if (figura.dataset.sinMarcadores !== undefined || visibles.length === 0) {
-            return;
-        }
-
-        const leyenda = document.createElement('ol');
-        leyenda.className = 'leyenda';
-        visibles.forEach((m, i) => {
-            const punto = document.createElement('span');
-            punto.className = 'marcador';
-            punto.textContent = i + 1;
-            punto.style.left = `${m.x}%`;
-            punto.style.top = `${m.y}%`;
-            caja.appendChild(punto);
-            const item = document.createElement('li');
-            item.textContent = m.texto;
-            leyenda.appendChild(item);
-        });
-        figura.appendChild(leyenda);
     });
 })();
 

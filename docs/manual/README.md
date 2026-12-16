@@ -6,9 +6,9 @@ El original del manual (H52). Sigue la identidad visual de los manuales de Grupo
 |---|---|
 | `index.html` | El texto del manual: portada, secciones preliminares y los siete capítulos. |
 | `manual.css` | Los estilos de impresión A4, con la paleta y los componentes de la identidad. |
-| `manual.js` | Arma el índice, la lista de secciones de cada separador y los marcadores de las figuras. |
-| `capturas/` | Las capturas (`.jpg`) y sus marcadores (`marcadores.json`). |
-| `paginas.js`, `capturas/marcadores.js` | Los escribe `armar-pdf.mjs`. No se editan a mano. |
+| `manual.js` | Arma el índice, la lista de secciones de cada separador y el número de cada figura. |
+| `capturas/` | Las capturas (`.jpg`), sin marcadores: lo que muestra cada una se explica en el texto. |
+| `paginas.js` | Lo escribe `armar-pdf.mjs`. No se edita a mano. |
 | `manual-sigla-2.0.pdf` | El PDF exportado. No se sube al repositorio (está en `.gitignore`): se exporta y se comparte aparte. |
 | `herramientas/` | Los scripts, en Node 22 y sin paquetes. |
 

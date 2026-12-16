@@ -227,16 +227,12 @@ td.si { text-align: center; font-weight: 700; color: var(--azul); }
 td.no { text-align: center; color: var(--gris-texto); }
 th.c { text-align: center; }
 
-/* ---------- Capturas con marcadores ---------- */
+/* ---------- Capturas (sin marcadores: lo que muestran se explica en el texto) ---------- */
 
 figure { margin: 4mm 0; break-inside: avoid; }
 .captura { position: relative; border: 0.26mm solid var(--gris-borde); background: var(--fondo-suave); }
 .captura img { display: block; width: 100%; height: auto; }
-.marcador { position: absolute; width: 7.4mm; height: 7.4mm; margin: -3.7mm 0 0 -3.7mm; border-radius: 50%; background: var(--azul); color: #fff; border: 0.53mm solid var(--naranja); font-size: 10.5pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 figcaption { font-size: 9pt; line-height: 1.4; color: var(--gris-texto); margin-top: 2.6mm; }
-.leyenda { display: grid; grid-template-columns: 1fr 1fr; gap: 2.1mm 6.4mm; margin: 2.6mm 0 0; padding: 0; list-style: none; counter-reset: leyenda; }
-.leyenda li { counter-increment: leyenda; display: flex; gap: 2.6mm; align-items: flex-start; font-size: 9.5pt; line-height: 1.4; }
-.leyenda li::before { content: counter(leyenda); flex: none; width: 5.8mm; height: 5.8mm; border-radius: 50%; background: var(--azul); color: #fff; font-size: 9pt; font-weight: 700; display: flex; align-items: center; justify-content: center; }
 
 /* Captura de escritorio con la de teléfono al costado. */
 .par { display: grid; grid-template-columns: 1fr 48mm; gap: 5mm; align-items: start; break-inside: avoid; margin: 4mm 0; }
