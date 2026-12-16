@@ -2,15 +2,19 @@
 
 namespace Database\Seeders;
 
+use App\Actions\BulkDispatches\DispatchBulkDevices;
 use App\Actions\Certifications\StartCertification;
 use App\Actions\Checkpoints\MarkCheckpointSeries;
 use App\Actions\Checkpoints\StartCheckpoint;
 use App\Actions\GpsDevices\InstallGpsDevice;
 use App\Actions\GpsDevices\RemoveGpsDevice;
+use App\Enums\BulkDispatchReason;
 use App\Enums\KitStatus;
+use App\Enums\PaymentCondition;
 use App\Enums\SecurityDeviceStatus;
 use App\Models\Branch;
 use App\Models\Certification;
+use App\Models\Client;
 use App\Models\Identity;
 use App\Models\Kit;
 use App\Models\Role;
@@ -19,6 +23,7 @@ use App\Models\ShippingLine;
 use App\Models\User;
 use App\Models\VehicleBody;
 use App\Models\Vessel;
+use App\Models\Worker;
 use App\Models\YardZone;
 use App\Services\Sigla1LookupResult;
 use Illuminate\Database\Seeder;
@@ -31,7 +36,8 @@ use RuntimeException;
  * The made-up data of the screenshots of the manual of SIGLA 2.0 (H52), so that no real client, shipper, driver or
  * worker shows in it (decision of the user of 2026-12-16): the catalogs, one user per role, the sample data of
  * LocalTestingSeeder up to the dispatch of kits, and a week of certifications, some with their checkpoint, so that the
- * dashboard and the reports have data. Two dispatched kits are left to assign on screen.
+ * dashboard and the reports have data, and some clients and bulk dispatches, so that their lists are not empty. Two
+ * dispatched kits are left to assign on screen.
  * It goes in a database of its own, never in the one of daily work nor in production (see docs/manual/README.md):
  * DB_DATABASE=sigla_manual php artisan migrate:fresh --seeder=ManualSeeder
  *
@@ -103,6 +109,31 @@ class ManualSeeder extends Seeder
         ['SANTIAGO ROMERO DÍAZ', 'D3L182'],
     ];
 
+    /**
+     * The made-up clients, with a document of the made-up range 20999: their document, their business name, their
+     * address, and their credit days (null when they pay in cash).
+     *
+     * @var list<array{0: string, 1: string, 2: string, 3: int|null}>
+     */
+    private const array CLIENTS = [
+        ['20999990041', 'AGRÍCOLA SANTA ROSA S.A.C.', 'Av. Los Algarrobos 1250, Piura', 30],
+        ['20999990042', 'EXPORTADORA MANGOS DEL NORTE S.A.C.', 'Carretera Sullana km 8, Piura', null],
+        ['20999990043', 'FRUTÍCOLA VALLE VERDE E.I.R.L.', 'Jr. Ayacucho 455, Chiclayo', 15],
+        ['20999990044', 'LOGÍSTICA PUERTO NORTE S.A.C.', 'Av. Grau 980, Paita', null],
+    ];
+
+    /**
+     * The bulk dispatches: the days before today, the hour, the reason, the client by its place in CLIENTS (with a
+     * sale), and how many devices they take.
+     *
+     * @var list<array{daysAgo: int, at: string, reason: BulkDispatchReason, client: int|null, devices: int, notes: string|null}>
+     */
+    private const array BULK_DISPATCHES = [
+        ['daysAgo' => 5, 'at' => '11:10', 'reason' => BulkDispatchReason::Sale, 'client' => 0, 'devices' => 10, 'notes' => 'Venta pedida por correo.'],
+        ['daysAgo' => 2, 'at' => '15:30', 'reason' => BulkDispatchReason::Sale, 'client' => 2, 'devices' => 5, 'notes' => null],
+        ['daysAgo' => 0, 'at' => '09:05', 'reason' => BulkDispatchReason::Operation, 'client' => null, 'devices' => 2, 'notes' => 'Reposición en patio.'],
+    ];
+
     private User $inspector;
 
     private User $checkpointInspector;
@@ -127,6 +158,7 @@ class ManualSeeder extends Seeder
 
         $this->call(LocalTestingSeeder::class);
         $this->certifications();
+        $this->bulkDispatches($users['warehouse'], $this->clients());
 
         $this->command->info(sprintf('Datos del manual cargados: %d usuarios, uno por rol, y %d certificaciones de la semana.', count(self::USERS), count(self::CERTIFICATIONS)));
     }
@@ -204,6 +236,76 @@ class ManualSeeder extends Seeder
                 if ($data['checkpoint']) {
                     $this->checkpoint($certification, $startedAt->copy()->addHours(6));
                 }
+            } finally {
+                Carbon::setTestNow();
+            }
+        }
+    }
+
+    /**
+     * Create the made-up clients.
+     *
+     * @return list<Client>
+     */
+    private function clients(): array
+    {
+        return array_map(fn (array $data): Client => Client::query()->create([
+            'identity_id' => '6',
+            'document_number' => $data[0],
+            'business_name' => $data[1],
+            'address' => $data[2],
+            'payment_condition' => $data[3] === null ? PaymentCondition::Cash : PaymentCondition::Credit,
+            'credit_days' => $data[3],
+        ]), self::CLIENTS);
+    }
+
+    /**
+     * Dispatch devices in bulk as the screen does, each time from the next Available devices out of a kit of one lot,
+     * so that the shipping lines that dispatch in order keep it. The operation goes to the kit of the certification of
+     * today.
+     *
+     * @param  list<Client>  $clients
+     */
+    private function bulkDispatches(User $user, array $clients): void
+    {
+        $workers = Worker::query()->orderBy('id')->get();
+        $yardZoneId = YardZone::query()->where('branch_id', $user->branch_id)->orderBy('id')->value('id')
+            ?? throw new RuntimeException('No hay una zona de patio en la sede de bodega.');
+        $operationKitId = Certification::query()->whereNull('closed_at')->latest('id')->value('kit_id');
+
+        foreach (self::BULK_DISPATCHES as $index => $data) {
+            $lotId = SecurityDevice::query()
+                ->where('status', SecurityDeviceStatus::Available)
+                ->whereDoesntHave('kits')
+                ->whereDoesntHave('bulkDispatches')
+                ->groupBy('security_device_lot_id')
+                ->havingRaw('count(*) >= ?', [$data['devices']])
+                ->orderBy('security_device_lot_id')
+                ->skip($index)
+                ->value('security_device_lot_id') ?? throw new RuntimeException('No quedan dispositivos disponibles para despachar a granel.');
+
+            $deviceIds = array_values(SecurityDevice::query()
+                ->where('security_device_lot_id', $lotId)
+                ->where('status', SecurityDeviceStatus::Available)
+                ->whereDoesntHave('kits')
+                ->whereDoesntHave('bulkDispatches')
+                ->orderBy('id')
+                ->limit($data['devices'])
+                ->get(['id'])
+                ->map(fn (SecurityDevice $device): int => $device->id)
+                ->all());
+
+            Carbon::setTestNow(Carbon::parse(today(config('app.display_timezone'))->subDays($data['daysAgo'])->format('Y-m-d').' '.$data['at'], config('app.display_timezone'))->utc());
+
+            try {
+                app(DispatchBulkDevices::class)->handle([
+                    'receiver_id' => $workers[$index % $workers->count()]->id,
+                    'reason' => $data['reason']->value,
+                    'client_id' => $data['client'] === null ? null : $clients[$data['client']]->id,
+                    'kit_id' => $data['reason'] === BulkDispatchReason::Operation ? $operationKitId : null,
+                    'yard_zone_id' => $yardZoneId,
+                    'notes' => $data['notes'],
+                ], $deviceIds, $user);
             } finally {
                 Carbon::setTestNow();
             }
