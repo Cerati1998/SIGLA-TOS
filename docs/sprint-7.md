@@ -135,6 +135,16 @@ Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24
 - [x] **T123** · Tablas que crecen con el tiempo. Pasar a la rule (Desde y Hasta, con los últimos 30 días al abrir) las tablas que ya existen: Asignaciones, Checkpoints, Despachos de kits y a granel, Kits y Anuncios de ingreso de lotes. Si va, también la lista de anuncios de nave (H58). Primero el usuario decide en este Sprint Planning si se hace y cómo se ven los pendientes de más de 30 días (acuerdo 3 propuesto); Retirados queda sin corte. Si no se hace, se descarta. Quién: Claude Code. 2 h. (Viene del Sprint 6.)
   Decidido por el usuario el 2026-12-14 («procede con T123», opción A y «confirmado»): se hace, y lo pendiente sale siempre, aunque sea anterior al «Desde», si cumple los demás filtros. Pendiente es, en Asignaciones, lo que no está cerrado ni anulado (o está en reinspección); en Checkpoints, lo que no está cerrado; en Kits, Armando, Armado y Despachado; en Ingreso de lotes, el que tiene algún dispositivo Inactivo. Los despachos no tienen pendientes. Desde y Hasta reemplazan los filtros de un día y de semana. Diseño: «T123 · Filtro Desde y Hasta en las tablas que crecen», página «Plantillas base» del lienzo, aprobado por el usuario el 2026-12-14. (Hecho el 2026-12-14, PR #176.)
 
+### Pedido del 2026-12-17
+- [x] **T142** · Descargar las fotos de una asignación en un zip. Pedida por el usuario el 2026-12-17. En la lista de Asignaciones (H20), un botón «Descargar fotos» en las acciones de cada fila, junto a «Ver», baja un zip del contenedor (`MSKU7654321-fotos.zip`) con tres carpetas: «1 Inspección interna», «2 Inspección externa» y «3 Checkpoint». Las fotos de la reinspección (H35) van dentro de «3 Checkpoint». Decisiones del usuario del 2026-12-17: un zip por asignación, no de varias a la vez, y la reinspección dentro de Checkpoint. Suposiciones por confirmar al aprobar el diseño:
+  - el botón sale en cualquier estado y se desactiva si la asignación no tiene fotos;
+  - las fotos vencidas (H43) no van; las de antes de un reemplazo (H38) van, marcadas «(antes del reemplazo)»;
+  - cada archivo lleva el número y el nombre de su sección; en Checkpoint van también la foto del contenedor y las extra;
+  - permiso propio de H24 (Definition of Done, punto 1.3), dado a los roles que hoy ven Asignaciones, y cada uno baja solo las asignaciones que ve;
+  - si no se pueden leer las fotos, un aviso (toast) en la lista.
+
+  Diseño: «T142 · Descargar las fotos de una asignación en un zip», escritorio y móvil, página «E5 · Certificación» del lienzo, para aprobar. Las fotos están en el S3 de SILO; hay que confirmar que el PHP de producción tiene la extensión `zip`. Quién: el usuario con Claude Code. 2 h, con la aprobación del diseño. (Hecho el 2026-12-17, PR #182: diseño aprobado ese día, con el botón en azul y, por la rule, las filas con cuatro o más acciones en el menú «Acciones».)
+
 ## Total estimado
 | Bloque | Tareas | Horas |
 | --- | --- | --- |
@@ -143,9 +153,10 @@ Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24
 | Reporte de dispositivos por nave y secciones de reporte naviera (H59 y H61) | T137, T141, T138 | 5.5 h |
 | Manual de SIGLA 2.0 (H52) | T120, T121 | 14.5 h |
 | Tablas con Desde y Hasta | T123 | 2 h |
-| **Total** | | **29 h** |
+| Descargar las fotos de una asignación (pedido del 2026-12-17) | T142 | 2 h |
+| **Total** | | **31 h** |
 
-Capacidad para tareas: unas 28 h, con las 30 h confirmadas. El plan deja unas 5 h de margen (eran 10.5 h; T141 se sumó el 2026-12-14 y T121 pasó de 4 h a 8 h el 2026-12-16) para lo que salga de la Review del Sprint 6, de la prueba de los roles en producción y de los pedidos del sprint; lo decide el usuario. Si el plan se atrasa, lo primero que sale es T123, y después la escritura del manual (T121).
+Capacidad para tareas: unas 28 h, con las 30 h confirmadas. El plan ya no deja margen: pasa la capacidad en unas 3 h (eran 10.5 h de margen; T141 se sumó el 2026-12-14, T121 pasó de 4 h a 8 h y después a 14 h el 2026-12-16, y T142 se sumó el 2026-12-17) para lo que salga de la Review del Sprint 6, de la prueba de los roles en producción y de los pedidos del sprint; lo decide el usuario. Si el plan se atrasa, lo primero que sale es T123, y después la escritura del manual (T121).
 
 ## Orden de trabajo
 Lo que frena el trabajo son el despliegue (T139) y las decisiones de T134, T137, T120 y T123.
@@ -167,6 +178,7 @@ El lunes 14 se planifica, se despliega y se hacen los roles y el cron (T139, T11
 | 11 | T120 · Aprobar H52 | `docs/T120-manual` | `main` | nada |
 | 12 | T121 · H52 · Manual | `docs/H52-manual` o `feature/H52-manual` | `main` | T120; T138 si cubre lo nuevo |
 | 13 | T123 · Tablas con Desde y Hasta | `fix/T123-tablas-desde-hasta` | `main` | decisión del usuario |
+| 14 | T142 · Descargar las fotos de una asignación | `feature/T142-descargar-fotos` | `main` | diseño aprobado |
 
 H57, H60, H58, H59 y H61 van en una sola rama y un solo PR, como E11 en el Sprint 6 (propuesta de Claude Code al empezar a construir, el 2026-12-14): tocan la misma asignación (H17) y el mismo reporte, y en ramas separadas chocarían. T134 y T137 se aprueban en el lienzo y quedan anotadas en la rama de este plan.
 

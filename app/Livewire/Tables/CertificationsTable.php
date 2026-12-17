@@ -66,6 +66,7 @@ class CertificationsTable extends BaseTable
     {
         return Certification::query()
             ->withInspectionProgress()
+            ->withPhotosToDownload()
             ->with(['shippingLine', 'tractor', 'kit' => fn ($kits) => $kits->withCount('devices'), 'openReinspection.devices'])
             ->when(! $this->seesAll(), fn (Builder $certifications) => $certifications->where('certifications.certified_by', Auth::id()))
             ->orderByDesc('certifications.started_at')
