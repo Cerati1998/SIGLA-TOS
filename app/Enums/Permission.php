@@ -40,6 +40,7 @@ enum Permission: string
     case CertificationsAnnul = 'certifications.annul';
     case CertificationsView = 'certifications.view';
     case CertificationsViewAll = 'certifications.view-all';
+    case CertificationsDownloadPhotos = 'certifications.download-photos';
     case VesselCallsManage = 'vessel-calls.manage';
     case CheckpointsRecord = 'checkpoints.record';
     case CheckpointsStartReinspection = 'checkpoints.start-reinspection';
@@ -121,6 +122,7 @@ enum Permission: string
             self::CertificationsAnnul => 'Anular la asignación de un kit',
             self::CertificationsView => 'Consultar certificaciones, con su PDF, su reporte GPS y el mapa del candado',
             self::CertificationsViewAll => 'Ver las certificaciones de todos los inspectores',
+            self::CertificationsDownloadPhotos => 'Descargar en un zip las fotos de una asignación',
             self::VesselCallsManage => 'Consultar, registrar y modificar anuncios de nave',
             self::CheckpointsRecord => 'Registrar el checkpoint de una unidad, con el retiro del candado',
             self::CheckpointsStartReinspection => 'Iniciar una reinspección desde el checkpoint',
@@ -176,7 +178,7 @@ enum Permission: string
             self::KitsView, self::KitsCreate, self::KitTypesManage, self::KitTypesDeactivate => 'Bodega · Kits',
             self::GpsDevicesView, self::GpsDevicesManage, self::GpsDevicesDeactivate, self::GpsDevicesCheckConnectivity, self::GpsDevicesConfirmReturn, self::GpsDevicesMaintenance, self::GpsDevicesReassign, self::GpsDevicesRemove, self::GpsDevicesReserve => 'Bodega · Dispositivos GPS',
             self::DispatchesView, self::KitDispatchesCreate, self::BulkDispatchesCreate => 'Bodega · Despachos',
-            self::GateOutRequestsView, self::CertificationsStart, self::CertificationsInspect, self::CertificationsReplaceDevice, self::CertificationsClose, self::CertificationsConfirmGpsInstalled, self::CertificationsReopen, self::CertificationsAnnul, self::CertificationsView, self::CertificationsViewAll, self::VesselCallsManage => 'Certificación · Inspección',
+            self::GateOutRequestsView, self::CertificationsStart, self::CertificationsInspect, self::CertificationsReplaceDevice, self::CertificationsClose, self::CertificationsConfirmGpsInstalled, self::CertificationsReopen, self::CertificationsAnnul, self::CertificationsView, self::CertificationsViewAll, self::CertificationsDownloadPhotos, self::VesselCallsManage => 'Certificación · Inspección',
             self::CheckpointsRecord, self::CheckpointsStartReinspection, self::CheckpointsView, self::CheckpointsViewAll => 'Certificación · Checkpoint',
             self::ShippingLinesManage, self::ShippingLinesDeactivate, self::VesselsManage, self::VesselsDeactivate, self::ProvidersManage, self::ProvidersDeactivate, self::ClientsManage, self::ClientsDeactivate, self::ShippersManage, self::ShippersDeactivate, self::WorkersManage, self::WorkersDeactivate, self::YardZonesManage, self::YardZonesDeactivate, self::SecurityDeviceTypesManage, self::SecurityDeviceTypesDeactivate, self::GpsDeviceModelsManage, self::GpsDeviceModelsDeactivate, self::CertificationSectionsManage, self::CertificationSectionsDeactivate, self::ShippingReportSectionsManage, self::ShippingReportSectionsDeactivate, self::CarriersManage, self::CarriersDeactivate, self::VehiclesManage, self::VehiclesDeactivate, self::VehicleBodiesManage, self::VehicleBodiesDeactivate => 'Datos maestros',
             self::DriversViewDocuments, self::WorkersViewDocuments => 'Datos personales',

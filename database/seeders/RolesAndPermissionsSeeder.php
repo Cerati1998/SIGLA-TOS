@@ -52,6 +52,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 PermissionName::CertificationsReopen,
                 PermissionName::CertificationsAnnul,
                 PermissionName::CertificationsView,
+                PermissionName::CertificationsDownloadPhotos,
                 PermissionName::CertificationsViewAll,
                 PermissionName::VesselCallsManage,
                 PermissionName::CheckpointsView,
@@ -123,6 +124,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 PermissionName::CertificationsReopen,
                 PermissionName::CertificationsAnnul,
                 PermissionName::CertificationsView,
+                PermissionName::CertificationsDownloadPhotos,
                 PermissionName::CertificationsViewAll,
                 PermissionName::VesselCallsManage,
                 PermissionName::CheckpointsView,
@@ -191,6 +193,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 PermissionName::CertificationsConfirmGpsInstalled,
                 PermissionName::CertificationsAnnul,
                 PermissionName::CertificationsView,
+                PermissionName::CertificationsDownloadPhotos,
             ],
         ],
         'checkpoint_inspector' => [
