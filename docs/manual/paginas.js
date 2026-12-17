@@ -1,7 +1,7 @@
 // Lo escribe herramientas/armar-pdf.mjs: la página de cada título, por manual. No se edita a mano.
 window.PAGINAS = {
     "general": {
-        "total": 54,
+        "total": 58,
         "separador-1": 6,
         "s1-1": 7,
         "s1-2": 8,
@@ -22,21 +22,23 @@ window.PAGINAS = {
         "s3-3": 25,
         "s3-4": 28,
         "s3-5": 30,
-        "separador-4": 32,
-        "s4-1": 33,
-        "s4-2": 36,
-        "separador-5": 37,
-        "s5-1": 38,
-        "s5-2": 39,
-        "separador-6": 40,
-        "s6-1": 41,
-        "s6-2": 42,
-        "s6-3": 43,
-        "separador-7": 50,
-        "s7-1": 51,
-        "s7-2": 52,
-        "s7-3": 53,
-        "s7-4": 54
+        "s3-6": 32,
+        "separador-4": 34,
+        "s4-1": 35,
+        "s4-2": 38,
+        "s4-3": 40,
+        "separador-5": 41,
+        "s5-1": 42,
+        "s5-2": 43,
+        "separador-6": 44,
+        "s6-1": 45,
+        "s6-2": 46,
+        "s6-3": 47,
+        "separador-7": 54,
+        "s7-1": 55,
+        "s7-2": 56,
+        "s7-3": 57,
+        "s7-4": 58
     },
     "bodega": {
         "total": 22,
@@ -58,7 +60,7 @@ window.PAGINAS = {
         "s5-2": 22
     },
     "inspector": {
-        "total": 19,
+        "total": 21,
         "separador-1": 5,
         "s1-1": 6,
         "s1-2": 7,
@@ -69,10 +71,11 @@ window.PAGINAS = {
         "s3-1": 12,
         "s3-3": 13,
         "s3-4": 16,
-        "s3-5": 18
+        "s3-5": 18,
+        "s3-6": 20
     },
     "checkpoint": {
-        "total": 15,
+        "total": 17,
         "separador-1": 5,
         "s1-1": 6,
         "s1-2": 7,
@@ -81,6 +84,7 @@ window.PAGINAS = {
         "s1-5": 10,
         "separador-2": 11,
         "s4-1": 12,
-        "s4-2": 15
+        "s4-2": 15,
+        "s4-3": 17
     }
 };

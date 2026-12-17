@@ -52,6 +52,11 @@ const abrirNuevo = (texto) => async (p) => {
     await esperar(1500);
     await p.calma();
 };
+const irAlUltimoPaso = async (p) => {
+    await p.js(`(() => { for (const el of document.querySelectorAll('[x-data]')) { const d = Alpine.$data(el); if ('current' in d && typeof d.next === 'function') { for (let i = 0; i < 60; i++) { d.next(); } } } scrollTo(0, 0); })()`);
+    await esperar(800);
+    await p.calma();
+};
 const buscarSolicitud = async (p) => {
     await p.escribir('[wire\\:model="form.containerOwner"]', 'CXRU');
     await p.escribir('[wire\\:model="form.containerNumber"]', '1172093');
@@ -113,13 +118,22 @@ const CAPTURAS = [
     { nombre: '03-certificaciones-lista', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/certifications/list' },
     { nombre: '03-certificaciones-tablero', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/certifications' },
     { nombre: '03-certificacion-cerrada', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/certifications/1' },
+    // La reinspección: la certificación 8 está en reinspección (ManualSeeder, REINSPECTIONS).
+    { nombre: '03-reinspeccion-unidades-telefono', rol: 'inspector', vista: TELEFONO, url: '/intranet/inspections/internal' },
+    { nombre: '03-reinspeccion-telefono', rol: 'inspector', vista: TELEFONO, url: '/intranet/inspections/internal/8' },
+    { nombre: '03-reinspeccion-asignaciones', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/certifications/list' },
 
     // Cap. 4 · Checkpoint
     { nombre: '04-checkpoint-pendientes-telefono', rol: 'checkpoint', vista: TELEFONO, url: '/intranet/checkpoints/pending' },
     { nombre: '04-checkpoint-pendientes', rol: 'checkpoint', vista: ESCRITORIO, url: '/intranet/checkpoints/pending' },
     { nombre: '04-checkpoint-en-proceso-telefono', rol: 'checkpoint', vista: TELEFONO, url: '/intranet/checkpoints/pending', pasos: async (p) => { await p.clic('button[wire\\:click="open(4)"]'); await esperar(2500); await p.calma(); } },
-    { nombre: '04-checkpoint-final-telefono', rol: 'checkpoint', vista: TELEFONO, url: '/intranet/checkpoints/pending', pasos: async (p) => { await p.clic('button[wire\\:click="open(4)"]'); await esperar(2500); await p.js(`(() => { for (const el of document.querySelectorAll('[x-data]')) { const d = Alpine.$data(el); if ('current' in d && typeof d.next === 'function') { for (let i = 0; i < 60; i++) { d.next(); } } } scrollTo(0, 0); })()`); await esperar(800); await p.calma(); } },
-    { nombre: '04-checkpoint-en-proceso', rol: 'checkpoint', vista: ESCRITORIO, url: '/intranet/checkpoints/4' },
+    { nombre: '04-checkpoint-final-telefono', rol: 'checkpoint', vista: TELEFONO, url: '/intranet/checkpoints/pending', pasos: async (p) => { await p.clic('button[wire\\:click="open(4)"]'); await esperar(2500); await irAlUltimoPaso(p); } },
+    // El checkpoint 7 es el que inicia 04-checkpoint-en-proceso-telefono: los 4 a 6 son los de la reinspección.
+    { nombre: '04-checkpoint-en-proceso', rol: 'checkpoint', vista: ESCRITORIO, url: '/intranet/checkpoints/7' },
+    // La reinspección: el checkpoint 6 tiene una serie incorrecta y el 4 vuelve de la reinspección (ManualSeeder).
+    { nombre: '04-reinspeccion-motivo-telefono', rol: 'checkpoint', vista: TELEFONO, url: '/intranet/checkpoints/6', pasos: async (p) => { await irAlUltimoPaso(p); await p.clic('button', 'Iniciar reinspección'); await esperar(800); await p.escribir('#reinspection-start-reason', 'La cinta del ventilador está despegada.'); await p.calma(); } },
+    { nombre: '04-reinspeccion-vuelve-telefono', rol: 'checkpoint', vista: TELEFONO, url: '/intranet/checkpoints/pending' },
+    { nombre: '04-reinspeccion-segunda-vuelta-telefono', rol: 'checkpoint', vista: TELEFONO, url: '/intranet/checkpoints/4' },
     { nombre: '04-checkpoints-lista', rol: 'checkpoint', vista: ESCRITORIO, url: '/intranet/checkpoints' },
     { nombre: '04-checkpoint-cerrado', rol: 'checkpoint', vista: ESCRITORIO, url: '/intranet/checkpoints/1' },
 

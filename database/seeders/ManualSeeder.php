@@ -3,18 +3,29 @@
 namespace Database\Seeders;
 
 use App\Actions\BulkDispatches\DispatchBulkDevices;
+use App\Actions\Certifications\AddCertificationPhoto;
 use App\Actions\Certifications\StartCertification;
+use App\Actions\Checkpoints\AddCheckpointPhoto;
 use App\Actions\Checkpoints\MarkCheckpointSeries;
 use App\Actions\Checkpoints\StartCheckpoint;
 use App\Actions\GpsDevices\InstallGpsDevice;
 use App\Actions\GpsDevices\RemoveGpsDevice;
+use App\Actions\KitDispatches\DispatchKits;
+use App\Actions\Reinspections\CloseReinspection;
+use App\Actions\Reinspections\ReplaceReinspectionDevice;
+use App\Actions\Reinspections\StartReinspection;
 use App\Enums\BulkDispatchReason;
+use App\Enums\GpsDeviceStatus;
 use App\Enums\KitStatus;
 use App\Enums\PaymentCondition;
 use App\Enums\SecurityDeviceStatus;
 use App\Models\Branch;
 use App\Models\Certification;
+use App\Models\CertificationStep;
+use App\Models\Checkpoint;
+use App\Models\CheckpointMark;
 use App\Models\Client;
+use App\Models\GpsDevice;
 use App\Models\Identity;
 use App\Models\Kit;
 use App\Models\Role;
@@ -27,9 +38,11 @@ use App\Models\Worker;
 use App\Models\YardZone;
 use App\Services\Sigla1LookupResult;
 use Illuminate\Database\Seeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 
 /**
@@ -37,7 +50,8 @@ use RuntimeException;
  * worker shows in it (decision of the user of 2026-12-16): the catalogs, one user per role, the sample data of
  * LocalTestingSeeder up to the dispatch of kits, and a week of certifications, some with their checkpoint, so that the
  * dashboard and the reports have data, and some clients and bulk dispatches, so that their lists are not empty. Two
- * dispatched kits are left to assign on screen.
+ * dispatched kits are left to assign on screen. Three more Maersk certifications show the reinspection: one with an
+ * incorrect series in its checkpoint, one in reinspection and one back from it.
  * It goes in a database of its own, never in the one of daily work nor in production (see docs/manual/README.md):
  * DB_DATABASE=sigla_manual php artisan migrate:fresh --seeder=ManualSeeder
  *
@@ -107,6 +121,9 @@ class ManualSeeder extends Seeder
         ['PEDRO PABLO GÓMEZ SILVA', 'F5H729'],
         ['VÍCTOR HUGO CHÁVEZ ROJAS', 'A9J516'],
         ['SANTIAGO ROMERO DÍAZ', 'D3L182'],
+        ['LUIS ALBERTO MENDOZA CRUZ', 'E4M265'],
+        ['JULIO CÉSAR NAVARRO PAZ', 'G6N903'],
+        ['ÓSCAR IVÁN SALINAS MORE', 'H8P447'],
     ];
 
     /**
@@ -134,6 +151,20 @@ class ManualSeeder extends Seeder
         ['daysAgo' => 0, 'at' => '09:05', 'reason' => BulkDispatchReason::Operation, 'client' => null, 'devices' => 2, 'notes' => 'Reposición en patio.'],
     ];
 
+    /**
+     * The Maersk certifications of the reinspection, after the ones of the week: the days before today, the hour, the
+     * minutes it took, the series that is incorrect in its checkpoint (by the section of the certification and the type
+     * of the device), how far it goes (marked: the checkpoint waits for the reinspection to start; open: in
+     * reinspection; closed: back to the checkpoint) and the reason.
+     *
+     * @var list<array{container: string, daysAgo: int, at: string, minutes: int, section: string, type: string, stage: string, reason: string|null}>
+     */
+    private const array REINSPECTIONS = [
+        ['container' => 'MNBU3062514', 'daysAgo' => 2, 'at' => '10:10', 'minutes' => 37, 'section' => 'Evaporadores cerrados', 'type' => 'Cinta de inspección', 'stage' => 'closed', 'reason' => 'La cinta del evaporador está rota.'],
+        ['container' => 'MNBU3051298', 'daysAgo' => 1, 'at' => '11:25', 'minutes' => 42, 'section' => 'Puerta cerrada y panorámica', 'type' => 'Sello botella', 'stage' => 'open', 'reason' => 'El sello botella de la puerta no corresponde a la serie registrada.'],
+        ['container' => 'MNBU3078831', 'daysAgo' => 0, 'at' => '07:40', 'minutes' => 36, 'section' => 'Ventilador', 'type' => 'Cinta de inspección', 'stage' => 'marked', 'reason' => null],
+    ];
+
     private User $inspector;
 
     private User $checkpointInspector;
@@ -159,6 +190,7 @@ class ManualSeeder extends Seeder
         $this->call(LocalTestingSeeder::class);
         $this->certifications();
         $this->bulkDispatches($users['warehouse'], $this->clients());
+        $this->reinspections($users['warehouse']);
 
         $this->command->info(sprintf('Datos del manual cargados: %d usuarios, uno por rol, y %d certificaciones de la semana.', count(self::USERS), count(self::CERTIFICATIONS)));
     }
@@ -240,6 +272,163 @@ class ManualSeeder extends Seeder
                 Carbon::setTestNow();
             }
         }
+    }
+
+    /**
+     * Dispatch three more Maersk kits and certify them, each one up to its stage of the reinspection, as the screens
+     * do. Their photos are made-up images on a fake disk, so that no file goes to the S3 storage of the photos (see
+     * PhotoStorage): they do not show in the screenshots of the reinspection.
+     */
+    private function reinspections(User $warehouseUser): void
+    {
+        Storage::fake('s3');
+
+        $shippingLine = ShippingLine::query()->where('code', 'MAEU')->firstOrFail();
+        $kits = Kit::query()
+            ->where('shipping_line_id', $shippingLine->id)
+            ->where('status', KitStatus::Built)
+            ->orderBy('id')
+            ->limit(count(self::REINSPECTIONS))
+            ->get();
+        $kitIds = array_values($kits->map(fn (Kit $kit): int => $kit->id)->all());
+        $gpsDeviceIds = GpsDevice::query()
+            ->where('status', GpsDeviceStatus::Available)
+            ->where('branch_id', $warehouseUser->branch_id)
+            ->orderBy('code')
+            ->limit(count($kitIds))
+            ->get()
+            ->map(fn (GpsDevice $gpsDevice): int => $gpsDevice->id)
+            ->values()
+            ->all();
+
+        if (count($kitIds) < count(self::REINSPECTIONS) || count($gpsDeviceIds) < count($kitIds)) {
+            throw new RuntimeException('No quedan kits armados de Maersk o candados GPS para la reinspección.');
+        }
+
+        $firstDay = Carbon::parse(today(config('app.display_timezone'))->subDays(self::REINSPECTIONS[0]['daysAgo'])->format('Y-m-d').' 07:00', config('app.display_timezone'))->utc();
+        Carbon::setTestNow($firstDay);
+
+        try {
+            app(DispatchKits::class)->handle(Worker::query()->orderBy('id')->firstOrFail(), $kitIds, array_combine($kitIds, $gpsDeviceIds), $warehouseUser);
+        } finally {
+            Carbon::setTestNow();
+        }
+
+        $yardZone = YardZone::query()->orderBy('id')->firstOrFail();
+        $body = (string) VehicleBody::query()->orderBy('id')->value('name');
+        $vessels = Vessel::query()->orderBy('name')->limit(3)->get()->map(fn (Vessel $vessel): string => $vessel->name)->all();
+
+        foreach (self::REINSPECTIONS as $offset => $data) {
+            $index = count(self::CERTIFICATIONS) + $offset;
+            $startedAt = Carbon::parse(today(config('app.display_timezone'))->subDays($data['daysAgo'])->format('Y-m-d').' '.$data['at'], config('app.display_timezone'))->utc();
+            Carbon::setTestNow($startedAt);
+
+            try {
+                $certification = app(StartCertification::class)->handle(
+                    $this->gateOutRequest($index, ['line' => 'MAEU', 'container' => $data['container'], 'daysAgo' => $data['daysAgo'], 'at' => $data['at'], 'minutes' => $data['minutes'], 'checkpoint' => true], $vessels, $body, $startedAt),
+                    $shippingLine,
+                    $kits[$offset],
+                    null,
+                    $yardZone,
+                    $this->inspector,
+                );
+
+                Carbon::setTestNow($startedAt->copy()->addMinutes($data['minutes']));
+                $this->close($certification);
+
+                $this->reinspection($certification, $data, $startedAt->copy()->addHours(3), $warehouseUser);
+            } finally {
+                Carbon::setTestNow();
+            }
+        }
+    }
+
+    /**
+     * Do the checkpoint of a closed certification with one incorrect series, with a photo in each step of photos, and
+     * take it up to its stage of the reinspection.
+     *
+     * @param  array{container: string, daysAgo: int, at: string, minutes: int, section: string, type: string, stage: string, reason: string|null}  $data
+     */
+    private function reinspection(Certification $certification, array $data, Carbon $startedAt, User $warehouseUser): void
+    {
+        Carbon::setTestNow($startedAt);
+        $checkpoint = app(StartCheckpoint::class)->handle($certification, $this->checkpointInspector);
+
+        $wrongStep = CertificationStep::query()
+            ->where('certification_id', $certification->id)
+            ->whereHas('section', fn ($sections) => $sections->where('name', $data['section']))
+            ->with('devices.lot.securityDeviceType')
+            ->firstOrFail();
+        $wrongDevice = $wrongStep->devices->first(fn (SecurityDevice $device): bool => $device->lot->securityDeviceType->name === $data['type'])
+            ?? throw new RuntimeException("La sección {$data['section']} no tiene un dispositivo de tipo {$data['type']}.");
+
+        foreach ($checkpoint->steps()->with('marks')->get() as $step) {
+            if (! $step->isVerification()) {
+                app(AddCheckpointPhoto::class)->handle($checkpoint, $step, $this->photo(), $this->photo(), $this->checkpointInspector);
+            }
+
+            $step->marks->each(fn (CheckpointMark $mark) => app(MarkCheckpointSeries::class)->handle($mark, $mark->security_device_id !== $wrongDevice->id, $this->checkpointInspector));
+        }
+
+        if ($data['stage'] === 'marked' || $data['reason'] === null) {
+            return;
+        }
+
+        Carbon::setTestNow($startedAt->copy()->addMinutes(12));
+        $reinspection = app(StartReinspection::class)->handle($checkpoint->fresh() ?? $checkpoint, $data['reason'], $this->checkpointInspector);
+
+        Carbon::setTestNow($startedAt->copy()->addMinutes(40));
+        $extra = $this->extraDevice($certification, $wrongDevice, $warehouseUser);
+
+        if ($data['stage'] === 'open') {
+            return;
+        }
+
+        Carbon::setTestNow($startedAt->copy()->addMinutes(95));
+        $refusal = app(ReplaceReinspectionDevice::class)->handle($reinspection->devices()->firstOrFail(), $extra->serial_number, $this->photo(), $this->photo(), $this->inspector);
+
+        if ($refusal !== null) {
+            throw new RuntimeException($refusal);
+        }
+
+        app(AddCertificationPhoto::class)->handle($wrongStep, $this->photo(), $this->photo(), $this->inspector);
+
+        Carbon::setTestNow($startedAt->copy()->addMinutes(100));
+        app(CloseReinspection::class)->handle($certification, $this->inspector);
+    }
+
+    /**
+     * Dispatch in bulk, for the operation of the kit of the certification, an available device of the same type as the
+     * incorrect one, as bodega does for a reinspection.
+     */
+    private function extraDevice(Certification $certification, SecurityDevice $wrongDevice, User $warehouseUser): SecurityDevice
+    {
+        $extra = SecurityDevice::query()
+            ->where('status', SecurityDeviceStatus::Available)
+            ->whereDoesntHave('kits')
+            ->whereDoesntHave('bulkDispatches')
+            ->whereHas('lot', fn ($lots) => $lots->where('security_device_type_id', $wrongDevice->lot->security_device_type_id))
+            ->orderBy('id')
+            ->first() ?? throw new RuntimeException('No queda un dispositivo disponible para la reinspección.');
+
+        app(DispatchBulkDevices::class)->handle([
+            'receiver_id' => Worker::query()->orderBy('id')->firstOrFail()->id,
+            'reason' => BulkDispatchReason::Operation->value,
+            'client_id' => null,
+            'kit_id' => $certification->kit_id,
+            'yard_zone_id' => YardZone::query()->where('branch_id', $warehouseUser->branch_id)->orderBy('id')->value('id'),
+            'notes' => "Reinspección de {$certification->container}.",
+        ], [$extra->id], $warehouseUser);
+
+        return $extra;
+    }
+
+    /**
+     * A made-up photo, only for the database of the manual.
+     */
+    private function photo(): UploadedFile
+    {
+        return UploadedFile::fake()->image('foto.jpg', 640, 480);
     }
 
     /**
