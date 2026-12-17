@@ -36,7 +36,7 @@
 
 **Propuesta del 2026-12-15, pedida por el usuario:** E12 (ciclo operativo del contenedor), que sale de la auditoría del proyecto de ese día. Es una propuesta de Claude Code sobre la idea del usuario de una tabla `container_operational_traces`: no está aprobada, no tiene historias numeradas ni diseño, y no se construye por ahora («no armaremos nada, pero deja todo eso en el product backlog»). Queda fuera del Product Goal actual.
 
-**Armada y aprobada con el usuario el 2026-12-16 (T120):** H52 (manual de SIGLA 2.0), sin épica: un solo PDF A4 para todos los roles, con la identidad de los manuales de Grupo Macromar. Se escribe en el Sprint 7 (T121).
+**Armada y aprobada con el usuario el 2026-12-16 (T120):** H52 (manual de SIGLA 2.0), sin épica: un solo PDF A4 para todos los roles, con la identidad de los manuales de Grupo Macromar. Se escribió en el Sprint 7 (T121, PR #183): un manual general y tres por rol.
 
 Product Goal: ver `docs/product-goal.md`.
 
@@ -1567,11 +1567,11 @@ Cambios frente a la planilla, decididos por el usuario el 2026-12-10: el Inspect
 - Criterios de aceptación:
   1. El PDF es A4 y trae portada, presentación, control de versiones, índice, un separador por capítulo y los siete capítulos, con la identidad de manuales: cabecera «SIGLA 2.0 · MANUAL DE USUARIO» con el capítulo a la derecha, y pie con el logo de Grupo Macromar, el código, la versión y «Página X de Y».
   2. Cada capítulo dice quién lo usa, y el de Administración abre con su NOTA.
-  3. Los capítulos 1 a 5 explican cada proceso en pasos numerados, con capturas de escritorio con marcadores numerados y su leyenda, y con capturas de teléfono en los pasos del inspector. Las acciones que no se deshacen, como anular o cerrar, llevan un aviso de advertencia o crítico.
+  3. Los capítulos 1 a 5 explican cada proceso en pasos numerados, con capturas de escritorio con marcadores numerados y su leyenda, y con capturas de teléfono en los pasos del inspector. Las acciones que no se deshacen, como anular o cerrar, llevan un aviso de advertencia o crítico. (Propuesto cambiar el 2026-12-17, T121: capturas sin marcadores ni leyenda, y aviso de advertencia; ver «Cambios al entregar».)
   4. Los capítulos 6 y 7 tienen una página por grupo, con qué guarda cada pantalla y quién puede editarla.
   5. Los textos de botones, menús, estados y roles se escriben como salen en pantalla. El manual no nombra historias ni tareas (H##, T##).
   6. Las capturas usan solo datos inventados.
-  7. El original queda en `docs/manual/` y el PDF exportado va en el PR.
+  7. El original queda en `docs/manual/` y el PDF exportado va en el PR. (Propuesto cambiar el 2026-12-17, T121: los PDF no van en el PR; ver «Cambios al entregar».)
 - Suposiciones (propuestas de Claude Code, confirmadas por el usuario el 2026-12-16):
   1. **Épica:** H52 no va en ninguna épica, porque no es una función del sistema. Queda aparte, después de E11.
   2. **Flujograma:** el capítulo 1 lleva un flujograma del recorrido del dispositivo, de la bodega al checkpoint, con la página «Interior: flujograma» de la plantilla, para ubicar los capítulos 2 a 4.
@@ -1579,6 +1579,15 @@ Cambios frente a la planilla, decididos por el usuario el 2026-12-10: el Inspect
 - Estimación: con unas 40 capturas, escribirlo (T121) toma unas 8 h. El usuario subió T121 de 4 h a 8 h el 2026-12-16.
 - Fuera: guías cortas por rol, ayuda dentro de SIGLA, videos, el manual en inglés, la versión en blanco del logo de SIGLA, E12 y lo que no esté construido al escribirlo.
 - Depende de: H24 (los roles) y de lo construido en el Sprint 7; si cubre naves, anuncios y el reporte por nave, de T138.
+- **Cambios al entregar (2026-12-17, T121, PR #183).** Los propone Claude Code con lo que el usuario decidió al revisar el manual, para que el usuario los vea antes del merge:
+  1. **Manuales por rol** (decidido el 2026-12-16): además del manual general, para el Administrador y el Supervisor, hay tres por rol: Usuario de bodega, Inspector certificado e Inspector checkpoint. Salen del mismo `docs/manual/index.html` (`?rol=` en la dirección), con el capítulo 1 y solo los capítulos y las secciones del rol, renumerados. Cambia la decisión 3 («un solo manual para todos los roles») y lo de «Fuera» sobre las guías por rol. T121 pasó de 8 h a 14 h.
+  2. **Código y versión** (decisión 7): `MM-MAN-001` el general, y `MM-MAN-001-BOD`, `MM-MAN-001-ICE` y `MM-MAN-001-ICK` los de rol. Versión 1.0, del 17/12/2026. «Responsables» y la nota de las copias impresas no salen en los PDF.
+  3. **Capturas sin marcadores** (criterio 3 e «Identidad obligatoria»): lo que muestra cada captura se explica en el texto, sin marcadores numerados ni leyenda. Vale solo para el manual de SIGLA: el lienzo de identidad los conserva.
+  4. **Avisos en dos niveles:** Nota y Advertencia. Buena práctica pasa a Nota y Crítico a Advertencia (criterio 3).
+  5. **El lienzo de identidad se editó**, aunque «Identidad obligatoria» dice que no se edita para armar el manual: el 2026-12-16, por el color de los números y los marcadores (se revirtió: esas dos decisiones quedaron solo en el manual de SIGLA), y el 2026-12-17, cuando el usuario le quitó el naranja: queda solo en los filetes; las cejillas, la numeración y los números del índice van en gris, el número del separador en celeste, las cabeceras de tabla sin naranja y los avisos en dos niveles.
+  6. **Los PDF no van en el PR** (criterio 7 y decisión 6): están en `.gitignore`, se exportan con `node docs/manual/herramientas/armar-pdf.mjs` y se comparten aparte. En el repositorio queda el original.
+  7. **Qué cubre** (decisión 4): el capítulo 3 suma «Hacer una reinspección» y el capítulo 4, «Iniciar una reinspección», pedidas por el usuario al revisar el manual.
+  8. **Estimación:** 14 h (eran 8 h).
 
 ### E12 · Ciclo operativo del contenedor (propuesta del 2026-12-15, sin aprobar)
 - Que cada contenedor tenga un ciclo operativo propio, desde que ingresa hasta que sale por el gate, y que todo trabajo hecho sobre él (inspección de estructura, PTI, reparaciones, EIR del gate out, certificación y los trabajos del depósito temporal) cuelgue de ese ciclo, para ver su historia completa en un solo lugar y preparar el paso de SIGLA 2.0 a un TOS de depósito temporal.
