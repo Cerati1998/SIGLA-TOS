@@ -41,3 +41,5 @@ yarn-error.log
 /documentation/
 # El PDF del manual se genera con armar-pdf.mjs y se comparte aparte, no se sube
 /docs/manual/manual-sigla-2.0*.pdf
+# Las capturas del manual se toman con capturar.mjs, no se suben
+/docs/manual/capturas/
