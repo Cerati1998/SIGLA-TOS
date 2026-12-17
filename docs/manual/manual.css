@@ -239,6 +239,9 @@ figcaption { font-size: 9pt; line-height: 1.4; color: var(--gris-texto); margin-
 p:has(+ .dos-capturas), ol:has(+ .dos-capturas) { break-after: avoid; }
 .dos-capturas figure { width: 70%; margin: 3mm auto; }
 
+/* Una captura de escritorio un poco más chica, para que la sección siguiente quepa en su página. */
+figure.reducida { width: 75%; margin-left: auto; margin-right: auto; }
+
 /* Captura de escritorio con la de teléfono al costado. */
 .par { display: grid; grid-template-columns: 1fr 48mm; gap: 5mm; align-items: start; break-inside: avoid; margin: 4mm 0; }
 .par figure { margin: 0; }
