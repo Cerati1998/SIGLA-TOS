@@ -379,6 +379,36 @@ class Certification extends Model
     }
 
     /**
+     * Load whether it has a photo still kept, of its inspections or of its checkpoint, which the button to download its
+     * photos reads (T142).
+     *
+     * @param  Builder<Certification>  $query
+     */
+    #[Scope]
+    protected function withPhotosToDownload(Builder $query): void
+    {
+        $query->withExists([
+            'steps as has_inspection_photos' => fn (Builder $steps) => $steps->whereHas('photos', fn (Builder $photos) => $photos->whereNull('purged_at')),
+            'checkpoint as has_checkpoint_photos' => fn (Builder $checkpoints) => $checkpoints->where(fn (Builder $kept) => $kept
+                ->whereHas('photos', fn (Builder $photos) => $photos->whereNull('purged_at'))
+                ->orWhere(fn (Builder $container) => $container->whereNotNull('container_photo_path')->whereNull('container_photo_purged_at'))),
+        ]);
+    }
+
+    /**
+     * Whether it has a photo still kept to download in a zip (T142). It reads what withPhotosToDownload() loaded, or
+     * the database when it was not loaded.
+     */
+    public function hasPhotosToDownload(): bool
+    {
+        if ($this->getAttribute('has_inspection_photos') === null) {
+            return self::query()->whereKey($this->getKey())->withPhotosToDownload()->firstOrFail()->hasPhotosToDownload();
+        }
+
+        return (bool) $this->getAttribute('has_inspection_photos') || (bool) $this->getAttribute('has_checkpoint_photos');
+    }
+
+    /**
      * Keep only the certifications in a status, the same one status() works out.
      *
      * @param  Builder<Certification>  $query

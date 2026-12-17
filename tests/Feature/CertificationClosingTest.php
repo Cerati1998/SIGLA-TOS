@@ -78,7 +78,7 @@ class CertificationClosingTest extends TestCase
             ->call('close', $certification->id)
             ->assertDispatched('toast', icon: 'success', title: 'Certificación cerrada')
             ->assertSeeText('Cerrada')
-            ->assertSeeHtml('title="Reaperturar"');
+            ->assertSeeHtml('aria-label="Reaperturar la certificación de ABCU1234567"');
 
         $certification->refresh();
         $this->assertNotNull($certification->closed_at);
