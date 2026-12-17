@@ -73,7 +73,7 @@ class CertificationConsultationTest extends TestCase
             ->assertSeeText('TGHU5550123')->assertDontSeeText('ABCU1234567');
         $table->set('filterComponents.inspector', '')->set('filterComponents.status', 'closed')
             ->assertSeeText('ABCU1234567')->assertDontSeeText('TGHU5550123')
-            ->assertSeeHtml('title="Descargar PDF"');
+            ->assertSeeHtml('aria-label="Descargar el PDF de ABCU1234567"');
     }
 
     public function test_the_detail_shows_each_inspection_with_its_inspector_and_each_section_with_its_devices_and_photos(): void

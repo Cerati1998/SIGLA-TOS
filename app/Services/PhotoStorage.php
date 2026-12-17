@@ -52,6 +52,14 @@ class PhotoStorage
     }
 
     /**
+     * Get the bytes of a stored file, or null when it is missing.
+     */
+    public function contents(string $path): ?string
+    {
+        return Storage::disk(self::DISK)->get($path);
+    }
+
+    /**
      * Get a stored JPEG as a data URI, to put it inside a PDF. A missing file gives an empty string.
      */
     public function dataUri(string $path): string
