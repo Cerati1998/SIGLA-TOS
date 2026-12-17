@@ -206,7 +206,7 @@ window.MANUALES_POR_ROL = {
 // figura, para que no quede un título al pie de una hoja y su captura en la otra. Si no hay ninguna antes del título
 // siguiente, el título se queda con su primer párrafo.
 (function () {
-    const visual = 'figure, .par, .solo-telefono, table, .flujo, .clave';
+    const visual = 'figure, .dos-capturas, .par, .solo-telefono, table, .flujo, .clave';
 
     document.querySelectorAll('section.capitulo h2').forEach((titulo) => {
         const grupo = [titulo];
