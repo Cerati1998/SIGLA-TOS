@@ -23,9 +23,9 @@
     </div>
     <div class="portada__filete"></div>
     <div class="portada__datos">
-        <div class="dato"><span>CÓDIGO DEL DOCUMENTO</span><strong class="mono">MM-MAN-[por asignar]</strong></div>
+        <div class="dato"><span>CÓDIGO DEL DOCUMENTO</span><strong class="mono codigo-doc">MM-MAN-001</strong></div>
         <div class="dato"><span>VERSIÓN</span><strong class="mono">1.0</strong></div>
-        <div class="dato"><span>FECHA DE EMISIÓN</span><strong>[DD/MM/AAAA]</strong></div>
+        <div class="dato"><span>FECHA DE EMISIÓN</span><strong>17/12/2026</strong></div>
         <div class="dato"><span>ÁREA RESPONSABLE</span><strong>Área de TI</strong></div>
     </div>
     <div class="portada__pie"><span>GRUPO MACROMAR · SOLUCIONES INTEGRALES EN LOGÍSTICA</span><span>Prohibida su reproducción sin autorización</span></div>
@@ -44,14 +44,12 @@
         <div><b>DIRIGIDO A</b><span>Administradores, supervisores, usuarios de bodega e inspectores.</span></div>
     </div>
     <h2>Cómo leer este manual</h2>
-    <p>Cada capítulo empieza diciendo qué roles lo usan. Si un capítulo no es de tu rol, puedes saltarlo: lo que no puedes usar tampoco aparece en tu menú. Los avisos destacados usan un código de color fijo:</p>
+    <p>Cada capítulo empieza diciendo qué roles lo usan. Si un capítulo no es de tu rol, puedes saltarlo: lo que no puedes usar tampoco aparece en tu menú. Los avisos destacados tienen dos niveles:</p>
     <div class="avisos">
         <div class="aviso nota"><b>Nota</b><div>Información útil que complementa el paso.</div></div>
-        <div class="aviso practica"><b>Buena práctica</b><div>Recomendación para trabajar mejor.</div></div>
-        <div class="aviso advertencia"><b>Advertencia</b><div>Acción que puede generar errores en los datos.</div></div>
-        <div class="aviso critico"><b>Crítico</b><div>Acción que no se puede deshacer.</div></div>
+        <div class="aviso advertencia"><b>Advertencia</b><div>Acción que puede generar errores en los datos o que no se puede deshacer.</div></div>
     </div>
-    <p style="margin-top:4mm">Los nombres de los botones se escriben así: <span class="boton">Guardar</span>. La ruta del menú, así: <b style="color:#002F7F">Ruta:</b> Bodega <span style="color:#C23D00;font-weight:700">›</span> Kits. Los datos de las capturas son inventados.</p>
+    <p style="margin-top:4mm">Los nombres de los botones se escriben así: <span class="boton">Guardar</span>. La ruta del menú, así: <b style="color:#002F7F">Ruta:</b> Bodega <span style="color:#4A5568;font-weight:700">›</span> Kits. Los datos de las capturas son inventados.</p>
 </section>
 
 <!-- ================= CONTROL DE DOCUMENTO ================= -->
@@ -62,17 +60,17 @@
     <h2>Ficha del documento</h2>
     <div class="ficha">
         <div><span>Título</span>Manual de usuario de SIGLA 2.0</div>
-        <div><span>Código</span><span class="mono" style="font-weight:500;color:#101C33">MM-MAN-[por asignar]</span></div>
+        <div><span>Código</span><span class="mono codigo-doc" style="font-weight:500;color:#101C33">MM-MAN-001</span></div>
         <div><span>Sistema</span>SIGLA 2.0</div>
         <div><span>Versión vigente</span><span class="mono" style="font-weight:500;color:#101C33">1.0</span></div>
-        <div><span>Fecha de emisión</span>[DD/MM/AAAA]</div>
+        <div><span>Fecha de emisión</span>17/12/2026</div>
         <div><span>Clasificación</span>Uso interno</div>
     </div>
     <h2>Historial de versiones</h2>
     <table>
         <thead><tr><th scope="col" style="width:12%">Versión</th><th scope="col" style="width:17%">Fecha</th><th scope="col">Descripción del cambio</th><th scope="col" style="width:17%">Elaboró</th><th scope="col" style="width:17%">Aprobó</th></tr></thead>
         <tbody>
-            <tr><td class="mono">1.0</td><td>[DD/MM/AAAA]</td><td>Emisión inicial del manual</td><td>Área de TI</td><td>Área de TI</td></tr>
+            <tr><td class="mono">1.0</td><td>17/12/2026</td><td>Emisión inicial del manual</td><td>Área de TI</td><td>Área de TI</td></tr>
         </tbody>
     </table>
     <!-- Responsables y nota: solo internos, no salen en los PDF. -->
@@ -108,7 +106,7 @@
     </div>
     <ul class="separador__secciones"></ul>
     <div class="separador__filete"></div>
-    <div class="separador__pie"><span>MM-MAN-[POR ASIGNAR] · V1.0</span><span class="separador__pagina"></span></div>
+    <div class="separador__pie"><span><span class="codigo-doc">MM-MAN-001</span> · V1.0</span><span class="separador__pagina"></span></div>
 </section>
 <section class="capitulo pagina-cap1" id="cap1" data-capitulo="1" data-roles="bodega inspector checkpoint">
     <div class="eyebrow">Capítulo 1</div>
@@ -158,7 +156,7 @@
     </div>
     <ul class="separador__secciones"></ul>
     <div class="separador__filete"></div>
-    <div class="separador__pie"><span>MM-MAN-[POR ASIGNAR] · V1.0</span><span class="separador__pagina"></span></div>
+    <div class="separador__pie"><span><span class="codigo-doc">MM-MAN-001</span> · V1.0</span><span class="separador__pagina"></span></div>
 </section>
 <section class="capitulo pagina-cap2" id="cap2" data-capitulo="2" data-roles="bodega">
     <div class="eyebrow">Capítulo 2</div>
@@ -175,7 +173,7 @@
 <h2 id="s2-2"><span class="n">2.2</span>Aprobar los dispositivos de un lote</h2>
 <p>Un dispositivo solo puede ir a un kit cuando está aprobado. Desde el detalle del anuncio se abre cada lote: arriba se ve cuántos dispositivos hay en cada estado (Inactivo, Disponible, En un kit, Usado) y abajo, la lista de sus series. Con <span class="boton">Registrar aprobación</span> se aprueban los dispositivos revisados, y en <span class="boton">Historial de aprobaciones</span> queda quién aprobó qué y cuándo.</p>
 <figure data-captura="02-lote-detalle"><div class="captura"><img src="capturas/02-lote-detalle.jpg" alt=""></div><figcaption>Detalle de un lote, con sus dispositivos por estado.</figcaption></figure>
-<div class="aviso practica"><b>Buena práctica</b><div>Aprueba los dispositivos apenas los revises: los que siguen Inactivos no se pueden usar para armar kits.</div></div>
+<div class="aviso nota"><b>Nota</b><div>Aprueba los dispositivos apenas los revises: los que siguen Inactivos no se pueden usar para armar kits.</div></div>
 <h2 id="s2-3"><span class="n">2.3</span>Tipos de kit</h2>
 <p class="ruta"><b>Ruta:</b> Bodega <span class="sep">›</span> Tipos de kit</p>
 <p>Un tipo de kit dice qué dispositivos lleva un kit y cuántos de cada tipo, por ejemplo «Kit de seguridad reefer». Se crea con <span class="boton">Nuevo</span>: se escribe el nombre, se elige el tipo de contenedor y se encienden los tipos de dispositivo que lleva.</p>
@@ -219,7 +217,7 @@
     </div>
     <ul class="separador__secciones"></ul>
     <div class="separador__filete"></div>
-    <div class="separador__pie"><span>MM-MAN-[POR ASIGNAR] · V1.0</span><span class="separador__pagina"></span></div>
+    <div class="separador__pie"><span><span class="codigo-doc">MM-MAN-001</span> · V1.0</span><span class="separador__pagina"></span></div>
 </section>
 <section class="capitulo pagina-cap3" id="cap3" data-capitulo="3" data-roles="inspector">
     <div class="eyebrow">Capítulo 3</div>
@@ -253,7 +251,7 @@
 <p class="ruta"><b>Ruta:</b> Inspección <span class="sep">›</span> Certificaciones</p>
 <p>La lista «Asignaciones» muestra cada certificación con su estado y el avance de la inspección interna y la externa. El inspector ve solo las suyas. El botón <span class="boton">Cerrar</span> se activa cuando las dos inspecciones están completas; mientras tanto, la fila dice qué falta.</p>
 <figure data-captura="03-certificaciones-lista"><div class="captura"><img src="capturas/03-certificaciones-lista.jpg" alt=""></div><figcaption>Asignaciones, con el estado y el avance de cada una.</figcaption></figure>
-<div class="aviso critico"><b>Crítico</b><div>Cerrar una certificación instala su candado GPS y deja el kit como Usado. Anular una asignación la deja sin efecto. Hazlo solo cuando estés seguro.</div></div>
+<div class="aviso advertencia"><b>Advertencia</b><div>Cerrar una certificación instala su candado GPS y deja el kit como Usado. Anular una asignación la deja sin efecto. Hazlo solo cuando estés seguro.</div></div>
 <p>El detalle de una certificación muestra los datos de la solicitud (cliente, embarcador, fecha de retiro, nave y viaje), el kit, el candado y las fotos. Una certificación cerrada se descarga en PDF con <span class="boton">Descargar PDF</span>.</p>
 <figure data-captura="03-certificacion-cerrada"><div class="captura"><img src="capturas/03-certificacion-cerrada.jpg" alt=""></div><figcaption>Detalle de una certificación cerrada.</figcaption></figure>
 </section>
@@ -271,7 +269,7 @@
     </div>
     <ul class="separador__secciones"></ul>
     <div class="separador__filete"></div>
-    <div class="separador__pie"><span>MM-MAN-[POR ASIGNAR] · V1.0</span><span class="separador__pagina"></span></div>
+    <div class="separador__pie"><span><span class="codigo-doc">MM-MAN-001</span> · V1.0</span><span class="separador__pagina"></span></div>
 </section>
 <section class="capitulo pagina-cap4" id="cap4" data-capitulo="4" data-roles="checkpoint">
     <div class="eyebrow">Capítulo 4</div>
@@ -306,7 +304,7 @@
     </div>
     <ul class="separador__secciones"></ul>
     <div class="separador__filete"></div>
-    <div class="separador__pie"><span>MM-MAN-[POR ASIGNAR] · V1.0</span><span class="separador__pagina"></span></div>
+    <div class="separador__pie"><span><span class="codigo-doc">MM-MAN-001</span> · V1.0</span><span class="separador__pagina"></span></div>
 </section>
 <section class="capitulo pagina-cap5" id="cap5" data-capitulo="5">
     <div class="eyebrow">Capítulo 5</div>
@@ -318,7 +316,7 @@
 <p>Muestra las asignaciones del período, con un resumen arriba y una fila por asignación: contenedor, estado, naviera, booking y cliente, kit, inspector, inicio y cierre, y duración. Las que pasaron el plazo de certificación de la empresa llevan la etiqueta «Fuera del plazo». Los filtros están en <span class="boton">Filtros</span>: Desde, Hasta, Línea naviera, Inspector, Estado y Nave.</p>
 <figure data-captura="05-reporte-certificaciones"><div class="captura"><img src="capturas/05-reporte-certificaciones.jpg" alt=""></div><figcaption>Reporte de certificaciones.</figcaption></figure>
 <ul class="vinetas"><li><span class="boton">Exportar a Excel</span> descarga las mismas filas y los mismos filtros, de todas las páginas.</li><li><span class="boton">Exportar plantilla GWF</span> descarga el reporte de dispositivos por nave para la naviera: las hojas de certificación, checkpoint y acondicionamiento, agrupadas por nave y viaje.</li></ul>
-<div class="aviso practica"><b>Buena práctica</b><div>Filtra por nave antes de exportar la plantilla GWF: así el archivo trae solo los contenedores de esa nave.</div></div>
+<div class="aviso nota"><b>Nota</b><div>Filtra por nave antes de exportar la plantilla GWF: así el archivo trae solo los contenedores de esa nave.</div></div>
 <h2 id="s5-2" data-roles="bodega"><span class="n">5.2</span>Reporte de despachos de kits</h2>
 <p class="ruta"><b>Ruta:</b> Reportes <span class="sep">›</span> Despachos de kits</p>
 <p>Muestra los despachos de kits del período: número, fecha, trabajador que recibe, kits, naviera y quién despachó, con el PDF de cada despacho. <span class="boton">Exportar a Excel</span> descarga una fila por kit, con su candado GPS y, si ya se certificó, su contenedor.</p>
@@ -338,7 +336,7 @@
     </div>
     <ul class="separador__secciones"></ul>
     <div class="separador__filete"></div>
-    <div class="separador__pie"><span>MM-MAN-[POR ASIGNAR] · V1.0</span><span class="separador__pagina"></span></div>
+    <div class="separador__pie"><span><span class="codigo-doc">MM-MAN-001</span> · V1.0</span><span class="separador__pagina"></span></div>
 </section>
 <section class="capitulo pagina-cap6" id="cap6" data-capitulo="6">
     <div class="eyebrow">Capítulo 6</div>
@@ -382,7 +380,7 @@
     </div>
     <ul class="separador__secciones"></ul>
     <div class="separador__filete"></div>
-    <div class="separador__pie"><span>MM-MAN-[POR ASIGNAR] · V1.0</span><span class="separador__pagina"></span></div>
+    <div class="separador__pie"><span><span class="codigo-doc">MM-MAN-001</span> · V1.0</span><span class="separador__pagina"></span></div>
 </section>
 <section class="capitulo pagina-cap7" id="cap7" data-capitulo="7">
     <div class="eyebrow">Capítulo 7</div>

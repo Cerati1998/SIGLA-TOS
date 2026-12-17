@@ -8,9 +8,9 @@
 // capítulo que el manual del rol no trae pasan a decir «del manual general». Va antes del índice, que se arma con lo
 // que queda.
 window.MANUALES_POR_ROL = {
-    bodega: { nombre: 'Usuario de bodega', bajada: 'Guía del Usuario de bodega: recibir los lotes de dispositivos, armar los kits, despacharlos y consultar sus despachos.' },
-    inspector: { nombre: 'Inspector certificado', bajada: 'Guía del Inspector certificado: consultar la solicitud de retiro, asignar el kit al contenedor e inspeccionarlo.' },
-    checkpoint: { nombre: 'Inspector checkpoint', bajada: 'Guía del Inspector checkpoint: revisar los contenedores certificados antes del embarque.' },
+    bodega: { codigo: 'MM-MAN-001-BOD', nombre: 'Usuario de bodega', bajada: 'Guía del Usuario de bodega: recibir los lotes de dispositivos, armar los kits, despacharlos y consultar sus despachos.' },
+    inspector: { codigo: 'MM-MAN-001-ICE', nombre: 'Inspector certificado', bajada: 'Guía del Inspector certificado: consultar la solicitud de retiro, asignar el kit al contenedor e inspeccionarlo.' },
+    checkpoint: { codigo: 'MM-MAN-001-ICK', nombre: 'Inspector checkpoint', bajada: 'Guía del Inspector checkpoint: revisar los contenedores certificados antes del embarque.' },
 };
 
 (function () {
@@ -105,6 +105,14 @@ window.MANUALES_POR_ROL = {
         bajada.textContent = manual.bajada;
     }
     document.title = `Manual de SIGLA 2.0 · ${manual.nombre}`;
+
+    // 5. El código del documento: el de su rol en la portada, la ficha, los separadores y el pie de cada página.
+    document.querySelectorAll('.codigo-doc').forEach((codigo) => {
+        codigo.textContent = manual.codigo;
+    });
+    const pie = document.createElement('style');
+    pie.textContent = `@page { @bottom-center { content: '${manual.codigo} · V1.0'; } }`;
+    document.head.appendChild(pie);
 })();
 
 (function () {
