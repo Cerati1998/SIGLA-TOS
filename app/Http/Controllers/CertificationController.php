@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Certifications\DescribeCertification;
 use App\Actions\Certifications\ListPendingInspections;
+use App\Actions\Certifications\ZipCertificationPhotos;
 use App\Actions\Checkpoints\DescribeCheckpoint;
 use App\Actions\GpsDevices\DescribeGpsTripReport;
 use App\Actions\GpsDevices\ListGpsTrips;
@@ -16,9 +17,12 @@ use App\Services\GpsTrip;
 use App\Services\PhotoStorage;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Gate;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Throwable;
 
 class CertificationController extends Controller
 {
@@ -87,5 +91,29 @@ class CertificationController extends Controller
         ])
             ->setPaper('a4')
             ->stream(sprintf('Certificación %s.pdf', $certification->container));
+    }
+
+    /**
+     * Download the photos of an assignment in a zip, one folder for each inspection and one for the checkpoint with its
+     * reinspections (T142). An inspector without the permission to see those of all downloads only the ones they
+     * started. Without photos, or when they cannot be read, it goes back to the list with a notice.
+     */
+    public function photos(Certification $certification, ZipCertificationPhotos $zipCertificationPhotos): BinaryFileResponse|RedirectResponse
+    {
+        Gate::authorize('view', $certification);
+
+        try {
+            $path = $zipCertificationPhotos->handle($certification);
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return back()->with('toast', ['icon' => 'error', 'title' => 'No se pudieron descargar las fotos', 'text' => "No se pudieron leer las fotos de {$certification->container}. Intenta de nuevo."]);
+        }
+
+        if ($path === null) {
+            return back()->with('toast', ['icon' => 'warning', 'title' => 'Sin fotos para descargar', 'text' => "{$certification->container} todavía no tiene fotos."]);
+        }
+
+        return response()->download($path, "{$certification->container}-fotos.zip", ['Content-Type' => 'application/zip'])->deleteFileAfterSend();
     }
 }
