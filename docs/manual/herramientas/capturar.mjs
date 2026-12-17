@@ -118,6 +118,7 @@ const CAPTURAS = [
     { nombre: '04-checkpoint-pendientes-telefono', rol: 'checkpoint', vista: TELEFONO, url: '/intranet/checkpoints/pending' },
     { nombre: '04-checkpoint-pendientes', rol: 'checkpoint', vista: ESCRITORIO, url: '/intranet/checkpoints/pending' },
     { nombre: '04-checkpoint-en-proceso-telefono', rol: 'checkpoint', vista: TELEFONO, url: '/intranet/checkpoints/pending', pasos: async (p) => { await p.clic('button[wire\\:click="open(4)"]'); await esperar(2500); await p.calma(); } },
+    { nombre: '04-checkpoint-final-telefono', rol: 'checkpoint', vista: TELEFONO, url: '/intranet/checkpoints/pending', pasos: async (p) => { await p.clic('button[wire\\:click="open(4)"]'); await esperar(2500); await p.js(`(() => { for (const el of document.querySelectorAll('[x-data]')) { const d = Alpine.$data(el); if ('current' in d && typeof d.next === 'function') { for (let i = 0; i < 60; i++) { d.next(); } } } scrollTo(0, 0); })()`); await esperar(800); await p.calma(); } },
     { nombre: '04-checkpoint-en-proceso', rol: 'checkpoint', vista: ESCRITORIO, url: '/intranet/checkpoints/4' },
     { nombre: '04-checkpoints-lista', rol: 'checkpoint', vista: ESCRITORIO, url: '/intranet/checkpoints' },
     { nombre: '04-checkpoint-cerrado', rol: 'checkpoint', vista: ESCRITORIO, url: '/intranet/checkpoints/1' },
