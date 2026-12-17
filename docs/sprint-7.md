@@ -136,14 +136,14 @@ Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24
   Decidido por el usuario el 2026-12-14 («procede con T123», opción A y «confirmado»): se hace, y lo pendiente sale siempre, aunque sea anterior al «Desde», si cumple los demás filtros. Pendiente es, en Asignaciones, lo que no está cerrado ni anulado (o está en reinspección); en Checkpoints, lo que no está cerrado; en Kits, Armando, Armado y Despachado; en Ingreso de lotes, el que tiene algún dispositivo Inactivo. Los despachos no tienen pendientes. Desde y Hasta reemplazan los filtros de un día y de semana. Diseño: «T123 · Filtro Desde y Hasta en las tablas que crecen», página «Plantillas base» del lienzo, aprobado por el usuario el 2026-12-14. (Hecho el 2026-12-14, PR #176.)
 
 ### Pedido del 2026-12-17
-- [ ] **T142** · Descargar las fotos de una asignación en un zip. Pedida por el usuario el 2026-12-17. En la lista de Asignaciones (H20), un botón «Descargar fotos» en las acciones de cada fila, junto a «Ver», baja un zip del contenedor (`MSKU7654321-fotos.zip`) con tres carpetas: «1 Inspección interna», «2 Inspección externa» y «3 Checkpoint». Las fotos de la reinspección (H35) van dentro de «3 Checkpoint». Decisiones del usuario del 2026-12-17: un zip por asignación, no de varias a la vez, y la reinspección dentro de Checkpoint. Suposiciones por confirmar al aprobar el diseño:
+- [x] **T142** · Descargar las fotos de una asignación en un zip. Pedida por el usuario el 2026-12-17. En la lista de Asignaciones (H20), un botón «Descargar fotos» en las acciones de cada fila, junto a «Ver», baja un zip del contenedor (`MSKU7654321-fotos.zip`) con tres carpetas: «1 Inspección interna», «2 Inspección externa» y «3 Checkpoint». Las fotos de la reinspección (H35) van dentro de «3 Checkpoint». Decisiones del usuario del 2026-12-17: un zip por asignación, no de varias a la vez, y la reinspección dentro de Checkpoint. Suposiciones por confirmar al aprobar el diseño:
   - el botón sale en cualquier estado y se desactiva si la asignación no tiene fotos;
   - las fotos vencidas (H43) no van; las de antes de un reemplazo (H38) van, marcadas «(antes del reemplazo)»;
   - cada archivo lleva el número y el nombre de su sección; en Checkpoint van también la foto del contenedor y las extra;
   - permiso propio de H24 (Definition of Done, punto 1.3), dado a los roles que hoy ven Asignaciones, y cada uno baja solo las asignaciones que ve;
   - si no se pueden leer las fotos, un aviso (toast) en la lista.
 
-  Diseño: «T142 · Descargar las fotos de una asignación en un zip», escritorio y móvil, página «E5 · Certificación» del lienzo, para aprobar. Las fotos están en el S3 de SILO; hay que confirmar que el PHP de producción tiene la extensión `zip`. Quién: el usuario con Claude Code. 2 h, con la aprobación del diseño.
+  Diseño: «T142 · Descargar las fotos de una asignación en un zip», escritorio y móvil, página «E5 · Certificación» del lienzo, para aprobar. Las fotos están en el S3 de SILO; hay que confirmar que el PHP de producción tiene la extensión `zip`. Quién: el usuario con Claude Code. 2 h, con la aprobación del diseño. (Hecho el 2026-12-17, PR #182: diseño aprobado ese día, con el botón en azul y, por la rule, las filas con cuatro o más acciones en el menú «Acciones».)
 
 ## Total estimado
 | Bloque | Tareas | Horas |
