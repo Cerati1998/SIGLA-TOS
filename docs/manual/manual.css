@@ -283,6 +283,11 @@ figcaption { font-size: 9pt; line-height: 1.4; color: var(--gris-texto); margin-
 /* Marcas para numerar el índice (ver herramientas/armar-pdf.mjs): no se ven. */
 .marca-pagina { font-size: 1pt; color: transparent; }
 
+/* Lo interno (responsables y nota de la ficha) se ve en pantalla, pero no sale en los PDF. */
+@media print {
+    .solo-interno { display: none; }
+}
+
 /* ---------- En pantalla: las páginas se ven como hojas ---------- */
 
 @media screen {
