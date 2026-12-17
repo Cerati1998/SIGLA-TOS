@@ -234,6 +234,10 @@ figure { margin: 4mm 0; break-inside: avoid; }
 .captura img { display: block; width: 100%; height: auto; }
 figcaption { font-size: 9pt; line-height: 1.4; color: var(--gris-texto); margin-top: 2.6mm; }
 
+/* Dos capturas de escritorio que van en la misma página: un poco más chicas. */
+.dos-capturas { break-inside: avoid; }
+.dos-capturas figure { width: 82%; margin: 3mm auto; }
+
 /* Captura de escritorio con la de teléfono al costado. */
 .par { display: grid; grid-template-columns: 1fr 48mm; gap: 5mm; align-items: start; break-inside: avoid; margin: 4mm 0; }
 .par figure { margin: 0; }
