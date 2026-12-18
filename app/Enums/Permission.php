@@ -80,6 +80,7 @@ enum Permission: string
     case UsersManage = 'users.manage';
     case RolesManage = 'roles.manage';
     case BranchesManage = 'branches.manage';
+    case BranchesSwitch = 'branches.switch';
     case CompanyManage = 'company.manage';
     case DashboardView = 'dashboard.view';
     case ReportsCertificationsView = 'reports.certifications.view';
@@ -163,6 +164,7 @@ enum Permission: string
             self::UsersManage => 'Gestionar usuarios',
             self::RolesManage => 'Gestionar roles',
             self::BranchesManage => 'Gestionar sucursales',
+            self::BranchesSwitch => 'Cambiar de sucursal para trabajar en otra',
             self::CompanyManage => 'Modificar los datos de la empresa, incluida la retención de fotos y el plazo de certificación',
             self::DashboardView => 'Ver el dashboard de Inicio, con sus indicadores y gráficos',
             self::ReportsCertificationsView => 'Consultar y exportar el reporte de certificaciones',
@@ -184,7 +186,7 @@ enum Permission: string
             self::CheckpointsRecord, self::CheckpointsStartReinspection, self::CheckpointsView, self::CheckpointsViewAll => 'Certificación · Checkpoint',
             self::ShippingLinesManage, self::ShippingLinesDeactivate, self::VesselsManage, self::VesselsDeactivate, self::ProvidersManage, self::ProvidersDeactivate, self::ClientsManage, self::ClientsDeactivate, self::ShippersManage, self::ShippersDeactivate, self::WorkersManage, self::WorkersDeactivate, self::YardZonesManage, self::YardZonesDeactivate, self::SecurityDeviceTypesManage, self::SecurityDeviceTypesDeactivate, self::GpsDeviceModelsManage, self::GpsDeviceModelsDeactivate, self::CertificationSectionsManage, self::CertificationSectionsDeactivate, self::ShippingReportSectionsManage, self::ShippingReportSectionsDeactivate, self::CarriersManage, self::CarriersDeactivate, self::VehiclesManage, self::VehiclesDeactivate, self::VehicleBodiesManage, self::VehicleBodiesDeactivate => 'Datos maestros',
             self::DriversViewDocuments, self::WorkersViewDocuments => 'Datos personales',
-            self::UsersManage, self::RolesManage, self::BranchesManage, self::CompanyManage => 'Administración',
+            self::UsersManage, self::RolesManage, self::BranchesManage, self::BranchesSwitch, self::CompanyManage => 'Administración',
             self::DashboardView, self::ReportsCertificationsView, self::ReportsKitDispatchesView => 'Reportes',
         };
     }

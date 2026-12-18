@@ -2,6 +2,7 @@
 
 use App\Enums\Permission;
 use App\Http\Controllers\AvailableGpsDeviceOptionsController;
+use App\Http\Controllers\BranchSessionController;
 use App\Http\Controllers\BulkDispatchController;
 use App\Http\Controllers\CertificationController;
 use App\Http\Controllers\CertificationPhotoController;
@@ -45,6 +46,10 @@ Route::middleware(['auth', 'verified'])->group(function () use ($can) {
     Route::view('company', 'pages.company.edit')->name('company.edit')->middleware($can(Permission::CompanyManage));
 
     Route::view('branches', 'pages.branches.index')->name('branches.index')->middleware($can(Permission::BranchesManage));
+
+    Route::get('branches/choose', [BranchSessionController::class, 'edit'])->name('branches.choose')->middleware($can(Permission::BranchesSwitch));
+
+    Route::post('branches/{branch}/choose', [BranchSessionController::class, 'update'])->name('branches.switch')->middleware($can(Permission::BranchesSwitch));
 
     Route::view('shipping-lines', 'pages.shipping-lines.index')->name('shipping-lines.index')->middleware($can(Permission::ShippingLinesManage, Permission::ShippingLinesDeactivate));
 

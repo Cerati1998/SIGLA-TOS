@@ -28,6 +28,7 @@
                 <div class="flex flex-col gap-0.5 px-3.75 py-2.5 text-sm">
                     <span class="font-medium text-ink">{{ auth()->user()->name }}</span>
                     <span class="text-ink-muted">{{ auth()->user()->roles->first()?->name ?? 'Sin rol' }}</span>
+                    <span class="text-ink-muted">Sucursal: {{ session('branch.name') }}</span>
                 </div>
 
                 <flux:menu.separator />
@@ -36,6 +37,13 @@
                     <x-feather name="user" class="me-2 size-4" />
                     Perfil
                 </flux:menu.item>
+
+                @can(\App\Enums\Permission::BranchesSwitch->value)
+                    <flux:menu.item :href="route('intranet.branches.choose')" wire:navigate>
+                        <x-feather name="repeat" class="me-2 size-4" />
+                        Cambiar sucursal
+                    </flux:menu.item>
+                @endcan
 
                 <flux:menu.separator />
 
