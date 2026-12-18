@@ -3,6 +3,7 @@
 namespace App\Livewire\Forms;
 
 use App\Actions\SecurityDevices\ReceiveSecurityDeviceLots;
+use App\Models\Branch;
 use App\Models\SecurityDeviceAnnouncement;
 use App\Models\SecurityDeviceLot;
 use App\Models\SecurityDeviceType;
@@ -137,8 +138,8 @@ class SecurityDeviceAnnouncementForm extends Form
     }
 
     /**
-     * Save a new announcement with its lots and their devices, all or nothing (H37, criteria 1 to 8). Return null, with
-     * nothing saved, when a field is wrong or a serial number collides.
+     * Save a new announcement with its lots and their devices, all or nothing (H37, criteria 1 to 8), in the branch of
+     * the session (T143). Return null, with nothing saved, when a field is wrong or a serial number collides.
      */
     public function store(ReceiveSecurityDeviceLots $receiveLots, User $user): ?SecurityDeviceAnnouncement
     {
@@ -146,6 +147,7 @@ class SecurityDeviceAnnouncementForm extends Form
         $this->validate();
 
         $announcement = new SecurityDeviceAnnouncement([
+            'branch_id' => Branch::currentId(),
             'shipping_line_id' => (int) $this->shippingLineId,
             'provider_id' => (int) $this->providerId,
             'received_at' => $this->receivedAt,

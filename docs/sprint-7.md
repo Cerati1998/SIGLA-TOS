@@ -145,6 +145,14 @@ Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24
 
   Diseño: «T142 · Descargar las fotos de una asignación en un zip», escritorio y móvil, página «E5 · Certificación» del lienzo, para aprobar. Las fotos están en el S3 de SILO; hay que confirmar que el PHP de producción tiene la extensión `zip`. Quién: el usuario con Claude Code. 2 h, con la aprobación del diseño. (Hecho el 2026-12-17, PR #182: diseño aprobado ese día, con el botón en azul y, por la rule, las filas con cuatro o más acciones en el menú «Acciones».)
 
+### Pedido del 2026-12-18
+- [x] **T143** · Reporte de stock de dispositivos en PDF y Excel. Pedido por el usuario el 2026-12-18, con la referencia «Corte de inventario» de Bummock y el Excel de sellos de `documentation/REPORTES`. En la lista de Anuncios de ingreso de lotes (H37), un botón «Reporte de stock» junto a «Nuevo» con dos opciones: un PDF de existencias por naviera y tipo, con la firma del responsable, y un Excel con el aspecto de la plantilla GWF (H59), con las hojas «Resumen» y «Detalle». Decisiones del usuario del 2026-12-18:
+  - entran los dispositivos Inactivos, Disponibles y En un kit; no entran los Usados, Despachados, Dañados ni Descartados;
+  - el reporte es de la sucursal de la sesión. Como los dispositivos no tenían sucursal, el anuncio de ingreso guarda ahora la sucursal de la sesión y sus lotes y dispositivos la heredan; los anuncios que ya existían toman la sucursal de quien los registró (o la primera, si no tenía). La lista de anuncios muestra solo los de la sucursal de la sesión.
+
+  Suposiciones confirmadas por el usuario el 2026-12-18: se agrupa por naviera y tipo; el detalle va en una sola tabla con filtro; la semana es la ISO (WK51); la firma lleva DNI; sin stock, los archivos salen con la línea «No hay dispositivos en stock en esta sucursal»; permiso propio de H24, dado a los roles que ven los anuncios. Diseño: «T143 · Reporte de stock», escritorio, móvil, PDF y muestra del Excel, página «E2 · Dispositivos de seguridad» del lienzo, aprobado por el usuario el 2026-12-18. Quién: el usuario con Claude Code. 3 h. (Hecho el 2026-12-18, PR #185: probado por el usuario ese día; la rule «Sucursal en los registros operativos» quedó en `.ai/rules/datos.md`.)
+- [ ] **T144** · Sucursal en los registros operativos. Pedido por el usuario el 2026-12-18, al decidir T143: todo registro debe guardar su `branch_id`. Agregar la sucursal de la sesión a las tablas operativas que no la tienen (kits, despachos de kits y a granel, certificaciones, checkpoints, reinspecciones, reportes de viaje GPS, anuncios de nave y las que salgan al revisarlas), con su migración, el alta de cada registro y el filtro de cada lista y reporte. Antes de construir, el usuario decide qué tablas entran, a qué sucursal van los registros que ya existen y si las pantallas cambian; si cambian, su diseño va al lienzo. Quién: el usuario con Claude Code. Horas: por estimar con el usuario.
+
 ## Total estimado
 | Bloque | Tareas | Horas |
 | --- | --- | --- |
@@ -154,7 +162,9 @@ Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24
 | Manual de SIGLA 2.0 (H52) | T120, T121 | 14.5 h |
 | Tablas con Desde y Hasta | T123 | 2 h |
 | Descargar las fotos de una asignación (pedido del 2026-12-17) | T142 | 2 h |
-| **Total** | | **31 h** |
+| Reporte de stock de dispositivos (pedido del 2026-12-18) | T143 | 3 h |
+| Sucursal en los registros operativos (pedido del 2026-12-18) | T144 | por estimar |
+| **Total** | | **28 h, sin T144** |
 
 Capacidad para tareas: unas 28 h, con las 30 h confirmadas. El plan ya no deja margen: pasa la capacidad en unas 3 h (eran 10.5 h de margen; T141 se sumó el 2026-12-14, T121 pasó de 4 h a 8 h y después a 14 h el 2026-12-16, y T142 se sumó el 2026-12-17) para lo que salga de la Review del Sprint 6, de la prueba de los roles en producción y de los pedidos del sprint; lo decide el usuario. Si el plan se atrasa, lo primero que sale es T123, y después la escritura del manual (T121).
 
@@ -179,6 +189,8 @@ El lunes 14 se planifica, se despliega y se hacen los roles y el cron (T139, T11
 | 12 | T121 · H52 · Manual | `docs/H52-manual` o `feature/H52-manual` | `main` | T120; T138 si cubre lo nuevo |
 | 13 | T123 · Tablas con Desde y Hasta | `fix/T123-tablas-desde-hasta` | `main` | decisión del usuario |
 | 14 | T142 · Descargar las fotos de una asignación | `feature/T142-descargar-fotos` | `main` | diseño aprobado |
+| 15 | T143 · Reporte de stock de dispositivos | `feature/T143-reporte-stock` | `main` | diseño aprobado |
+| 16 | T144 · Sucursal en los registros operativos | por definir | `main` | decisión del usuario |
 
 H57, H60, H58, H59 y H61 van en una sola rama y un solo PR, como E11 en el Sprint 6 (propuesta de Claude Code al empezar a construir, el 2026-12-14): tocan la misma asignación (H17) y el mismo reporte, y en ramas separadas chocarían. T134 y T137 se aprueban en el lienzo y quedan anotadas en la rama de este plan.
 

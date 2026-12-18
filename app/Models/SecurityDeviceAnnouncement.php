@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Database\Factories\SecurityDeviceAnnouncementFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,10 +14,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
- * An announcement of the entry of lots (H37): the reception of a dispatch of a provider, for one shipping line, with the
- * lots it brings.
+ * An announcement of the entry of lots (H37): the reception of a dispatch of a provider in a branch (T143), for one
+ * shipping line, with the lots it brings. Its lots and their devices belong to its branch.
  *
  * @property int $id
+ * @property int $branch_id
  * @property int $shipping_line_id
  * @property int $provider_id
  * @property Carbon $received_at
@@ -23,12 +26,13 @@ use Illuminate\Support\Carbon;
  * @property int $created_by
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Branch $branch
  * @property-read ShippingLine $shippingLine
  * @property-read Provider $provider
  * @property-read User $creator
  * @property-read Collection<int, SecurityDeviceLot> $lots
  */
-#[Fillable(['shipping_line_id', 'provider_id', 'received_at', 'dispatch_number', 'created_by'])]
+#[Fillable(['branch_id', 'shipping_line_id', 'provider_id', 'received_at', 'dispatch_number', 'created_by'])]
 class SecurityDeviceAnnouncement extends Model
 {
     /** @use HasFactory<SecurityDeviceAnnouncementFactory> */
@@ -65,6 +69,27 @@ class SecurityDeviceAnnouncement extends Model
     public static function numberFor(int $id): string
     {
         return sprintf('AN-%06d', $id);
+    }
+
+    /**
+     * Keep the announcements received in the given branch (T143).
+     *
+     * @param  Builder<self>  $query
+     */
+    #[Scope]
+    protected function inBranch(Builder $query, int $branchId): void
+    {
+        $query->where('security_device_announcements.branch_id', $branchId);
+    }
+
+    /**
+     * Get the branch where the announcement was received (T143).
+     *
+     * @return BelongsTo<Branch, $this>
+     */
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class)->withTrashed();
     }
 
     /**

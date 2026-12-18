@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * @property int $id
@@ -49,5 +50,14 @@ class Branch extends Model
     public function users(): HasMany
     {
         return $this->hasMany(User::class);
+    }
+
+    /**
+     * Get the id of the branch of the session (T143): the one stored with the company when the user signed in. Before
+     * the session has it, the branch of the signed-in user.
+     */
+    public static function currentId(): int
+    {
+        return (int) (session('branch.id') ?? Auth::user()?->branch_id);
     }
 }

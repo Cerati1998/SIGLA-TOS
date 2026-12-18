@@ -20,6 +20,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\SecurityDeviceAnnouncementController;
 use App\Http\Controllers\SecurityDeviceDiscardPhotoController;
 use App\Http\Controllers\SecurityDeviceLotController;
+use App\Http\Controllers\SecurityDeviceStockReportController;
 use App\Http\Controllers\VesselOptionsController;
 use App\Http\Controllers\WorkerOptionsController;
 use Illuminate\Support\Facades\Route;
@@ -82,6 +83,10 @@ Route::middleware(['auth', 'verified'])->group(function () use ($can) {
     Route::view('security-device-announcements', 'pages.security-device-announcements.index')->name('security-device-announcements.index')->middleware($can(Permission::AnnouncementsView));
 
     Route::view('security-device-announcements/create', 'pages.security-device-announcements.create')->name('security-device-announcements.create')->middleware($can(Permission::AnnouncementsCreate));
+
+    Route::get('security-device-announcements/stock-report/pdf', [SecurityDeviceStockReportController::class, 'pdf'])->name('security-device-announcements.stock-report.pdf')->middleware($can(Permission::AnnouncementsStockReport));
+
+    Route::get('security-device-announcements/stock-report/excel', [SecurityDeviceStockReportController::class, 'excel'])->name('security-device-announcements.stock-report.excel')->middleware($can(Permission::AnnouncementsStockReport));
 
     Route::get('security-device-announcements/{securityDeviceAnnouncement}', [SecurityDeviceAnnouncementController::class, 'show'])->name('security-device-announcements.show')->middleware($can(Permission::AnnouncementsView));
 

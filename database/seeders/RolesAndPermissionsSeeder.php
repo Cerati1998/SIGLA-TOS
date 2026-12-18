@@ -28,6 +28,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 PermissionName::ReportsCertificationsView,
                 PermissionName::ReportsKitDispatchesView,
                 PermissionName::AnnouncementsView,
+                PermissionName::AnnouncementsStockReport,
                 PermissionName::AnnouncementsCreate,
                 PermissionName::AnnouncementsUpdate,
                 PermissionName::LotsApprove,
@@ -100,6 +101,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 PermissionName::ReportsCertificationsView,
                 PermissionName::ReportsKitDispatchesView,
                 PermissionName::AnnouncementsView,
+                PermissionName::AnnouncementsStockReport,
                 PermissionName::AnnouncementsCreate,
                 PermissionName::AnnouncementsUpdate,
                 PermissionName::LotsApprove,
@@ -157,6 +159,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'permissions' => [
                 PermissionName::ReportsKitDispatchesView,
                 PermissionName::AnnouncementsView,
+                PermissionName::AnnouncementsStockReport,
                 PermissionName::AnnouncementsCreate,
                 PermissionName::AnnouncementsUpdate,
                 PermissionName::LotsApprove,
