@@ -41,6 +41,8 @@ const USUARIOS = {
 };
 
 const ESCRITORIO = { ancho: 1440, alto: 900, telefono: false, escala: 1.5 };
+/** Para un modal largo, que no cabe en la altura del escritorio. */
+const ESCRITORIO_ALTO = { ...ESCRITORIO, alto: 1300 };
 const TELEFONO = { ancho: 390, alto: 844, telefono: true, escala: 2 };
 
 const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
@@ -161,7 +163,7 @@ const CAPTURAS = [
         ['carrocerias', '/intranet/vehicle-bodies'],
     ].map(([nombre, url]) => ({ nombre: `06-${nombre}`, rol: 'administrador', vista: ESCRITORIO, url })),
     // Un paso de verificación del checkpoint, con los tipos de dispositivo que verifica (T145).
-    { nombre: '06-seccion-verificacion', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/certification-sections', pasos: async (p) => { await p.js(`[...document.querySelectorAll('tbody tr')].find((f) => f.innerText.includes('Verificación de cintas de evaporadores')).querySelector('button[title="Editar"]').click()`); await esperar(1500); await p.calma(); } },
+    { nombre: '06-seccion-verificacion', rol: 'administrador', vista: ESCRITORIO_ALTO, url: '/intranet/certification-sections', pasos: async (p) => { await p.escribir('input[placeholder="Buscar por nombre"]', 'Verificación de cintas'); await esperar(1500); await p.calma(); await p.clic('tbody tr button[title="Editar"]'); await esperar(1500); await p.calma(); } },
     { nombre: '06-embarcador-nuevo', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/shippers', pasos: abrirNuevo('Nuev') },
 
     // Cap. 7 · Administración

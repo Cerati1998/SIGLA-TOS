@@ -111,7 +111,7 @@ window.MANUALES_POR_ROL = {
         codigo.textContent = manual.codigo;
     });
     const pie = document.createElement('style');
-    pie.textContent = `@page { @bottom-center { content: '${manual.codigo} · V1.0'; } }`;
+    pie.textContent = `@page { @bottom-center { content: '${manual.codigo} · V1.1'; } }`;
     document.head.appendChild(pie);
 })();
 

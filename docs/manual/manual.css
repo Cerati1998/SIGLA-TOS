@@ -56,7 +56,7 @@
     }
     @bottom-center {
         width: 80mm;
-        content: 'MM-MAN-001 · V1.0'; /* manual.js lo cambia en los manuales por rol. */
+        content: 'MM-MAN-001 · V1.1'; /* manual.js lo cambia en los manuales por rol. */
         border-top: 0.26mm solid var(--gris-borde);
         vertical-align: top;
         padding-top: 4mm;
