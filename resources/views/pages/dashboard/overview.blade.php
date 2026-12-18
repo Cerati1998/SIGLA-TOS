@@ -9,13 +9,7 @@
 
 <div x-data="dashboard" class="flex flex-col gap-5.25 max-md:gap-4">
     <div class="flex flex-wrap items-end gap-3" aria-label="Filtros del dashboard">
-        <div class="w-50 max-md:w-full">
-            <flux:select wire:model.live="branchId" label="Sucursal">
-                @foreach ($this->branches as $id => $name)
-                    <flux:select.option :value="$id">{{ $name }}</flux:select.option>
-                @endforeach
-            </flux:select>
-        </div>
+        <p class="w-full text-sm text-ink-muted">Sucursal de la sesión: {{ session('branch.name') }}</p>
         <div class="w-50 max-md:min-w-0 max-md:flex-1">
             <flux:input wire:model.live="from" type="date" label="Desde" />
         </div>

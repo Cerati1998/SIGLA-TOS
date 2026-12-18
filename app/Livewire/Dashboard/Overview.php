@@ -9,51 +9,35 @@ use App\Models\Company;
 use App\Services\Reports\Dashboard;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 /**
- * The dashboard of Inicio (H54): the indicators and the charts of a branch in a period. Changing a filter works them
- * out again in the server (criterion 5).
+ * The dashboard of Inicio (H54): the indicators and the charts of the branch of the session (T144) in a period.
+ * Changing a filter works them out again in the server (criterion 5).
  *
  * @property-read array<string, mixed> $data
- * @property-read array<int, string> $branches
  */
 #[RequiresPermission(Permission::DashboardView)]
 class Overview extends Component
 {
-    public ?int $branchId = null;
-
     public string $from = '';
 
     public string $until = '';
 
     /**
-     * Open on the branch of the user and the last 14 days, today included (criterion 1; assumption 6).
+     * Open on the last 14 days, today included (criterion 1).
      */
     public function mount(): void
     {
         $today = now(config('app.display_timezone'));
 
-        $this->branchId = Auth::user()->branch_id ?? Branch::query()->orderBy('name')->value('id');
         $this->from = $today->copy()->subDays(Dashboard::DEFAULT_DAYS - 1)->toDateString();
         $this->until = $today->toDateString();
     }
 
     /**
-     * Get the active branches, for the filter (assumption 6).
-     *
-     * @return array<int, string>
-     */
-    #[Computed]
-    public function branches(): array
-    {
-        return Branch::query()->orderBy('name')->pluck('name', 'id')->all();
-    }
-
-    /**
-     * Get the indicators and the charts of the chosen branch and period. An empty or mistyped date falls back to the
+     * Get the indicators and the charts of the branch of the session and the chosen period. An empty or mistyped date falls back to the
      * default period, and dates given in the wrong order are swapped.
      *
      * @return array<string, mixed>
@@ -68,7 +52,7 @@ class Overview extends Component
             [$from, $until] = [$until, $from];
         }
 
-        return app(Dashboard::class)->data((int) $this->branchId, $from, $until, Company::certificationTimeLimitMinutes());
+        return app(Dashboard::class)->data(Branch::currentId(), $from, $until, Company::certificationTimeLimitMinutes());
     }
 
     /**
