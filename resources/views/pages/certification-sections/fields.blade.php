@@ -1,4 +1,4 @@
-{{-- Fields shared by the create and edit modals: the section (H11), the security devices it carries (H12) and, for a checkpoint section, what it asks for and the sections it verifies (H33). --}}
+{{-- Fields shared by the create and edit modals: the section (H11), the security devices it carries (H12) and, for a checkpoint section, what it asks for, the sections it verifies (H33) and the device types it limits their series to (T145). --}}
 <div
     x-data="{
         types: @js($deviceTypes),
@@ -15,7 +15,7 @@
             return type.splits && side ? type.name + ' · ' + side : type.name;
         },
         findSection(id) {
-            return this.sections.find((section) => section.id === Number(id)) ?? { name: '', typeLabel: '', carries: '', trashed: false };
+            return this.sections.find((section) => section.id === Number(id)) ?? { name: '', typeLabel: '', carries: '', trashed: false, deviceTypes: [] };
         },
         get isCheckpoint() {
             return $wire.form.type === 'checkpoint';
@@ -28,6 +28,27 @@
         },
         get links() {
             return $wire.form.verifiedSectionIds ?? [];
+        },
+        get typeIds() {
+            return ($wire.form.verifiedDeviceTypeIds ?? []).map(Number);
+        },
+        get verifiableTypes() {
+            const types = [];
+
+            this.links.forEach((id) => {
+                const section = this.findSection(id);
+
+                section.deviceTypes.forEach((type) => {
+                    const found = types.find((each) => each.id === type.id);
+
+                    found ? found.sections.push(section.name) : types.push({ id: type.id, name: type.name, sections: [section.name] });
+                });
+            });
+
+            return types;
+        },
+        get chosenTypeNames() {
+            return this.verifiableTypes.filter((type) => this.typeIds.includes(type.id)).map((type) => type.name);
         },
         get available() {
             const used = this.rows.map((device) => Number(device.id));
@@ -60,6 +81,13 @@
         },
         removeSection(index) {
             $wire.form.verifiedSectionIds.splice(index, 1);
+
+            const carried = this.verifiableTypes.map((type) => type.id);
+
+            $wire.form.verifiedDeviceTypeIds = this.typeIds.filter((id) => carried.includes(id));
+        },
+        toggleType(id) {
+            $wire.form.verifiedDeviceTypeIds = this.typeIds.includes(id) ? this.typeIds.filter((each) => each !== id) : [...this.typeIds, id];
         },
     }"
     class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_17.5rem]"
@@ -122,8 +150,14 @@
             @include('pages.certification-sections.verified-sections')
         </section>
 
+        <section x-show="isVerification" x-cloak class="flex flex-col gap-4" aria-labelledby="{{ $prefix }}-step-device-types">
+            <x-panel.form-step number="4" id="{{ $prefix }}-step-device-types" title="¿Qué tipos de dispositivo verifica?" text="Solo los tipos que llevan las secciones del paso 3. Sin marcar ninguno, verifica todas sus series." />
+
+            @include('pages.certification-sections.verified-device-types')
+        </section>
+
         <section x-show="isVerification" x-cloak class="flex flex-col gap-4" aria-labelledby="{{ $prefix }}-step-reinspection">
-            <x-panel.form-step number="4" id="{{ $prefix }}-step-reinspection" title="¿Una ✗ pide reinspección?" text="Solo para secciones de verificación." />
+            <x-panel.form-step number="5" id="{{ $prefix }}-step-reinspection" title="¿Una ✗ pide reinspección?" text="Solo para secciones de verificación." />
 
             <label for="{{ $prefix }}-skips-reinspection" class="flex cursor-pointer items-start gap-2.5 rounded-card border border-control p-3 has-checked:border-2 has-checked:border-brand has-checked:bg-badge-info lg:ms-10">
                 <input id="{{ $prefix }}-skips-reinspection" type="checkbox" wire:model="form.skipsReinspection" class="mt-1 size-4.5 flex-none accent-brand">

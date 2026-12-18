@@ -28,6 +28,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $deleted_at
  * @property-read Collection<int, SecurityDeviceType> $securityDeviceTypes
  * @property-read Collection<int, CertificationSection> $verifiedSections
+ * @property-read Collection<int, SecurityDeviceType> $verifiedDeviceTypes
  */
 #[Fillable(['name', 'type', 'checkpoint_kind', 'skips_reinspection', 'sort_order'])]
 class CertificationSection extends Model
@@ -90,5 +91,19 @@ class CertificationSection extends Model
             ->orderByRaw('certification_sections.sort_order is null')
             ->orderBy('certification_sections.sort_order')
             ->orderBy('certification_sections.name');
+    }
+
+    /**
+     * Get the security device types whose series a checkpoint section of verification shows, among the ones the
+     * sections it verifies carry (T145). Empty means all of them. Even the deactivated ones: the limit stays until
+     * the admin removes it.
+     *
+     * @return BelongsToMany<SecurityDeviceType, $this>
+     */
+    public function verifiedDeviceTypes(): BelongsToMany
+    {
+        return $this->belongsToMany(SecurityDeviceType::class, 'certification_section_verified_device_types', 'checkpoint_section_id')
+            ->withTrashed()
+            ->orderBy('security_device_types.name');
     }
 }

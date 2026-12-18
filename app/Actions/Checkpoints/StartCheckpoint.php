@@ -71,23 +71,29 @@ class StartCheckpoint
             ->where('type', CertificationSectionType::Checkpoint)
             ->whereNotNull('sort_order')
             ->orderBy('sort_order')
-            ->with('verifiedSections:id')
+            ->with(['verifiedSections:id', 'verifiedDeviceTypes:id'])
             ->get()
             ->values()
             ->toBase();
     }
 
     /**
-     * Get the devices the certification left in the sections a verification section verifies, by serial number. A
-     * linked section deactivated afterwards still shows its series (H33, criterion 8).
+     * Get the devices the certification left in the sections a verification section verifies, by serial number, only
+     * of the device types it verifies when it limits them (T145). A linked section deactivated afterwards still shows
+     * its series (H33, criterion 8).
      *
      * @return Collection<int, SecurityDevice>
      */
     private function seriesToVerify(Certification $certification, CertificationSection $section): Collection
     {
+        $deviceTypeIds = $section->verifiedDeviceTypes->modelKeys();
+
         return $certification->steps()
             ->whereIn('certification_section_id', $section->verifiedSections->modelKeys())
-            ->with('devices')
+            ->with(['devices' => fn ($query) => $query->when(
+                $deviceTypeIds !== [],
+                fn ($query) => $query->whereHas('lot', fn ($lot) => $lot->whereIn('security_device_type_id', $deviceTypeIds)),
+            )])
             ->get()
             ->flatMap->devices
             ->unique('id')

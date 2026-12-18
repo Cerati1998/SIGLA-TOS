@@ -66,6 +66,14 @@ class CertificationSectionForm extends Form
     public array $savedVerifiedSectionIds = [];
 
     /**
+     * The security device types whose series a checkpoint section of verification shows, among the ones the sections
+     * it verifies carry (T145). Empty means all of them.
+     *
+     * @var list<int|string>
+     */
+    public array $verifiedDeviceTypeIds = [];
+
+    /**
      * The security device types the inspector places in the section and how many of each (H12). It can be empty.
      *
      * @var list<array{id: int|string, quantity: int|string}>
@@ -84,6 +92,10 @@ class CertificationSectionForm extends Form
         $this->skipsReinspection = $certificationSection->skips_reinspection;
         $this->savedVerifiedSectionIds = $certificationSection->verifiedSections->modelKeys();
         $this->verifiedSectionIds = array_values($this->savedVerifiedSectionIds);
+        $this->verifiedDeviceTypeIds = array_values(array_intersect(
+            $certificationSection->verifiedDeviceTypes->modelKeys(),
+            $this->carriedDeviceTypeIds(),
+        ));
         $this->savedDeviceTypeIds = $certificationSection->securityDeviceTypes->modelKeys();
         $this->devices = array_values($certificationSection->securityDeviceTypes
             ->map(fn (SecurityDeviceType $deviceType): array => [
@@ -145,7 +157,7 @@ class CertificationSectionForm extends Form
     /**
      * Get the sections a checkpoint section can verify, as the browser needs them to add rows and show their names.
      *
-     * @return list<array{id: int, name: string, type: string, typeLabel: string, carries: string, trashed: bool}>
+     * @return list<array{id: int, name: string, type: string, typeLabel: string, carries: string, trashed: bool, deviceTypes: list<array{id: int, name: string}>}>
      */
     public function verifiableSectionOptions(): array
     {
@@ -157,6 +169,9 @@ class CertificationSectionForm extends Form
                 'typeLabel' => $section->type->label(),
                 'carries' => $this->carriesText($section),
                 'trashed' => $section->trashed(),
+                'deviceTypes' => array_values($section->securityDeviceTypes
+                    ->map(fn (SecurityDeviceType $deviceType): array => ['id' => $deviceType->id, 'name' => $deviceType->name])
+                    ->all()),
             ])
             ->all());
     }
@@ -192,6 +207,8 @@ class CertificationSectionForm extends Form
             'checkpointKind' => [Rule::requiredIf($this->isCheckpoint()), 'nullable', Rule::enum(CheckpointSectionKind::class)],
             'verifiedSectionIds' => [Rule::requiredIf($this->isVerification()), 'array', $this->onlyVerifiableSections(...)],
             'verifiedSectionIds.*' => ['integer', 'distinct'],
+            'verifiedDeviceTypeIds' => ['array', $this->onlyCarriedDeviceTypes(...)],
+            'verifiedDeviceTypeIds.*' => ['integer', 'distinct'],
             'skipsReinspection' => ['boolean'],
             'devices' => ['array', $this->onlyChoosableDevices(...)],
             'devices.*.id' => ['required', 'integer', 'distinct'],
@@ -212,6 +229,7 @@ class CertificationSectionForm extends Form
             'checkpointKind.required' => 'Elige si el paso pide fotos o verifica series.',
             'verifiedSectionIds.required' => 'Elige al menos una sección que este paso verifique.',
             'verifiedSectionIds.*.distinct' => 'Una sección va una sola vez en la verificación.',
+            'verifiedDeviceTypeIds.*.distinct' => 'Un tipo de dispositivo va una sola vez en la verificación.',
             'devices.*.id.distinct' => 'Un tipo de dispositivo va una sola vez en la sección: cambia su cantidad.',
             'devices.*.quantity.required' => 'Escribe una cantidad entera mayor que cero.',
             'devices.*.quantity.integer' => 'Escribe una cantidad entera mayor que cero.',
@@ -232,6 +250,7 @@ class CertificationSectionForm extends Form
             'type' => 'tipo',
             'checkpointKind' => 'qué pide el paso',
             'verifiedSectionIds' => 'secciones que verifica',
+            'verifiedDeviceTypeIds' => 'tipos de dispositivo que verifica',
             'devices' => 'dispositivos',
             'devices.*.id' => 'tipo de dispositivo',
             'devices.*.quantity' => 'cantidad',
@@ -307,6 +326,37 @@ class CertificationSectionForm extends Form
     }
 
     /**
+     * Fail when a device type to verify is not carried by the sections the checkpoint section verifies (T145).
+     */
+    private function onlyCarriedDeviceTypes(string $attribute, mixed $value, Closure $fail): void
+    {
+        if (! $this->isVerification()) {
+            return;
+        }
+
+        $chosenIds = array_map(fn (mixed $id): int => (int) $id, $this->verifiedDeviceTypeIds);
+
+        if (array_diff($chosenIds, $this->carriedDeviceTypeIds()) !== []) {
+            $fail('Elige solo tipos de dispositivo que lleven las secciones que verifica.');
+        }
+    }
+
+    /**
+     * Get the security device types the chosen sections to verify carry.
+     *
+     * @return list<int>
+     */
+    private function carriedDeviceTypeIds(): array
+    {
+        $chosenIds = array_map(fn (mixed $id): int => (int) $id, $this->verifiedSectionIds);
+
+        return array_values(array_unique($this->verifiableSections()
+            ->filter(fn (CertificationSection $section): bool => in_array($section->id, $chosenIds, true))
+            ->flatMap(fn (CertificationSection $section): array => $section->securityDeviceTypes->modelKeys())
+            ->all()));
+    }
+
+    /**
      * Fail when a section that a checkpoint section verifies is turned into a checkpoint section: the link would point
      * to a step of the checkpoint.
      */
@@ -334,14 +384,17 @@ class CertificationSectionForm extends Form
     }
 
     /**
-     * Save what the section carries (H12) and what it verifies (H33). A checkpoint section carries no devices of its
-     * own, and only a verification links sections.
+     * Save what the section carries (H12) and what it verifies (H33), with the device types it limits the series to
+     * (T145). A checkpoint section carries no devices of its own, and only a verification links sections.
      */
     private function syncContents(CertificationSection $certificationSection): void
     {
         $certificationSection->securityDeviceTypes()->sync($this->isCheckpoint() ? [] : $this->pivotRows());
         $certificationSection->verifiedSections()->sync(
             $this->isVerification() ? array_map(fn (mixed $id): int => (int) $id, $this->verifiedSectionIds) : [],
+        );
+        $certificationSection->verifiedDeviceTypes()->sync(
+            $this->isVerification() ? array_map(fn (mixed $id): int => (int) $id, $this->verifiedDeviceTypeIds) : [],
         );
     }
 

@@ -109,6 +109,18 @@ class CheckpointTest extends TestCase
         $this->assertSame(2, $checkpoint->steps()->count());
     }
 
+    public function test_a_verification_limited_to_some_device_types_shows_only_their_series(): void
+    {
+        $certification = $this->certification();
+        $fanTape = SecurityDevice::query()->where('serial_number', 'WXG003')->sole();
+        $verification = CertificationSection::query()->where('name', 'Verificación de cintas de evaporadores')->sole();
+        $verification->verifiedDeviceTypes()->attach($fanTape->lot->security_device_type_id);
+
+        $checkpoint = $this->open($certification);
+
+        $this->assertSame(['WXG003'], $checkpoint->steps[1]->marks->map(fn (CheckpointMark $mark) => $mark->device->serial_number)->all());
+    }
+
     public function test_a_unit_whose_certification_is_not_closed_cannot_be_opened(): void
     {
         $certification = $this->certification(closed: false);
