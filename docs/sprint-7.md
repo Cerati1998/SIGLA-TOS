@@ -159,14 +159,14 @@ Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24
   - el administrador cambia la sucursal de la sesión en «Cambiar sucursal», en el menú del perfil, entre «Perfil» y «Cerrar sesión», con la pantalla de referencia `branches-choose` (permiso propio, solo para el Administrador).
 
   Suposiciones confirmadas por el usuario el 2026-12-18: lo que crea el sistema sin sesión toma la sucursal de su certificación o su candado; el anuncio de nave es único por nave, viaje y sucursal; sin «Agregar sucursal»; al elegir, vuelve a Inicio con un aviso y solo cambia la sesión; al volver a entrar, cada uno vuelve a su sucursal; el menú del perfil muestra a todos la sucursal de la sesión. Diseño: «T144 · Cambiar sucursal» y «T144 · Menú del perfil», página E1 del lienzo, y el dashboard de H54 sin su selector, página E11, aprobados por el usuario el 2026-12-18 («sí, todo entra en este sprint, avancemos»).
-- [ ] **T145** · Dispositivos por sección según la hoja «SECCIONES INTERNAS-EXTERNAS BMK» (`documentation/SEEDERS`). Pedido por el usuario el 2026-12-18: equiparar sus secciones con el catálogo (H33) y darle a cada una los tipos de dispositivo de la columna D de sus hojas INTERNA y EXTERNA, con una migración para las bases que ya existen. Decisiones del usuario del 2026-12-18:
+- [x] **T145** · Dispositivos por sección según la hoja «SECCIONES INTERNAS-EXTERNAS BMK» (`documentation/SEEDERS`). Pedido por el usuario el 2026-12-18: equiparar sus secciones con el catálogo (H33) y darle a cada una los tipos de dispositivo de la columna D de sus hojas INTERNA y EXTERNA, con una migración para las bases que ya existen. Decisiones del usuario del 2026-12-18:
   - «Pared interna» y «Cintas de pared interna» siguen las dos; las 3 cintas van en «Cintas de pared interna»; «DIBUJOS MAPA» se omite; «PRECINTO VACÍO» es el sello plástico;
   - la migración aplica la hoja tal cual: quita lo que las secciones del catálogo llevaban y la hoja no dice;
   - la funda va en «Kit de precintos en piso», así que el reparto del kit ya no la deja fuera (cambia T76);
   - el checkpoint se ajusta: «Verificación de cintas de evaporadores» verifica los dos evaporadores y el ventilador; «Verificación de cinta de puerta» solo la cinta puerta full del kit en piso; «Verificación de sello cable» conserva su nombre y verifica el sello plástico de «Puerta cerrada y panorámica»;
   - cada paso de verificación elige, en el modal de Secciones, qué tipos de dispositivo verifica; sin marcar ninguno, todos.
 
-  Fuera: las cantidades de fotos (columna C) y «GPS retorno». Diseño: «T145 · Tipos que verifica», escritorio y móvil, página E6 del lienzo, aprobado por el usuario el 2026-12-18. Quién: el usuario con Claude Code. 5 h.
+  Fuera: las cantidades de fotos (columna C) y «GPS retorno». Diseño: «T145 · Tipos que verifica», escritorio y móvil, página E6 del lienzo, aprobado por el usuario el 2026-12-18. Quién: el usuario con Claude Code. 5 h. (Hecho el 2026-12-18, PR #187: el usuario rehízo su base con `migrate:fresh --seed` y pidió subirla ese día.)
 
 ## Total estimado
 | Bloque | Tareas | Horas |
