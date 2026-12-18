@@ -42,6 +42,18 @@ class SecurityDevice extends Model
     use HasFactory;
 
     /**
+     * Keep, while someone works in a branch, only the records of that branch (T144): the ones of the announcement of its lot.
+     */
+    protected static function booted(): void
+    {
+        static::addGlobalScope(SecurityDeviceAnnouncement::BRANCH_SCOPE, function (Builder $query): void {
+            if (Branch::currentId() !== 0) {
+                $query->whereHas('lot');
+            }
+        });
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

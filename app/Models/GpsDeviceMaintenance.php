@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\BelongsToBranch;
 use Database\Factories\GpsDeviceMaintenanceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +15,7 @@ use Illuminate\Support\Carbon;
  * dates are days in Lima. It is open until the lock comes back.
  *
  * @property int $id
+ * @property int $branch_id
  * @property int $gps_device_id
  * @property int|null $provider_id
  * @property Carbon $departed_on
@@ -25,16 +27,17 @@ use Illuminate\Support\Carbon;
  * @property int|null $returned_by
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Branch $branch
  * @property-read GpsDevice $gpsDevice
  * @property-read Provider|null $provider
  * @property-read User $departureUser
  * @property-read User|null $returnUser
  */
-#[Fillable(['gps_device_id', 'provider_id', 'departed_on', 'expected_return_on', 'reason', 'departed_by', 'returned_on', 'return_notes', 'returned_by'])]
+#[Fillable(['branch_id', 'gps_device_id', 'provider_id', 'departed_on', 'expected_return_on', 'reason', 'departed_by', 'returned_on', 'return_notes', 'returned_by'])]
 class GpsDeviceMaintenance extends Model
 {
     /** @use HasFactory<GpsDeviceMaintenanceFactory> */
-    use HasFactory;
+    use BelongsToBranch, HasFactory;
 
     /**
      * Get the attributes that should be cast.
@@ -106,5 +109,13 @@ class GpsDeviceMaintenance extends Model
     public static function today(): string
     {
         return now()->timezone(config('app.display_timezone'))->toDateString();
+    }
+
+    /**
+     * Get the branch a new maintenance takes without a session (T144): the branch of its GPS lock.
+     */
+    protected function inheritedBranchId(): ?int
+    {
+        return $this->gpsDevice->branch_id;
     }
 }

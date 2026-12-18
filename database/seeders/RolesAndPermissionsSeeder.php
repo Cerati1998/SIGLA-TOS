@@ -91,6 +91,7 @@ class RolesAndPermissionsSeeder extends Seeder
                 PermissionName::UsersManage,
                 PermissionName::RolesManage,
                 PermissionName::BranchesManage,
+                PermissionName::BranchesSwitch,
                 PermissionName::CompanyManage,
             ],
         ],

@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Models\Certification;
 use App\Models\Checkpoint;
 use App\Models\User;
+use Database\Factories\Concerns\InTheBranchOfTheSession;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -12,6 +13,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class CheckpointFactory extends Factory
 {
+    use InTheBranchOfTheSession;
+
     /**
      * Define the model's default state.
      *
@@ -20,6 +23,7 @@ class CheckpointFactory extends Factory
     public function definition(): array
     {
         return [
+            'branch_id' => fn (): int => $this->branchOfTheSession(),
             'certification_id' => Certification::factory(),
         ];
     }

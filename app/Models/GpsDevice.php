@@ -115,7 +115,7 @@ class GpsDevice extends Model
      */
     public function currentMaintenance(): HasOne
     {
-        return $this->hasOne(GpsDeviceMaintenance::class)->whereNull('returned_on');
+        return $this->hasOne(GpsDeviceMaintenance::class)->withoutGlobalScope(GpsDeviceMaintenance::BRANCH_SCOPE)->whereNull('returned_on');
     }
 
     /**
@@ -145,7 +145,7 @@ class GpsDevice extends Model
      */
     public function maintenances(): HasMany
     {
-        return $this->hasMany(GpsDeviceMaintenance::class);
+        return $this->hasMany(GpsDeviceMaintenance::class)->withoutGlobalScope(GpsDeviceMaintenance::BRANCH_SCOPE);
     }
 
     /**
@@ -182,7 +182,7 @@ class GpsDevice extends Model
      */
     public function removal(): HasOne
     {
-        return $this->hasOne(GpsDeviceMovement::class)->ofMany(['id' => 'max'], fn (Builder $movements) => $movements->where('to_status', GpsDeviceStatus::Removed));
+        return $this->hasOne(GpsDeviceMovement::class)->withoutGlobalScope(GpsDeviceMovement::BRANCH_SCOPE)->ofMany(['id' => 'max'], fn (Builder $movements) => $movements->where('to_status', GpsDeviceStatus::Removed));
     }
 
     /**
@@ -193,7 +193,7 @@ class GpsDevice extends Model
      */
     public function reservation(): HasOne
     {
-        return $this->hasOne(GpsDeviceMovement::class)->ofMany(['id' => 'max'], fn (Builder $movements) => $movements->where('type', GpsDeviceMovementType::Reservation));
+        return $this->hasOne(GpsDeviceMovement::class)->withoutGlobalScope(GpsDeviceMovement::BRANCH_SCOPE)->ofMany(['id' => 'max'], fn (Builder $movements) => $movements->where('type', GpsDeviceMovementType::Reservation));
     }
 
     /**
@@ -203,7 +203,7 @@ class GpsDevice extends Model
      */
     public function reservationMovements(): HasMany
     {
-        return $this->hasMany(GpsDeviceMovement::class)
+        return $this->hasMany(GpsDeviceMovement::class)->withoutGlobalScope(GpsDeviceMovement::BRANCH_SCOPE)
             ->whereIn('type', [GpsDeviceMovementType::Reservation, GpsDeviceMovementType::ReservationRelease])
             ->orderBy('id');
     }

@@ -3,7 +3,6 @@
 namespace App\Livewire\Forms;
 
 use App\Actions\SecurityDevices\ReceiveSecurityDeviceLots;
-use App\Models\Branch;
 use App\Models\SecurityDeviceAnnouncement;
 use App\Models\SecurityDeviceLot;
 use App\Models\SecurityDeviceType;
@@ -147,7 +146,6 @@ class SecurityDeviceAnnouncementForm extends Form
         $this->validate();
 
         $announcement = new SecurityDeviceAnnouncement([
-            'branch_id' => Branch::currentId(),
             'shipping_line_id' => (int) $this->shippingLineId,
             'provider_id' => (int) $this->providerId,
             'received_at' => $this->receivedAt,

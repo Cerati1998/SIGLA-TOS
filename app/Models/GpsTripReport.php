@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\BelongsToBranch;
 use App\Enums\GpsTripReportStatus;
 use App\Services\Monitoring\MonitoringPoint;
 use Database\Factories\GpsTripReportFactory;
@@ -21,6 +22,7 @@ use Illuminate\Support\Carbon;
  * @phpstan-type Draft array{code: string, from: string, positions: list<StoredPoint>, events: list<StoredPoint>}
  *
  * @property int $id
+ * @property int $branch_id
  * @property int $certification_id
  * @property int $gps_device_assignment_id
  * @property int $installation_movement_id
@@ -35,16 +37,17 @@ use Illuminate\Support\Carbon;
  * @property Draft|null $draft
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Branch $branch
  * @property-read Certification $certification
  * @property-read GpsDeviceAssignment $assignment
  * @property-read GpsDeviceMovement $installation
  * @property-read GpsDeviceMovement $removal
  */
-#[Fillable(['certification_id', 'gps_device_assignment_id', 'installation_movement_id', 'removal_movement_id', 'status', 'request_number', 'requested_at', 'fetched_at', 'failure', 'positions', 'events', 'draft'])]
+#[Fillable(['branch_id', 'certification_id', 'gps_device_assignment_id', 'installation_movement_id', 'removal_movement_id', 'status', 'request_number', 'requested_at', 'fetched_at', 'failure', 'positions', 'events', 'draft'])]
 class GpsTripReport extends Model
 {
     /** @use HasFactory<GpsTripReportFactory> */
-    use HasFactory;
+    use BelongsToBranch, HasFactory;
 
     /**
      * After these minutes without progress a request is given up, so that it can be asked again.
@@ -133,5 +136,13 @@ class GpsTripReport extends Model
     public function fail(string $reason): void
     {
         $this->update(['status' => GpsTripReportStatus::Failed, 'failure' => mb_substr($reason, 0, 255), 'draft' => null]);
+    }
+
+    /**
+     * Get the branch a new GPS trip report takes without a session (T144): the branch of its certification.
+     */
+    protected function inheritedBranchId(): ?int
+    {
+        return $this->certification->branch_id;
     }
 }

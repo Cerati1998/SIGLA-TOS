@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\BelongsToBranch;
 use App\Enums\CheckpointStatus;
 use App\Services\StoredPhoto;
 use Carbon\CarbonInterface;
@@ -26,6 +27,7 @@ use Illuminate\Support\Collection as SupportCollection;
  * (H35) and waits for it, not editable, until it is closed; then it verifies the new series.
  *
  * @property int $id
+ * @property int $branch_id
  * @property int $certification_id
  * @property int|null $started_by
  * @property string|null $container_photo_path
@@ -38,6 +40,7 @@ use Illuminate\Support\Collection as SupportCollection;
  * @property int|null $closed_by
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Branch $branch
  * @property-read Certification $certification
  * @property-read User|null $starter
  * @property-read User|null $containerPhotographer
@@ -50,11 +53,11 @@ use Illuminate\Support\Collection as SupportCollection;
  * @property-read Reinspection|null $openReinspection
  * @property-read Reinspection|null $lastReinspection
  */
-#[Fillable(['certification_id', 'started_by', 'observations'])]
+#[Fillable(['branch_id', 'certification_id', 'started_by', 'observations'])]
 class Checkpoint extends Model
 {
     /** @use HasFactory<CheckpointFactory> */
-    use HasFactory;
+    use BelongsToBranch, HasFactory;
 
     /**
      * Get the attributes that should be cast.
@@ -363,5 +366,13 @@ class Checkpoint extends Model
     public function isContainerPhotoPurged(): bool
     {
         return $this->container_photo_purged_at !== null;
+    }
+
+    /**
+     * Get the branch a new checkpoint takes without a session (T144): the branch of its certification.
+     */
+    protected function inheritedBranchId(): ?int
+    {
+        return $this->certification->branch_id;
     }
 }

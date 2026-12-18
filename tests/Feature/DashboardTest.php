@@ -96,17 +96,20 @@ class DashboardTest extends TestCase
         $this->assertSame(100, app(Dashboard::class)->data($branch->id, '2026-12-10', '2026-12-11', 60)['indicators']['withinPercent']);
     }
 
-    public function test_it_opens_on_the_branch_of_the_user_and_the_last_14_days_and_recalculates_with_the_filters(): void
+    public function test_it_opens_on_the_branch_of_the_session_and_the_last_14_days_and_recalculates_with_the_filters(): void
     {
         Carbon::setTestNow('2026-12-11 15:00:00');
         Company::factory()->create(['certification_time_limit_minutes' => 45]);
-        $branch = Branch::factory()->create();
+        $branch = Branch::factory()->create(['name' => 'Depot Callao']);
         $zone = YardZone::factory()->create(['branch_id' => $branch->id]);
-        $this->actingAs(User::factory()->withAllPermissions()->create(['branch_id' => $branch->id]));
+        $this->actingAs(User::factory()->withAllPermissions()->create());
+        session(['branch' => ['id' => $branch->id, 'name' => $branch->name]]);
         Certification::factory()->create(['yard_zone_id' => $zone->id, 'started_at' => '2026-11-20 13:00:00', 'closed_at' => '2026-11-20 13:30:00']);
+        Certification::factory()->create(['branch_id' => Branch::factory()->create()->id, 'started_at' => '2026-11-20 13:00:00', 'closed_at' => '2026-11-20 15:00:00']);
 
         Livewire::test(Overview::class)
-            ->assertSet('branchId', $branch->id)
+            ->assertSeeText('Sucursal de la sesión: Depot Callao')
+            ->assertDontSee('wire:model.live="branchId"', false)
             ->assertSet('from', '2026-11-28')
             ->assertSet('until', '2026-12-11')
             ->assertSeeText('Plazo de 45 min')

@@ -151,7 +151,14 @@ Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24
   - el reporte es de la sucursal de la sesión. Como los dispositivos no tenían sucursal, el anuncio de ingreso guarda ahora la sucursal de la sesión y sus lotes y dispositivos la heredan; los anuncios que ya existían toman la sucursal de quien los registró (o la primera, si no tenía). La lista de anuncios muestra solo los de la sucursal de la sesión.
 
   Suposiciones confirmadas por el usuario el 2026-12-18: se agrupa por naviera y tipo; el detalle va en una sola tabla con filtro; la semana es la ISO (WK51); la firma lleva DNI; sin stock, los archivos salen con la línea «No hay dispositivos en stock en esta sucursal»; permiso propio de H24, dado a los roles que ven los anuncios. Diseño: «T143 · Reporte de stock», escritorio, móvil, PDF y muestra del Excel, página «E2 · Dispositivos de seguridad» del lienzo, aprobado por el usuario el 2026-12-18. Quién: el usuario con Claude Code. 3 h. (Hecho el 2026-12-18, PR #185: probado por el usuario ese día; la rule «Sucursal en los registros operativos» quedó en `.ai/rules/datos.md`.)
-- [ ] **T144** · Sucursal en los registros operativos. Pedido por el usuario el 2026-12-18, al decidir T143: todo registro debe guardar su `branch_id`. Agregar la sucursal de la sesión a las tablas operativas que no la tienen (kits, despachos de kits y a granel, certificaciones, checkpoints, reinspecciones, reportes de viaje GPS, anuncios de nave y las que salgan al revisarlas), con su migración, el alta de cada registro y el filtro de cada lista y reporte. Antes de construir, el usuario decide qué tablas entran, a qué sucursal van los registros que ya existen y si las pantallas cambian; si cambian, su diseño va al lienzo. Quién: el usuario con Claude Code. Horas: por estimar con el usuario.
+- [x] **T144** · Sucursal en los registros operativos. Pedido por el usuario el 2026-12-18, al decidir T143: todo registro debe guardar su `branch_id`. Agregar la sucursal de la sesión a las tablas operativas que no la tienen (kits, despachos de kits y a granel, certificaciones, checkpoints, reinspecciones, reportes de viaje GPS, anuncios de nave y las que salgan al revisarlas), con su migración, el alta de cada registro y el filtro de cada lista y reporte. Antes de construir, el usuario decide qué tablas entran, a qué sucursal van los registros que ya existen y si las pantallas cambian; si cambian, su diseño va al lienzo. Quién: el usuario con Claude Code. 8 h (estimadas con el usuario el 2026-12-18, con «Cambiar sucursal»). (Hecho el 2026-12-18, PR #186: probado por el usuario ese día.)
+  Decisiones del usuario del 2026-12-18:
+  - llevan `branch_id` las raíces (kits, despachos de kits y a granel, certificaciones, checkpoints, reinspecciones, reportes de viaje GPS, mantenimientos y movimientos GPS y anuncios de nave); lo demás la hereda de su raíz, como los lotes y dispositivos de su anuncio en T143;
+  - los registros que ya existían toman la sucursal más cercana (la de su zona de patio, su certificación, su candado o su creador) y, si no hay, la primera;
+  - las listas, los reportes (H55, H56 y GWF), el dashboard (sin su selector) y la búsqueda por serie muestran solo la sucursal de la sesión, y un registro de otra sucursal abierto por URL da 404; Candados GPS sigue con todas las sucursales;
+  - el administrador cambia la sucursal de la sesión en «Cambiar sucursal», en el menú del perfil, entre «Perfil» y «Cerrar sesión», con la pantalla de referencia `branches-choose` (permiso propio, solo para el Administrador).
+
+  Suposiciones confirmadas por el usuario el 2026-12-18: lo que crea el sistema sin sesión toma la sucursal de su certificación o su candado; el anuncio de nave es único por nave, viaje y sucursal; sin «Agregar sucursal»; al elegir, vuelve a Inicio con un aviso y solo cambia la sesión; al volver a entrar, cada uno vuelve a su sucursal; el menú del perfil muestra a todos la sucursal de la sesión. Diseño: «T144 · Cambiar sucursal» y «T144 · Menú del perfil», página E1 del lienzo, y el dashboard de H54 sin su selector, página E11, aprobados por el usuario el 2026-12-18 («sí, todo entra en este sprint, avancemos»).
 
 ## Total estimado
 | Bloque | Tareas | Horas |
@@ -163,10 +170,10 @@ Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24
 | Tablas con Desde y Hasta | T123 | 2 h |
 | Descargar las fotos de una asignación (pedido del 2026-12-17) | T142 | 2 h |
 | Reporte de stock de dispositivos (pedido del 2026-12-18) | T143 | 3 h |
-| Sucursal en los registros operativos (pedido del 2026-12-18) | T144 | por estimar |
-| **Total** | | **28 h, sin T144** |
+| Sucursal en los registros operativos (pedido del 2026-12-18) | T144 | 8 h |
+| **Total** | | **42 h** |
 
-Capacidad para tareas: unas 28 h, con las 30 h confirmadas. El plan ya no deja margen: pasa la capacidad en unas 3 h (eran 10.5 h de margen; T141 se sumó el 2026-12-14, T121 pasó de 4 h a 8 h y después a 14 h el 2026-12-16, y T142 se sumó el 2026-12-17) para lo que salga de la Review del Sprint 6, de la prueba de los roles en producción y de los pedidos del sprint; lo decide el usuario. Si el plan se atrasa, lo primero que sale es T123, y después la escritura del manual (T121).
+Capacidad para tareas: unas 28 h, con las 30 h confirmadas. El plan ya no deja margen: pasa la capacidad en unas 3 h (eran 10.5 h de margen; T141 se sumó el 2026-12-14, T121 pasó de 4 h a 8 h y después a 14 h el 2026-12-16, y T142 se sumó el 2026-12-17) para lo que salga de la Review del Sprint 6, de la prueba de los roles en producción y de los pedidos del sprint; lo decide el usuario. Si el plan se atrasa, lo primero que sale es T123, y después la escritura del manual (T121). El 2026-12-18 el usuario sumó T143 (3 h) y T144 (8 h) a este sprint («todo entra en este sprint»): el plan pasa a 42 h sobre unas 28 h de capacidad, unas 14 h por encima.
 
 ## Orden de trabajo
 Lo que frena el trabajo son el despliegue (T139) y las decisiones de T134, T137, T120 y T123.
@@ -190,7 +197,7 @@ El lunes 14 se planifica, se despliega y se hacen los roles y el cron (T139, T11
 | 13 | T123 · Tablas con Desde y Hasta | `fix/T123-tablas-desde-hasta` | `main` | decisión del usuario |
 | 14 | T142 · Descargar las fotos de una asignación | `feature/T142-descargar-fotos` | `main` | diseño aprobado |
 | 15 | T143 · Reporte de stock de dispositivos | `feature/T143-reporte-stock` | `main` | diseño aprobado |
-| 16 | T144 · Sucursal en los registros operativos | por definir | `main` | decisión del usuario |
+| 16 | T144 · Sucursal en los registros operativos | `feature/T144-sucursal-registros` | `main` | T143 y diseño aprobado |
 
 H57, H60, H58, H59 y H61 van en una sola rama y un solo PR, como E11 en el Sprint 6 (propuesta de Claude Code al empezar a construir, el 2026-12-14): tocan la misma asignación (H17) y el mismo reporte, y en ramas separadas chocarían. T134 y T137 se aprueban en el lienzo y quedan anotadas en la rama de este plan.
 

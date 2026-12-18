@@ -2,10 +2,9 @@
 
 namespace App\Models;
 
+use App\Concerns\BelongsToBranch;
 use Database\Factories\SecurityDeviceAnnouncementFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
-use Illuminate\Database\Eloquent\Attributes\Scope;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -36,7 +35,7 @@ use Illuminate\Support\Carbon;
 class SecurityDeviceAnnouncement extends Model
 {
     /** @use HasFactory<SecurityDeviceAnnouncementFactory> */
-    use HasFactory;
+    use BelongsToBranch, HasFactory;
 
     /**
      * The most devices an announcement can bring, adding up all its lots (H37, criterion 6).
@@ -69,27 +68,6 @@ class SecurityDeviceAnnouncement extends Model
     public static function numberFor(int $id): string
     {
         return sprintf('AN-%06d', $id);
-    }
-
-    /**
-     * Keep the announcements received in the given branch (T143).
-     *
-     * @param  Builder<self>  $query
-     */
-    #[Scope]
-    protected function inBranch(Builder $query, int $branchId): void
-    {
-        $query->where('security_device_announcements.branch_id', $branchId);
-    }
-
-    /**
-     * Get the branch where the announcement was received (T143).
-     *
-     * @return BelongsTo<Branch, $this>
-     */
-    public function branch(): BelongsTo
-    {
-        return $this->belongsTo(Branch::class)->withTrashed();
     }
 
     /**
@@ -130,5 +108,13 @@ class SecurityDeviceAnnouncement extends Model
     public function lots(): HasMany
     {
         return $this->hasMany(SecurityDeviceLot::class)->orderBy('id');
+    }
+
+    /**
+     * Get the branch a new announcement takes without a session (T144): the branch of who entered it.
+     */
+    protected function inheritedBranchId(): ?int
+    {
+        return $this->creator->branch_id;
     }
 }

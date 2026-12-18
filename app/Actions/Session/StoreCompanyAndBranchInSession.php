@@ -17,6 +17,34 @@ class StoreCompanyAndBranchInSession
         /** @var Branch $branch */
         $branch = $user->branch()->withTrashed()->with('company')->firstOrFail();
 
+        $this->store($branch);
+    }
+
+    /**
+     * Make the given branch the branch of the session, for whoever may work in other branches (T144). The branch of the
+     * user does not change: the next sign-in starts again in it.
+     */
+    public function switchTo(Branch $branch): void
+    {
+        $this->store($branch->loadMissing('company'));
+    }
+
+    /**
+     * Refresh the company and the branch in the session of the signed-in user, after one of them was edited, keeping
+     * the branch the user chose to work in (T144).
+     */
+    public function forSignedInUser(): void
+    {
+        if (Auth::user() instanceof User) {
+            $this->store(Branch::query()->withTrashed()->with('company')->findOrFail(Branch::currentId()));
+        }
+    }
+
+    /**
+     * Store the company and the branch in the session.
+     */
+    private function store(Branch $branch): void
+    {
         session([
             'company' => [
                 'id' => $branch->company->id,
@@ -27,17 +55,5 @@ class StoreCompanyAndBranchInSession
                 'name' => $branch->name,
             ],
         ]);
-    }
-
-    /**
-     * Refresh the company and the branch in the session of the signed-in user, after one of them was edited.
-     */
-    public function forSignedInUser(): void
-    {
-        $user = Auth::user();
-
-        if ($user instanceof User) {
-            $this->handle($user);
-        }
     }
 }

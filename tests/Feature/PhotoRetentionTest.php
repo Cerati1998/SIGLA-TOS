@@ -144,12 +144,11 @@ class PhotoRetentionTest extends TestCase
     public function test_a_purged_photo_is_no_longer_served(): void
     {
         Storage::fake('s3');
+        $this->actingAs(User::factory()->withAllPermissions()->create());
         $certificationPhoto = CertificationPhoto::factory()->create(['purged_at' => now()]);
         $checkpointPhoto = CheckpointPhoto::factory()->create(['purged_at' => now()]);
         $device = SecurityDevice::factory()->create(['discard_photo_path' => 'd.jpg', 'discard_thumbnail_path' => 't.jpg', 'discard_photo_purged_at' => now()]);
         Storage::disk('s3')->put($certificationPhoto->path, 'foto');
-
-        $this->actingAs(User::factory()->withAllPermissions()->create());
 
         $this->get(route('intranet.certification-photos.show', $certificationPhoto))->assertNotFound();
         $this->get(route('intranet.certification-photos.thumbnail', $certificationPhoto))->assertNotFound();

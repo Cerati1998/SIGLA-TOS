@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\BelongsToBranch;
 use App\Enums\BulkDispatchReason;
 use App\Enums\CertificationKitDecision;
 use App\Enums\CertificationSectionType;
@@ -29,6 +30,7 @@ use Illuminate\Support\Carbon;
  * closed by hand once both inspections are complete, and it can be reopened with a reason to correct its photos (H19).
  *
  * @property int $id
+ * @property int $branch_id
  * @property GateOutRequestSource $source
  * @property string $gate_out_request_reference
  * @property string $booking
@@ -56,6 +58,7 @@ use Illuminate\Support\Carbon;
  * @property CertificationKitDecision|null $kit_decision
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Branch $branch
  * @property-read ShippingLine $shippingLine
  * @property-read Shipper|null $shipper
  * @property-read VesselCall|null $vesselCall
@@ -77,14 +80,14 @@ use Illuminate\Support\Carbon;
  * @property-read Reinspection|null $openReinspection
  */
 #[Fillable([
-    'source', 'gate_out_request_reference', 'booking', 'container', 'client', 'product', 'pickup_at', 'shipping_line_id', 'shipper_id', 'vessel_call_id', 'carrier_id', 'driver_id', 'tractor_id',
+    'branch_id', 'source', 'gate_out_request_reference', 'booking', 'container', 'client', 'product', 'pickup_at', 'shipping_line_id', 'shipper_id', 'vessel_call_id', 'carrier_id', 'driver_id', 'tractor_id',
     'semi_trailer_id', 'kit_id', 'inspection_sheet_code', 'yard_zone_id', 'certified_by', 'started_at', 'closed_at', 'closed_by',
     'annulled_at', 'annulled_by', 'annulment_reason', 'kit_decision',
 ])]
 class Certification extends Model
 {
     /** @use HasFactory<CertificationFactory> */
-    use HasFactory;
+    use BelongsToBranch, HasFactory;
 
     /**
      * Get the attributes that should be cast.
@@ -502,5 +505,13 @@ class Certification extends Model
             'total' => $steps->count(),
             'done' => $steps->where('current_photos_exists', true)->count(),
         ];
+    }
+
+    /**
+     * Get the branch a new certification takes without a session (T144): the branch of its yard zone.
+     */
+    protected function inheritedBranchId(): ?int
+    {
+        return $this->yardZone->branch_id;
     }
 }

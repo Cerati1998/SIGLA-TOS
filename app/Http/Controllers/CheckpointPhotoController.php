@@ -15,7 +15,7 @@ class CheckpointPhotoController extends Controller
      */
     public function show(CheckpointPhoto $checkpointPhoto, PhotoStorage $photoStorage): StreamedResponse
     {
-        Gate::authorize('viewPhotos', $checkpointPhoto->checkpoint);
+        Gate::authorize('viewPhotos', $checkpointPhoto->checkpoint ?? abort(404));
         abort_if($checkpointPhoto->isPurged(), 404);
 
         return $photoStorage->response($checkpointPhoto->path);
@@ -26,7 +26,7 @@ class CheckpointPhotoController extends Controller
      */
     public function thumbnail(CheckpointPhoto $checkpointPhoto, PhotoStorage $photoStorage): StreamedResponse
     {
-        Gate::authorize('viewPhotos', $checkpointPhoto->checkpoint);
+        Gate::authorize('viewPhotos', $checkpointPhoto->checkpoint ?? abort(404));
         abort_if($checkpointPhoto->isPurged(), 404);
 
         return $photoStorage->response($checkpointPhoto->thumbnail_path);

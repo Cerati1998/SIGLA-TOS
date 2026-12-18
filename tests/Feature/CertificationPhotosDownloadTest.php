@@ -96,7 +96,7 @@ class CertificationPhotosDownloadTest extends TestCase
             ->assertRedirect(route('intranet.certifications.list'))
             ->assertSessionHas('toast', fn (array $toast): bool => $toast['icon'] === 'warning' && $toast['title'] === 'Sin fotos para descargar');
 
-        $viewer = User::factory()->withPermissions(Permission::CertificationsView, Permission::CertificationsViewAll, Permission::CertificationsDownloadPhotos)->create();
+        $viewer = User::factory()->withPermissions(Permission::CertificationsView, Permission::CertificationsViewAll, Permission::CertificationsDownloadPhotos)->create(['branch_id' => $this->inspector->branch_id]);
 
         Livewire::actingAs($viewer)->test(CertificationsTable::class)
             ->assertSeeHtml('title="Descargar fotos: todavía no tiene fotos"')
@@ -119,8 +119,8 @@ class CertificationPhotosDownloadTest extends TestCase
     {
         $certification = $this->certification('MSKU7654321');
         $this->photo($certification->steps()->firstOrFail());
-        $viewer = User::factory()->withPermissions(Permission::CertificationsView, Permission::CertificationsViewAll)->create();
-        $otherInspector = User::factory()->withPermissions(Permission::CertificationsView, Permission::CertificationsDownloadPhotos)->create();
+        $viewer = User::factory()->withPermissions(Permission::CertificationsView, Permission::CertificationsViewAll)->create(['branch_id' => $this->inspector->branch_id]);
+        $otherInspector = User::factory()->withPermissions(Permission::CertificationsView, Permission::CertificationsDownloadPhotos)->create(['branch_id' => $this->inspector->branch_id]);
 
         $this->actingAs($viewer)->get(route('intranet.certifications.photos', $certification))->assertForbidden();
         $this->actingAs($otherInspector)->get(route('intranet.certifications.photos', $certification))->assertForbidden();
@@ -134,7 +134,7 @@ class CertificationPhotosDownloadTest extends TestCase
     {
         $closed = $this->certification('MSKU7654321', closed: true);
         $this->photo($closed->steps()->firstOrFail());
-        $viewer = User::factory()->withPermissions(Permission::CertificationsView, Permission::CertificationsViewAll, Permission::CertificationsDownloadPhotos)->create();
+        $viewer = User::factory()->withPermissions(Permission::CertificationsView, Permission::CertificationsViewAll, Permission::CertificationsDownloadPhotos)->create(['branch_id' => $this->inspector->branch_id]);
 
         Livewire::actingAs($viewer)->test(CertificationsTable::class)
             ->assertSeeHtmlInOrder(['title="Ver"', 'title="Descargar fotos"', 'title="Descargar PDF"'])

@@ -2,11 +2,11 @@
 
 namespace Database\Factories;
 
-use App\Models\Branch;
 use App\Models\Provider;
 use App\Models\SecurityDeviceAnnouncement;
 use App\Models\ShippingLine;
 use App\Models\User;
+use Database\Factories\Concerns\InTheBranchOfTheSession;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -14,21 +14,23 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class SecurityDeviceAnnouncementFactory extends Factory
 {
+    use InTheBranchOfTheSession;
+
     /**
-     * Define the model's default state: the reception of a dispatch, with no lots yet, in the branch of the session
-     * (T143) or, with nobody signed in, in the branch of who entered it.
+     * Define the model's default state: the reception of a dispatch, with no lots yet. It takes its branch when it is
+     * created (T144).
      *
      * @return array<string, mixed>
      */
     public function definition(): array
     {
         return [
+            'branch_id' => fn (): int => $this->branchOfTheSession(),
             'shipping_line_id' => ShippingLine::factory(),
             'provider_id' => Provider::factory(),
             'received_at' => fake()->date(),
             'dispatch_number' => fake()->numerify('T001-######'),
             'created_by' => User::factory(),
-            'branch_id' => fn (array $attributes): int => Branch::currentId() ?: User::query()->findOrFail((int) $attributes['created_by'])->branch_id,
         ];
     }
 }

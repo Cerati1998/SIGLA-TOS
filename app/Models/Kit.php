@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Actions\Kits\AddSecurityDeviceToKit;
+use App\Concerns\BelongsToBranch;
 use App\Enums\KitAssignment;
 use App\Enums\KitStatus;
 use App\Enums\SecurityDeviceKind;
@@ -22,6 +23,7 @@ use Illuminate\Support\Facades\DB;
  * A kit of security devices that the warehouse builds by scanning, in a pouch with its own barcode (H14).
  *
  * @property int $id
+ * @property int $branch_id
  * @property string $pouch_code
  * @property int $kit_type_id
  * @property int $shipping_line_id
@@ -29,6 +31,7 @@ use Illuminate\Support\Facades\DB;
  * @property int $created_by
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Branch $branch
  * @property-read KitType $kitType
  * @property-read ShippingLine $shippingLine
  * @property-read User $creator
@@ -40,11 +43,11 @@ use Illuminate\Support\Facades\DB;
  * @property-read GpsDeviceAssignment|null $activeGpsDeviceAssignment
  * @property-read GpsDeviceAssignment|null $lastGpsDeviceAssignment
  */
-#[Fillable(['pouch_code', 'kit_type_id', 'shipping_line_id', 'status', 'created_by'])]
+#[Fillable(['branch_id', 'pouch_code', 'kit_type_id', 'shipping_line_id', 'status', 'created_by'])]
 class Kit extends Model
 {
     /** @use HasFactory<KitFactory> */
-    use HasFactory;
+    use BelongsToBranch, HasFactory;
 
     /**
      * Get the attributes that should be cast.
@@ -297,5 +300,13 @@ class Kit extends Model
     public function week(): string
     {
         return ($this->created_at ?? now())->timezone('America/Lima')->format('o-\WW');
+    }
+
+    /**
+     * Get the branch a new kit takes without a session (T144): the branch of who assembled it.
+     */
+    protected function inheritedBranchId(): ?int
+    {
+        return $this->creator->branch_id;
     }
 }
