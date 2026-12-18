@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\SecurityDeviceStatus;
 use App\Livewire\SecurityDeviceAnnouncements\CreateForm;
+use App\Models\Branch;
 use App\Models\Provider;
 use App\Models\SecurityDevice;
 use App\Models\SecurityDeviceAnnouncement;
@@ -98,6 +99,19 @@ class SecurityDeviceAnnouncementReceptionTest extends TestCase
         $this->assertTrue($tapeLot->securityDeviceType->is($this->tape));
         $this->assertSame(500, $tapeLot->devices()->count());
         $this->assertSame(700, SecurityDevice::query()->where('status', SecurityDeviceStatus::Inactive)->count());
+    }
+
+    public function test_a_new_announcement_is_received_in_the_branch_of_the_session(): void
+    {
+        $branchOfTheSession = Branch::factory()->create();
+        session(['branch' => ['id' => $branchOfTheSession->id, 'name' => $branchOfTheSession->name]]);
+
+        $this->fillHeader()
+            ->set('form.lots', [$this->lot($this->seal)])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame($branchOfTheSession->id, SecurityDeviceAnnouncement::query()->sole()->branch_id);
     }
 
     public function test_a_correlative_longer_than_the_minimum_of_digits_stays_whole_and_the_suffix_closes_it(): void

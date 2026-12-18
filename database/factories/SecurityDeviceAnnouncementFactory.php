@@ -28,7 +28,7 @@ class SecurityDeviceAnnouncementFactory extends Factory
             'received_at' => fake()->date(),
             'dispatch_number' => fake()->numerify('T001-######'),
             'created_by' => User::factory(),
-            'branch_id' => fn (array $attributes): int => Branch::currentId() ?: User::query()->findOrFail($attributes['created_by'])->branch_id,
+            'branch_id' => fn (array $attributes): int => Branch::currentId() ?: User::query()->findOrFail((int) $attributes['created_by'])->branch_id,
         ];
     }
 }
