@@ -15,6 +15,8 @@ return new class extends Migration
             $table->foreignId('kit_type_id')->constrained();
             $table->foreignId('security_device_type_id')->constrained();
             $table->unsignedSmallInteger('quantity');
+            $table->unsignedSmallInteger('internal_quantity')->nullable();
+            $table->unsignedSmallInteger('external_quantity')->nullable();
 
             $table->primary(['kit_type_id', 'security_device_type_id']);
         });

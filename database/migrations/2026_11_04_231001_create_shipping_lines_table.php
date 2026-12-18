@@ -15,6 +15,8 @@ return new class extends Migration
             $table->id();
             $table->string('code', 20)->unique();
             $table->string('name', 100);
+            $table->string('sigla1_name', 100)->nullable()->unique();
+            $table->string('dispatch_mode', 20)->default('random');
             $table->timestamps();
             $table->softDeletes();
         });

@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('gps_device_maintenances', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('branch_id')->constrained();
             $table->foreignId('gps_device_id')->constrained();
             $table->foreignId('provider_id')->nullable()->constrained();
             $table->date('departed_on');

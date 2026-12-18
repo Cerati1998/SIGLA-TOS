@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('path', 255);
             $table->string('thumbnail_path', 255);
             $table->foreignId('uploaded_by')->constrained('users');
+            $table->timestamp('purged_at')->nullable();
             $table->timestamps();
 
             $table->index(['checkpoint_id', 'checkpoint_step_id', 'created_at'], 'checkpoint_photos_step_index');

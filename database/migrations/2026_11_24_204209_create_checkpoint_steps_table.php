@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('checkpoint_id')->constrained();
             $table->foreignId('certification_section_id')->constrained();
             $table->string('kind', 20);
+            $table->boolean('skips_reinspection')->default(false);
             $table->unsignedSmallInteger('position');
             $table->timestamps();
 

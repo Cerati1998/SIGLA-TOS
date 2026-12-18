@@ -18,6 +18,18 @@ return new class extends Migration
             $table->string('trade_name')->nullable();
             $table->string('address');
             $table->string('ubigeo');
+            $table->string('logo_path')->nullable();
+            $table->string('detraction_account')->nullable();
+            $table->text('invoice_header')->nullable();
+            $table->text('invoice_footer')->nullable();
+            $table->string('sol_user')->nullable();
+            $table->text('sol_pass')->nullable();
+            $table->string('client_id')->nullable();
+            $table->text('client_secret')->nullable();
+            $table->text('certificate')->nullable();
+            $table->boolean('production')->default(false);
+            $table->unsignedSmallInteger('photo_retention_days')->nullable();
+            $table->unsignedSmallInteger('certification_time_limit_minutes')->default(45);
             $table->timestamps();
         });
     }

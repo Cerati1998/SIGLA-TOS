@@ -13,12 +13,13 @@ return new class extends Migration
     {
         Schema::create('vessel_calls', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('branch_id')->constrained();
             $table->foreignId('vessel_id')->constrained('vessels');
             $table->string('voyage', 30);
             $table->date('eta')->nullable()->index();
             $table->timestamps();
 
-            $table->unique(['vessel_id', 'voyage']);
+            $table->unique(['vessel_id', 'voyage', 'branch_id']);
         });
     }
 

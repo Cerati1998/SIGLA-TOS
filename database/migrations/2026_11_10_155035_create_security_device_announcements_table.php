@@ -13,14 +13,12 @@ return new class extends Migration
     {
         Schema::create('security_device_announcements', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('branch_id')->constrained();
             $table->foreignId('shipping_line_id')->constrained();
             $table->foreignId('provider_id')->constrained();
-            $table->foreignId('security_device_type_id')->constrained();
-            $table->string('series_prefix', 20);
-            $table->unsignedTinyInteger('min_digits');
-            $table->unsignedBigInteger('series_start');
-            $table->unsignedBigInteger('series_end');
-            $table->string('series_suffix', 10)->nullable();
+            $table->date('received_at');
+            $table->string('dispatch_number', 50);
+            $table->foreignId('created_by')->constrained('users');
             $table->timestamps();
         });
     }

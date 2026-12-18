@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('reinspections', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('branch_id')->constrained();
             $table->foreignId('checkpoint_id')->constrained();
             $table->foreignId('certification_id')->constrained();
             $table->string('reason', 255);

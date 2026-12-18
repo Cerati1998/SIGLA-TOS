@@ -15,6 +15,9 @@ return new class extends Migration
             $table->id();
             $table->string('name', 100)->unique();
             $table->string('kind', 20);
+            $table->boolean('splits_internal_external')->default(false);
+            $table->boolean('uses_series')->default(true);
+            $table->boolean('requires_lot_approval')->default(true);
             $table->timestamps();
             $table->softDeletes();
         });

@@ -13,11 +13,15 @@ return new class extends Migration
     {
         Schema::create('certification_sections', function (Blueprint $table) {
             $table->id();
-            $table->string('name', 100)->unique();
+            $table->string('name', 100);
             $table->string('type', 20);
+            $table->string('checkpoint_kind', 20)->nullable();
+            $table->boolean('skips_reinspection')->default(false);
             $table->unsignedSmallInteger('sort_order')->nullable()->index();
             $table->timestamps();
             $table->softDeletes();
+
+            $table->unique(['name', 'type']);
         });
     }
 

@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('destination', 20);
             $table->foreignId('kit_id')->nullable()->constrained();
             $table->foreignId('kit_dispatch_id')->nullable()->constrained();
+            $table->unsignedBigInteger('monitoring_asset_id')->nullable();
             $table->timestamp('released_at')->nullable();
             $table->timestamps();
         });
