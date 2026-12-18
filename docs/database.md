@@ -185,6 +185,7 @@ erDiagram
 
 ```mermaid
 erDiagram
+  branches ||--o{ security_device_announcements : "sucursal"
   shipping_lines ||--o{ security_device_announcements : "naviera"
   providers ||--o{ security_device_announcements : "proveedor"
   users ||--o{ security_device_announcements : "ingresó"
@@ -197,6 +198,7 @@ erDiagram
 
   security_device_announcements {
     bigint id PK
+    bigint branch_id FK
     bigint shipping_line_id FK
     bigint provider_id FK
     date received_at
@@ -970,6 +972,7 @@ El anuncio de ingreso de lotes (H37, 2026-11-24): la recepción de una guía de 
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `id` | bigint PK | |
+| `branch_id` | bigint FK → `branches` | Obligatoria. La sucursal de la sesión de quien ingresó el anuncio (T143, 2026-12-18); sus lotes y sus dispositivos son de ella, y la lista de anuncios y el reporte de stock muestran solo los de la sucursal de la sesión. Los anuncios de antes tomaron la sucursal de quien los registró, o la primera si no tenía. |
 | `shipping_line_id` | bigint FK | Naviera activa al ingresar el anuncio. Todos sus lotes son de ella (H37, criterio 1). |
 | `provider_id` | bigint FK | Proveedor activo. |
 | `received_at` | date | Fecha de recepción. ER: `date_reception`. Vino del lote en H37. |
