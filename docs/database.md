@@ -33,7 +33,7 @@ Base de partida: el ER del usuario (`SIGLA2.0.mwb`, 29 tablas), las migraciones 
 - **Nulos:** `NOT NULL` por defecto. Solo es opcional lo que la historia dice que es opcional. El ER traía casi todo nulo: no se respeta.
 - **Estados de proceso** (kit, dispositivo, certificación): columna `status` con un `enum` de PHP en inglés, no `softDeletes`.
 - **Escrituras en varias tablas:** todo o nada, dentro de una transacción.
-- **Compatibilidad:** las migraciones corren desde cero y funcionan en **MariaDB 10.6** (producción cPanel). Nunca se hace ingeniería directa del `.mwb` (su intercalación es de MySQL 8). La intercalación es la de `config/database.php` (`utf8mb4_unicode_ci`).
+- **Compatibilidad:** las migraciones corren desde cero y funcionan en **MariaDB 10.6** (producción cPanel). Nunca se hace ingeniería directa del `.mwb` (su intercalación es de MySQL 8). Desde T146 (2026-12-18) hay **una migración por tabla**, con su forma final, y cada tabla se crea después de las que enlaza. Las tablas con datos iniciales los cargan en su misma migración. La intercalación es la de `config/database.php` (`utf8mb4_unicode_ci`).
 - **Zona horaria:** la app guarda en UTC (`config/app.php`). Lo que depende del calendario local se calcula en `America/Lima`.
 - **Datos personales:** DNI, brevete y número de documento solo los ven los roles que los necesitan; nunca van en URLs ni en logs.
 - **Sucursal (T144, 2026-12-18):** todo registro operativo, de trazabilidad o de inventario guarda la sucursal de la sesión en `branch_id` (rasgo `BelongsToBranch`); los registros que cuelgan de él la heredan sin columna propia (pasos, fotos, ítems; los lotes y los dispositivos, la de su anuncio). Mientras alguien trabaja en una sucursal, solo encuentra los registros de ella. Los maestros y los datos generales no llevan sucursal.
@@ -912,7 +912,7 @@ Los datos de facturación solo se guardan: SIGLA no factura todavía y ningún p
 
 ### 5.6b `vessels` · `en código`
 
-Catálogo de naves (H57, 2026-12-14). Guarda el nombre y, si se conocen, el tipo, el número IMO y el call sign. No lleva naviera, porque una nave puede llevar carga de varias. La asignación (H17) la busca por su nombre o la crea (firstOrCreate) con `VesselCallRegistry`, y reactiva una desactivada. La migración `load_vessel_catalog` carga con `VesselSeeder` las naves de la tabla `naves` de SIGLA 1.0 que pasó el usuario el 2026-12-14, 28 de las 35. El usuario pidió omitir las que no cumplen las reglas del IMO o del call sign: REGAL BAY, MAERSK JALAN, AS CASPRIA, SEABOARD VOYAGER, ST. JOHN y AUTUMN STREAM, con 9 dígitos en el IMO o en el call sign, y VENTA, que no es una nave. Si llegan en una solicitud, la asignación las crea solo con su nombre.
+Catálogo de naves (H57, 2026-12-14). Guarda el nombre y, si se conocen, el tipo, el número IMO y el call sign. No lleva naviera, porque una nave puede llevar carga de varias. La asignación (H17) la busca por su nombre o la crea (firstOrCreate) con `VesselCallRegistry`, y reactiva una desactivada. La migración que crea `vessels` carga con `VesselSeeder` las naves de la tabla `naves` de SIGLA 1.0 que pasó el usuario el 2026-12-14, 28 de las 35. El usuario pidió omitir las que no cumplen las reglas del IMO o del call sign: REGAL BAY, MAERSK JALAN, AS CASPRIA, SEABOARD VOYAGER, ST. JOHN y AUTUMN STREAM, con 9 dígitos en el IMO o en el call sign, y VENTA, que no es una nave. Si llegan en una solicitud, la asignación las crea solo con su nombre.
 
 | Columna | Tipo | Notas |
 | --- | --- | --- |
@@ -1035,7 +1035,7 @@ Un lote se quita de su anuncio, con sus dispositivos, solo si ninguno de ellos c
 | `discard_photo_purged_at` | timestamp (null) | Cuándo se borraron los archivos de la foto del descarte porque venció su plazo (H43). Las rutas se conservan; la pantalla muestra «Foto vencida». Los dispositivos que comparten la foto se marcan juntos. |
 | `timestamps` | | |
 
-El anuncio, sus lotes nuevos y sus dispositivos se guardan en una sola transacción: si una serie ya existe, o dos lotes del anuncio traen la misma, no se guarda nada (H07, criterios 6 y 7; H37, criterios 4 y 5; `ReceiveSecurityDeviceLots`). Se descartó `location` del ER. La migración de H29 pasó a `inactive` los dispositivos que estaban `available`, porque ninguno tenía la aprobación registrada.
+El anuncio, sus lotes nuevos y sus dispositivos se guardan en una sola transacción: si una serie ya existe, o dos lotes del anuncio traen la misma, no se guarda nada (H07, criterios 6 y 7; H37, criterios 4 y 5; `ReceiveSecurityDeviceLots`). Se descartó `location` del ER. Al llegar H29, los dispositivos que estaban `available` pasaron a `inactive`, porque ninguno tenía la aprobación registrada.
 
 ### 5.11b `security_device_lot_approvals` · `en código`
 
@@ -1060,7 +1060,7 @@ Secciones del contenedor que se inspeccionan. ER: `certification_criteria_items`
 | `name` | varchar(100) | UK compuesta con `type`, aunque la sección esté desactivada (H11, criterio 2): una interna y una externa pueden llamarse igual (cambiado el 2026-11-20, T63; antes UK sola). |
 | `type` | varchar(20) | Enum de PHP `CertificationSectionType`: `internal` (Interna), `external` (Externa) o `checkpoint` (Checkpoint, H33). Las puertas no son un tipo (P1). Las certificaciones solo copian las internas y externas. |
 | `checkpoint_kind` | varchar(20) (null) | Enum de PHP `CheckpointSectionKind`, solo en las de checkpoint (H33): `photos` (pide al menos una foto) o `verification` (marca cada serie de las secciones que verifica, sin fotos). Null en las internas y externas. |
-| `skips_reinspection` | boolean, default false | Solo en las de verificación (T93): una serie incorrecta de esta sección no pide reinspección, y el checkpoint se cierra con una observación obligatoria. La migración deja marcada «Verificación de cinta de puerta» (decisión del equipo del 2026-11-27). |
+| `skips_reinspection` | boolean, default false | Solo en las de verificación (T93): una serie incorrecta de esta sección no pide reinspección, y el checkpoint se cierra con una observación obligatoria. El seeder del catálogo deja marcada «Verificación de cinta de puerta» (decisión del equipo del 2026-11-27). |
 | `sort_order` | smallint sin signo (null) | Índice. Posición entre las activas, desde 1: es el orden de los pasos, uno solo para internas, externas y de checkpoint (H33); cada inspección y el checkpoint toman solo las suyas. Una nueva o reactivada va al final; al desactivarla queda en null y las demás se corren. |
 | `timestamps`, `deleted_at` | | Desactivar = `deleted_at`. |
 
@@ -1085,9 +1085,9 @@ Las secciones internas o externas cuyas series muestra un paso de verificación 
 | `checkpoint_section_id` | bigint FK | Sección de checkpoint de verificación (`certification_sections`). PK compuesta con `verified_section_id`: una sección va una sola vez en la verificación. Llaves con nombre corto, por el límite de 64 caracteres de MariaDB. |
 | `verified_section_id` | bigint FK | Sección interna o externa (`certification_sections`). Solo se eligen las activas, pero se conserva una desactivada que el paso ya verificaba, hasta que el admin la quita (H33, criterio 8). Una sección enlazada aquí no se puede cambiar al tipo checkpoint. |
 
-El catálogo acordado (17 internas y 16 externas del documento «Proceso de certificación de contenedores» y 12 de checkpoint del video, con sus enlaces) lo carga la migración `load_certification_section_catalog`, porque el despliegue corre migraciones y no seeders (decisión del usuario del 2026-11-24). Llama a `CertificationSectionCatalogSeeder`, que no duplica una sección con el mismo nombre y tipo, y las pruebas automáticas la saltan.
+El catálogo acordado (17 internas y 16 externas del documento «Proceso de certificación de contenedores» y 12 de checkpoint del video, con sus enlaces) lo carga la migración que crea `certification_section_verifications`, porque el despliegue corre migraciones y no seeders (decisión del usuario del 2026-11-24). Llama a `CertificationSectionCatalogSeeder`, que no duplica una sección con el mismo nombre y tipo, y las pruebas automáticas la saltan.
 
-Desde T145 (2026-12-18) la migración `apply_device_types_by_section_from_bmk_sheet` deja en las secciones del catálogo los dispositivos de la hoja «SECCIONES INTERNAS-EXTERNAS BMK» (columna D de INTERNA y EXTERNA) con `CertificationSectionDeviceSeeder`: reemplaza lo que llevaban, sin tocar las secciones que creó el admin; «Verificación de cintas de evaporadores» verifica los dos evaporadores y el ventilador, y «Verificación de cinta de puerta» solo la cinta puerta full. En una base nueva los tipos de dispositivo todavía no existen al migrar: lo aplica `DatabaseSeeder`, después de crearlos.
+Desde T145 (2026-12-18) `CertificationSectionDeviceSeeder` deja en las secciones del catálogo los dispositivos de la hoja «SECCIONES INTERNAS-EXTERNAS BMK» (columna D de INTERNA y EXTERNA): reemplaza lo que llevaban, sin tocar las secciones que creó el admin; «Verificación de cintas de evaporadores» verifica los dos evaporadores y el ventilador, y «Verificación de cinta de puerta» solo la cinta puerta full. Lo llama `DatabaseSeeder`, después de crear los tipos de dispositivo, porque al migrar todavía no existen.
 
 ### 5.12e `certification_section_verified_device_types` · `en código`
 
@@ -1664,7 +1664,7 @@ Lo que 24HM reportó de un candado en un viaje, de su instalación a su retiro (
 
 ### 5.39 Roles y permisos (`roles`, `permissions` y sus tablas pivote) · `en código`
 
-Las crea `laravel-permission` (H24), con su migración publicada. Los roles y los permisos los carga `RolesAndPermissionsSeeder`, que también llama una migración para que lleguen a producción. Cada usuario tiene un solo rol (decisión del usuario del 2026-12-10).
+Las crea `laravel-permission` (H24), con su migración publicada. Los roles y los permisos los carga `RolesAndPermissionsSeeder`, que también llama la migración que crea sus tablas, para que lleguen a producción. Cada usuario tiene un solo rol (decisión del usuario del 2026-12-10).
 
 | Tabla | Qué guarda |
 | --- | --- |

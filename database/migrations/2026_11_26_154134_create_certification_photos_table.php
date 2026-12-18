@@ -17,6 +17,8 @@ return new class extends Migration
             $table->string('path', 255);
             $table->string('thumbnail_path', 255);
             $table->foreignId('uploaded_by')->constrained('users');
+            $table->foreignId('superseded_by_replacement_id')->nullable()->constrained('security_device_replacements');
+            $table->timestamp('purged_at')->nullable();
             $table->timestamps();
 
             $table->index(['certification_step_id', 'created_at']);

@@ -1,5 +1,7 @@
 <?php
 
+use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -7,7 +9,10 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Run the migrations. The tables of spatie/laravel-permission, with the roles and permissions of H24 loaded with the
+     * deploy, which runs the migrations but not the seeders. The users created by the seeder get the admin role, so
+     * that nobody is left out (decision of the user of 2026-12-10); the other users stay without a role until the
+     * admin gives them one (T119).
      */
     public function up(): void
     {
@@ -119,6 +124,10 @@ return new class extends Migration
         app('cache')
             ->store(config('permission.cache.store') != 'default' ? config('permission.cache.store') : null)
             ->forget(config('permission.cache.key'));
+
+        app(RolesAndPermissionsSeeder::class)->run();
+
+        RolesAndPermissionsSeeder::giveAdminRoleTo(DatabaseSeeder::ADMIN_EMAILS);
     }
 
     /**

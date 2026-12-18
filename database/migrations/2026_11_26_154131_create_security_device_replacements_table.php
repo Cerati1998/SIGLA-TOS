@@ -18,6 +18,7 @@ return new class extends Migration
             $table->foreignId('removed_device_id')->constrained('security_devices');
             $table->foreignId('installed_device_id')->unique()->constrained('security_devices');
             $table->foreignId('bulk_dispatch_id')->constrained();
+            $table->foreignId('reinspection_id')->nullable()->constrained();
             $table->string('reason', 255);
             $table->foreignId('replaced_by')->constrained('users');
             $table->timestamps();

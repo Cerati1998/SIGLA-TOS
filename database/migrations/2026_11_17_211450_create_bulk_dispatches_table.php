@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('bulk_dispatches', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('branch_id')->constrained();
             $table->foreignId('receiver_id')->constrained('workers');
             $table->foreignId('created_by')->constrained('users');
             $table->string('reason', 20);

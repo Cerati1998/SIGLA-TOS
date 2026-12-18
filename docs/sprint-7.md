@@ -167,6 +167,7 @@ Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24
   - cada paso de verificación elige, en el modal de Secciones, qué tipos de dispositivo verifica; sin marcar ninguno, todos.
 
   Fuera: las cantidades de fotos (columna C) y «GPS retorno». Diseño: «T145 · Tipos que verifica», escritorio y móvil, página E6 del lienzo, aprobado por el usuario el 2026-12-18. Quién: el usuario con Claude Code. 5 h. (Hecho el 2026-12-18, PR #187: el usuario rehízo su base con `migrate:fresh --seed` y pidió subirla ese día.)
+- [x] **T146** · Consolidar las migraciones. Pedido por el usuario el 2026-12-18: había 107 migraciones y muchas cambiaban las mismas tablas. Cada tabla queda con una sola migración de creación, con su forma final; las que cambiaban tablas, pasaban datos de un formato viejo o daban permisos se quitan, y los datos iniciales (roles y permisos, catálogo de secciones y naves) se cargan en la migración de su tabla. Decisiones del usuario del 2026-12-18: se funde todo en las migraciones de creación, aunque cambien de nombre o de orden, porque la app todavía no está lanzada; producción y la base del colega se rehacen con `migrate:fresh --seed`. Fuera: cambiar columnas, tipos o reglas. Sin pantallas, sin diseño en el lienzo. Quién: el usuario con Claude Code. 4 h. (Hecho el 2026-12-18, PR #188: el usuario rehízo su base con `migrate:fresh --seed`, la probó ese día y la llevó a producción.)
 
 ## Total estimado
 | Bloque | Tareas | Horas |
@@ -180,9 +181,10 @@ Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24
 | Reporte de stock de dispositivos (pedido del 2026-12-18) | T143 | 3 h |
 | Sucursal en los registros operativos (pedido del 2026-12-18) | T144 | 8 h |
 | Dispositivos por sección según la hoja BMK (pedido del 2026-12-18) | T145 | 5 h |
-| **Total** | | **47 h** |
+| Consolidar las migraciones (pedido del 2026-12-18) | T146 | 4 h |
+| **Total** | | **51 h** |
 
-Capacidad para tareas: unas 28 h, con las 30 h confirmadas. El plan ya no deja margen: pasa la capacidad en unas 3 h (eran 10.5 h de margen; T141 se sumó el 2026-12-14, T121 pasó de 4 h a 8 h y después a 14 h el 2026-12-16, y T142 se sumó el 2026-12-17) para lo que salga de la Review del Sprint 6, de la prueba de los roles en producción y de los pedidos del sprint; lo decide el usuario. Si el plan se atrasa, lo primero que sale es T123, y después la escritura del manual (T121). El 2026-12-18 el usuario sumó T143 (3 h) y T144 (8 h) a este sprint («todo entra en este sprint»): el plan pasa a 42 h sobre unas 28 h de capacidad, unas 14 h por encima. Ese mismo día sumó T145 (5 h): 47 h, unas 19 h por encima.
+Capacidad para tareas: unas 28 h, con las 30 h confirmadas. El plan ya no deja margen: pasa la capacidad en unas 3 h (eran 10.5 h de margen; T141 se sumó el 2026-12-14, T121 pasó de 4 h a 8 h y después a 14 h el 2026-12-16, y T142 se sumó el 2026-12-17) para lo que salga de la Review del Sprint 6, de la prueba de los roles en producción y de los pedidos del sprint; lo decide el usuario. Si el plan se atrasa, lo primero que sale es T123, y después la escritura del manual (T121). El 2026-12-18 el usuario sumó T143 (3 h) y T144 (8 h) a este sprint («todo entra en este sprint»): el plan pasa a 42 h sobre unas 28 h de capacidad, unas 14 h por encima. Ese mismo día sumó T145 (5 h) y T146 (4 h), como última tarea del sprint: 51 h, unas 23 h por encima.
 
 ## Orden de trabajo
 Lo que frena el trabajo son el despliegue (T139) y las decisiones de T134, T137, T120 y T123.
@@ -208,6 +210,7 @@ El lunes 14 se planifica, se despliega y se hacen los roles y el cron (T139, T11
 | 15 | T143 · Reporte de stock de dispositivos | `feature/T143-reporte-stock` | `main` | diseño aprobado |
 | 16 | T144 · Sucursal en los registros operativos | `feature/T144-sucursal-registros` | `main` | T143 y diseño aprobado |
 | 17 | T145 · Dispositivos por sección según la hoja BMK | `feature/T145-secciones-dispositivos` | `main` | T144 y diseño aprobado |
+| 18 | T146 · Consolidar las migraciones | `refactor/T146-consolidar-migraciones` | `main` | T145 |
 
 H57, H60, H58, H59 y H61 van en una sola rama y un solo PR, como E11 en el Sprint 6 (propuesta de Claude Code al empezar a construir, el 2026-12-14): tocan la misma asignación (H17) y el mismo reporte, y en ramas separadas chocarían. T134 y T137 se aprueban en el lienzo y quedan anotadas en la rama de este plan.
 

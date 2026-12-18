@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('gps_trip_reports', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('branch_id')->constrained();
             $table->foreignId('certification_id')->constrained();
             $table->foreignId('gps_device_assignment_id')->constrained();
             $table->foreignId('installation_movement_id')->constrained('gps_device_movements');

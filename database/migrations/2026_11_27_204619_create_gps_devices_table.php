@@ -23,6 +23,14 @@ return new class extends Migration
             $table->string('notes', 500)->nullable();
             $table->string('photo_path', 255)->nullable();
             $table->string('thumbnail_path', 255)->nullable();
+            $table->timestamp('last_reported_at')->nullable();
+            $table->decimal('last_latitude', 10, 7)->nullable();
+            $table->decimal('last_longitude', 10, 7)->nullable();
+            $table->string('last_address', 255)->nullable();
+            $table->string('service_status', 10)->nullable();
+            $table->string('operational_status', 10)->nullable();
+            $table->decimal('supply_voltage', 5, 2)->nullable();
+            $table->timestamp('last_checked_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

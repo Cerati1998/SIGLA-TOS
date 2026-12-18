@@ -15,6 +15,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('checkpoint_step_id')->constrained();
             $table->foreignId('security_device_id')->constrained();
+            $table->foreignId('reinspection_id')->nullable()->constrained();
+            $table->foreignId('superseded_by_reinspection_id')->nullable()->constrained('reinspections');
             $table->boolean('is_correct')->nullable();
             $table->foreignId('marked_by')->nullable()->constrained('users');
             $table->timestamp('marked_at')->nullable();

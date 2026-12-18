@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('kits', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('branch_id')->constrained();
             $table->string('pouch_code', 50)->unique();
             $table->foreignId('kit_type_id')->constrained();
             $table->foreignId('shipping_line_id')->constrained();

@@ -4,15 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Branch;
 use App\Models\Company;
-use App\Models\Identity;
 use App\Models\User;
 use Database\Seeders\BranchSeeder;
 use Database\Seeders\CompanySeeder;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\IdentitySeeder;
-use Illuminate\Database\Migrations\Migration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class IdentitiesAndBranchesTest extends TestCase
@@ -80,53 +77,5 @@ class IdentitiesAndBranchesTest extends TestCase
 
         $this->assertSame('DNI', $user->identity?->description);
         $this->assertSame('Depot Paita - Macromar', $user->branch?->name);
-    }
-
-    public function test_the_migration_fills_the_users_that_already_exist(): void
-    {
-        $migration = $this->documentAndBranchMigration();
-        $migration->down();
-
-        $activeId = $this->insertUserWithoutDocument('activa@example.com');
-        $deactivatedId = $this->insertUserWithoutDocument('inactiva@example.com', now());
-
-        $migration->up();
-
-        $mainBranch = Branch::query()->where('code', BranchSeeder::MAIN_BRANCH_CODE)->firstOrFail();
-
-        foreach ([$activeId, $deactivatedId] as $userId) {
-            $this->assertDatabaseHas('users', [
-                'id' => $userId,
-                'identity_id' => '-',
-                'document_number' => (string) $userId,
-                'branch_id' => $mainBranch->id,
-            ]);
-        }
-    }
-
-    public function test_the_migration_does_not_load_the_catalogs_when_there_are_no_users(): void
-    {
-        $migration = $this->documentAndBranchMigration();
-        $migration->down();
-        $migration->up();
-
-        $this->assertSame(0, Identity::query()->count());
-        $this->assertSame(0, Company::query()->count());
-        $this->assertSame(0, Branch::query()->count());
-    }
-
-    private function documentAndBranchMigration(): Migration
-    {
-        return require database_path('migrations/2026_11_04_163353_add_document_and_branch_to_users_table.php');
-    }
-
-    private function insertUserWithoutDocument(string $email, mixed $deletedAt = null): int
-    {
-        return DB::table('users')->insertGetId([
-            'name' => 'Usuaria Previa',
-            'email' => $email,
-            'password' => 'secret',
-            'deleted_at' => $deletedAt,
-        ]);
     }
 }
