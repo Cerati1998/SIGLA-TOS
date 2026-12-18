@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Manual de usuario · SIGLA 2.0</title>
+<link rel="stylesheet" href="manual.css">
+</head>
+<body>
+<main class="documento">
+
+<!-- ================= PORTADA ================= -->
+<section class="portada">
+    <div class="portada__banda">
+        <svg class="portada__trama" viewBox="0 0 794 780" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#D6DDF0" stroke-opacity="0.13" stroke-width="7"><circle cx="600" cy="370" r="400"/><ellipse cx="600" cy="370" rx="250" ry="400"/><ellipse cx="600" cy="370" rx="110" ry="400"/><path d="M200 370 H1000"/><path d="M600 -30 V770"/><ellipse cx="600" cy="370" rx="400" ry="230"/></g></svg>
+        <div class="portada__logo"><img src="logo-grupo-macromar.png" alt="Logotipo Grupo Macromar"></div>
+        <div class="portada__marca">DOCUMENTO OFICIAL<br>USO INTERNO</div>
+        <div class="portada__texto">
+            <div class="cejilla">MANUAL DE USUARIO</div>
+            <h1>Manual de usuario de SIGLA 2.0</h1>
+            <div class="portada__bajada">Guía de operación para la bodega, la certificación y el checkpoint de los contenedores, sus reportes y su administración.</div>
+            <div class="sistema"><span>SISTEMA</span><strong>SIGLA 2.0</strong></div>
+        </div>
+    </div>
+    <div class="portada__filete"></div>
+    <div class="portada__datos">
+        <div class="dato"><span>CÓDIGO DEL DOCUMENTO</span><strong class="mono codigo-doc">MM-MAN-001</strong></div>
+        <div class="dato"><span>VERSIÓN</span><strong class="mono">1.0</strong></div>
+        <div class="dato"><span>FECHA DE EMISIÓN</span><strong>17/12/2026</strong></div>
+        <div class="dato"><span>ÁREA RESPONSABLE</span><strong>Área de TI</strong></div>
+    </div>
+    <div class="portada__pie"><span>GRUPO MACROMAR · SOLUCIONES INTEGRALES EN LOGÍSTICA</span><span>Prohibida su reproducción sin autorización</span></div>
+</section>
+
+<!-- ================= PRESENTACIÓN ================= -->
+<section class="preliminar pagina-presentacion">
+    <div class="eyebrow">Sección preliminar</div>
+    <h1>Presentación del documento</h1>
+    <div class="filete"></div>
+    <p>Este manual forma parte de la documentación oficial de Grupo Macromar. Explica cómo se usa SIGLA 2.0 para recibir y armar los dispositivos de seguridad en la bodega, certificar los contenedores, hacer el checkpoint, consultar los reportes y mantener los datos maestros.</p>
+    <p>Todos los manuales de la organización comparten la misma estructura, de modo que quien aprende a usar uno sabe dónde encontrar la información en cualquier otro.</p>
+    <div class="objetivos">
+        <div><b>OBJETIVO</b><span>Describir cómo se usa SIGLA 2.0 en cada proceso, paso a paso.</span></div>
+        <div><b>ALCANCE</b><span>Todas las sedes y áreas de Grupo Macromar que usan SIGLA 2.0.</span></div>
+        <div><b>DIRIGIDO A</b><span>Administradores, supervisores, usuarios de bodega e inspectores.</span></div>
+    </div>
+    <h2>Cómo leer este manual</h2>
+    <p>Cada capítulo empieza diciendo qué roles lo usan. Si un capítulo no es de tu rol, puedes saltarlo: lo que no puedes usar tampoco aparece en tu menú. Los avisos destacados tienen dos niveles:</p>
+    <div class="avisos">
+        <div class="aviso nota"><b>Nota</b><div>Información útil que complementa el paso.</div></div>
+        <div class="aviso advertencia"><b>Advertencia</b><div>Acción que puede generar errores en los datos o que no se puede deshacer.</div></div>
+    </div>
+    <p style="margin-top:4mm">Los nombres de los botones se escriben así: <span class="boton">Guardar</span>. La ruta del menú, así: <b style="color:#002F7F">Ruta:</b> Bodega <span style="color:#4A5568;font-weight:700">›</span> Kits. Los datos de las capturas son inventados.</p>
+</section>
+
+<!-- ================= CONTROL DE DOCUMENTO ================= -->
+<section class="preliminar pagina-control">
+    <div class="eyebrow">Sección preliminar</div>
+    <h1>Control de versiones y documentación</h1>
+    <div class="filete"></div>
+    <h2>Ficha del documento</h2>
+    <div class="ficha">
+        <div><span>Título</span>Manual de usuario de SIGLA 2.0</div>
+        <div><span>Código</span><span class="mono codigo-doc" style="font-weight:500;color:#101C33">MM-MAN-001</span></div>
+        <div><span>Sistema</span>SIGLA 2.0</div>
+        <div><span>Versión vigente</span><span class="mono" style="font-weight:500;color:#101C33">1.0</span></div>
+        <div><span>Fecha de emisión</span>17/12/2026</div>
+        <div><span>Clasificación</span>Uso interno</div>
+    </div>
+    <h2>Historial de versiones</h2>
+    <table>
+        <thead><tr><th scope="col" style="width:12%">Versión</th><th scope="col" style="width:17%">Fecha</th><th scope="col">Descripción del cambio</th><th scope="col" style="width:17%">Elaboró</th><th scope="col" style="width:17%">Aprobó</th></tr></thead>
+        <tbody>
+            <tr><td class="mono">1.0</td><td>17/12/2026</td><td>Emisión inicial del manual</td><td>Área de TI</td><td>Área de TI</td></tr>
+        </tbody>
+    </table>
+    <!-- Responsables y nota: solo internos, no salen en los PDF. -->
+    <div class="solo-interno">
+    <h2>Responsables</h2>
+    <div class="firmas">
+        <div><b>ELABORÓ</b><div><span>Área de TI</span><span>Cargo</span><span class="firma">Firma</span><span>Fecha</span></div></div>
+        <div><b>REVISÓ</b><div><span>Área de TI</span><span>Cargo</span><span class="firma">Firma</span><span>Fecha</span></div></div>
+        <div><b>APROBÓ</b><div><span>Área de TI</span><span>Cargo</span><span class="firma">Firma</span><span>Fecha</span></div></div>
+    </div>
+    <div class="aviso nota"><b>Nota</b><div>Solo la versión vigente publicada en el repositorio documental tiene validez. Las copias impresas son documentos no controlados.</div></div>
+    </div>
+</section>
+
+<!-- ================= ÍNDICE ================= -->
+<section class="preliminar pagina-indice">
+    <div class="eyebrow">Sección preliminar</div>
+    <h1>Índice</h1>
+    <div class="filete"></div>
+    <ul class="indice" id="indice"></ul>
+</section>
+
+<!-- ================= CAPÍTULO 1 ================= -->
+<section class="separador" data-capitulo="1">
+    <svg class="separador__trama" viewBox="0 0 794 1123" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#D6DDF0" stroke-opacity="0.12" stroke-width="8"><circle cx="760" cy="880" r="520"/><ellipse cx="760" cy="880" rx="330" ry="520"/><ellipse cx="760" cy="880" rx="140" ry="520"/><path d="M240 880 H1280"/><path d="M760 360 V1400"/><ellipse cx="760" cy="880" rx="520" ry="290"/></g></svg>
+    <div class="separador__logo"><img src="logo-grupo-macromar.png" alt="Logotipo Grupo Macromar"></div>
+    <div class="separador__marca">SIGLA 2.0<br>MANUAL DE USUARIO</div>
+    <div class="separador__texto">
+        <div class="cejilla">CAPÍTULO</div>
+        <div class="separador__numero">01</div>
+        <h1>Primeros pasos</h1>
+        <div class="separador__bajada">Cómo entrar a SIGLA 2.0, moverse por el menú y qué ve cada rol.</div>
+    </div>
+    <ul class="separador__secciones"></ul>
+    <div class="separador__filete"></div>
+    <div class="separador__pie"><span><span class="codigo-doc">MM-MAN-001</span> · V1.0</span><span class="separador__pagina"></span></div>
+</section>
+<section class="capitulo pagina-cap1" id="cap1" data-capitulo="1" data-roles="bodega inspector checkpoint">
+    <div class="eyebrow">Capítulo 1</div>
+    <h1 class="capitulo-titulo">Primeros pasos</h1>
+    <div class="filete"></div>
+    <div class="lo-usan"><span>Lo usan:</span><span class="rol">Todos los roles</span></div>
+<p>SIGLA 2.0 controla los dispositivos de seguridad de los contenedores: desde que llegan a la bodega en lotes hasta que se instalan en un contenedor certificado y se revisan en el checkpoint. Este capítulo explica lo que es común a todos los usuarios.</p>
+<h2 id="s1-1"><span class="n">1.1</span>El recorrido de un dispositivo</h2>
+<p>Cada capítulo de este manual cubre una parte del recorrido. Esta figura muestra el orden y quién hace cada parte:</p>
+<div class="flujo"><div class="flujo__paso"><div class="flujo__quien">Bodega</div><div class="flujo__caja">Recibir los lotes<small>Anuncio de ingreso de lotes y aprobación de los dispositivos · capítulo 2</small></div></div><div class="flujo__flecha"></div><div class="flujo__paso"><div class="flujo__quien">Bodega</div><div class="flujo__caja">Armar y despachar los kits<small>Cada kit sale con su candado GPS hacia un trabajador · capítulo 2</small></div></div><div class="flujo__flecha"></div><div class="flujo__paso"><div class="flujo__quien">Inspector</div><div class="flujo__caja">Asignar el kit al contenedor<small>Con la solicitud de retiro de SIGLA 1.0 · capítulo 3</small></div></div><div class="flujo__flecha"></div><div class="flujo__paso"><div class="flujo__quien">Inspector</div><div class="flujo__caja">Inspección interna y externa<small>Fotos de cada sección y cierre de la certificación · capítulo 3</small></div></div><div class="flujo__flecha"></div><div class="flujo__paso"><div class="flujo__quien">Checkpoint</div><div class="flujo__caja">Checkpoint<small>Revisión de las series antes del embarque · capítulo 4</small></div></div><div class="flujo__flecha"></div><div class="flujo__paso"><div class="flujo__quien">Supervisión</div><div class="flujo__caja">Reportes<small>Certificaciones, despachos y reporte por nave · capítulo 5</small></div></div></div>
+<h2 id="s1-2"><span class="n">1.2</span>Iniciar sesión</h2>
+<p class="ruta"><b>Ruta:</b> Dirección de SIGLA 2.0 en el navegador</p>
+<ol class="pasos"><li><div><b>Abre SIGLA 2.0</b> en el navegador de la computadora o del teléfono.</div></li><li><div><b>Escribe tu correo electrónico y tu contraseña.</b> Marca «Recordarme» solo en un equipo que no compartas.</div></li><li><div><b>Pulsa <span class="boton">Iniciar sesión</span>.</b> SIGLA 2.0 abre la pantalla de Inicio.</div></li></ol>
+<div class="par"><figure data-captura="01-ingreso"><div class="captura"><img src="capturas/01-ingreso.jpg" alt=""></div><figcaption>Pantalla de inicio de sesión.</figcaption></figure><figure class="telefono" data-captura="01-ingreso-telefono"><div class="captura"><img src="capturas/01-ingreso-telefono.jpg" alt=""></div><figcaption>La misma pantalla en el teléfono.</figcaption></figure></div>
+<div class="aviso advertencia"><b>Advertencia</b><div>Tu usuario y tu contraseña son personales. Todo lo que se registra en SIGLA 2.0 queda a tu nombre.</div></div>
+<h2 id="s1-3"><span class="n">1.3</span>La pantalla de Inicio y el menú</h2>
+<p>A la izquierda está el menú, agrupado por proceso: Bodega, Certificación, Reportes, Maestros, Administración y Configuración. Arriba a la derecha está tu usuario, con el acceso a tu perfil y a cerrar sesión. El Administrador y el Supervisor ven en Inicio el tablero con los indicadores y los gráficos de la operación, que se filtran por Sucursal, Desde y Hasta.</p>
+<figure class="reducida" data-captura="01-inicio"><div class="captura"><img src="capturas/01-inicio.jpg" alt=""></div><figcaption>Inicio del Administrador, con el menú y el tablero.</figcaption></figure>
+<div class="solo-telefono"><figure class="telefono" data-captura="01-menu-telefono"><div class="captura"><img src="capturas/01-menu-telefono.jpg" alt=""></div><figcaption>El menú en el teléfono.</figcaption></figure><div><p>En el teléfono, el menú se esconde para dejar espacio a la pantalla. Se abre y se cierra con el botón de las tres rayas, arriba a la izquierda.</p><div class="aviso nota"><b>Nota</b><div>Las pantallas de campo, como la inspección y el checkpoint, están pensadas para usarse con el teléfono.</div></div></div></div>
+<h2 id="s1-4"><span class="n">1.4</span>Qué ve cada rol</h2>
+<p>Cada usuario tiene un rol, y el rol define qué opciones aparecen en su menú y qué acciones puede hacer. Lo que no es de tu rol no aparece. El Administrador puede ajustar los permisos de cada rol (capítulo 7), por eso tu menú puede tener más o menos opciones que las de esta tabla.</p>
+<div class="tabla-titulo"><b>Tabla 1.</b> Qué hace cada rol, con los permisos iniciales.</div>
+<table><thead><tr><th scope="col" style="width:26%">Rol</th><th scope="col">Qué hace en SIGLA 2.0</th></tr></thead><tbody>
+<tr><th scope="row">Administrador</th><td>Todo el sistema: los usuarios, los roles, las sucursales y los datos de la empresa.</td></tr>
+<tr><th scope="row">Supervisor</th><td>Sigue la operación: el tablero de Inicio, los reportes, la bodega, las certificaciones y los checkpoints, y los datos maestros.</td></tr>
+<tr><th scope="row">Usuario de bodega</th><td>Recibe los lotes de dispositivos, arma los kits, los despacha con su candado GPS y consulta el reporte de despachos.</td></tr>
+<tr><th scope="row">Inspector certificado</th><td>Consulta la solicitud de retiro, asigna el kit al contenedor y hace la inspección interna y externa con el teléfono, y también la reinspección.</td></tr>
+<tr><th scope="row">Inspector checkpoint</th><td>Hace el checkpoint de los contenedores certificados, con el teléfono, e inicia la reinspección cuando una serie está mal.</td></tr>
+</tbody></table>
+<figure data-captura="01-menu-inspector"><div class="captura"><img src="capturas/01-menu-inspector.jpg" alt=""></div><figcaption>El menú de un Inspector certificado: solo sus opciones.</figcaption></figure>
+<h2 id="s1-5"><span class="n">1.5</span>Tu perfil</h2>
+<p class="ruta"><b>Ruta:</b> Tu usuario (arriba a la derecha) <span class="sep">›</span> Ajustes</p>
+<p>En tu perfil puedes cambiar tu nombre, tu correo electrónico y tu foto, y en Seguridad, tu contraseña. Los cambios se guardan con <span class="boton">Guardar</span>.</p>
+<figure data-captura="01-perfil"><div class="captura"><img src="capturas/01-perfil.jpg" alt=""></div><figcaption>Ajustes del perfil.</figcaption></figure>
+</section>
+
+<!-- ================= CAPÍTULO 2 ================= -->
+<section class="separador" data-capitulo="2">
+    <svg class="separador__trama" viewBox="0 0 794 1123" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#D6DDF0" stroke-opacity="0.12" stroke-width="8"><circle cx="760" cy="880" r="520"/><ellipse cx="760" cy="880" rx="330" ry="520"/><ellipse cx="760" cy="880" rx="140" ry="520"/><path d="M240 880 H1280"/><path d="M760 360 V1400"/><ellipse cx="760" cy="880" rx="520" ry="290"/></g></svg>
+    <div class="separador__logo"><img src="logo-grupo-macromar.png" alt="Logotipo Grupo Macromar"></div>
+    <div class="separador__marca">SIGLA 2.0<br>MANUAL DE USUARIO</div>
+    <div class="separador__texto">
+        <div class="cejilla">CAPÍTULO</div>
+        <div class="separador__numero">02</div>
+        <h1>Bodega</h1>
+        <div class="separador__bajada">Recibir los lotes de dispositivos, armar los kits y despacharlos con su candado GPS.</div>
+    </div>
+    <ul class="separador__secciones"></ul>
+    <div class="separador__filete"></div>
+    <div class="separador__pie"><span><span class="codigo-doc">MM-MAN-001</span> · V1.0</span><span class="separador__pagina"></span></div>
+</section>
+<section class="capitulo pagina-cap2" id="cap2" data-capitulo="2" data-roles="bodega">
+    <div class="eyebrow">Capítulo 2</div>
+    <h1 class="capitulo-titulo">Bodega</h1>
+    <div class="filete"></div>
+    <div class="lo-usan"><span>Lo usan:</span><span class="rol">Administrador</span><span class="rol">Supervisor</span><span class="rol">Usuario de bodega</span></div>
+<h2 id="s2-1"><span class="n">2.1</span>Anuncios de ingreso de lotes</h2>
+<p class="ruta"><b>Ruta:</b> Bodega <span class="sep">›</span> Ingreso de lotes</p>
+<p>Los dispositivos de seguridad (fundas, precintos, sellos y cintas) llegan a la bodega en lotes. Cada ingreso se registra como un <b>anuncio</b>, con la línea naviera, el proveedor, la fecha de recepción y la guía, y dentro de él sus lotes. La lista muestra cada anuncio con su número (AN-000001), sus lotes y sus dispositivos. El buscador de arriba encuentra un dispositivo por su serie.</p>
+<figure data-captura="02-anuncios-lista"><div class="captura"><img src="capturas/02-anuncios-lista.jpg" alt=""></div><figcaption>Anuncios de ingreso de lotes.</figcaption></figure>
+<ol class="pasos"><li><div><b>Pulsa <span class="boton">Nuevo</span>.</b></div></li><li><div><b>Llena los datos del anuncio:</b> línea naviera, proveedor, fecha de recepción y número de guía.</div></li><li><div><b>Agrega cada lote:</b> el tipo de dispositivo, el inicio de la serie, el mínimo de dígitos y el correlativo inicial, y la cantidad o el final de la serie. SIGLA 2.0 arma las series del lote.</div></li><li><div><b>Guarda el anuncio.</b> Sus dispositivos quedan registrados, a la espera de su aprobación.</div></li></ol>
+<figure data-captura="02-anuncio-nuevo"><div class="captura"><img src="capturas/02-anuncio-nuevo.jpg" alt=""></div><figcaption>Nuevo anuncio, con sus dos pasos: el anuncio y sus lotes.</figcaption></figure>
+<figure data-captura="02-anuncio-detalle"><div class="captura"><img src="capturas/02-anuncio-detalle.jpg" alt=""></div><figcaption>Detalle de un anuncio, con sus lotes y cuántos dispositivos de cada uno ya están aprobados.</figcaption></figure>
+<h2 id="s2-2"><span class="n">2.2</span>Aprobar los dispositivos de un lote</h2>
+<p>Un dispositivo solo puede ir a un kit cuando está aprobado. Desde el detalle del anuncio se abre cada lote: arriba se ve cuántos dispositivos hay en cada estado (Inactivo, Disponible, En un kit, Usado) y abajo, la lista de sus series. Con <span class="boton">Registrar aprobación</span> se aprueban los dispositivos revisados, y en <span class="boton">Historial de aprobaciones</span> queda quién aprobó qué y cuándo.</p>
+<figure data-captura="02-lote-detalle"><div class="captura"><img src="capturas/02-lote-detalle.jpg" alt=""></div><figcaption>Detalle de un lote, con sus dispositivos por estado.</figcaption></figure>
+<div class="aviso nota"><b>Nota</b><div>Aprueba los dispositivos apenas los revises: los que siguen Inactivos no se pueden usar para armar kits.</div></div>
+<h2 id="s2-3"><span class="n">2.3</span>Tipos de kit</h2>
+<p class="ruta"><b>Ruta:</b> Bodega <span class="sep">›</span> Tipos de kit</p>
+<p>Un tipo de kit dice qué dispositivos lleva un kit y cuántos de cada tipo, por ejemplo «Kit de seguridad reefer». Se crea con <span class="boton">Nuevo</span>: se escribe el nombre, se elige el tipo de contenedor y se encienden los tipos de dispositivo que lleva.</p>
+<div class="dos-capturas">
+<figure data-captura="02-tipos-kit-lista"><div class="captura"><img src="capturas/02-tipos-kit-lista.jpg" alt=""></div><figcaption>Tipos de kit.</figcaption></figure>
+<figure data-captura="02-tipo-kit-nuevo"><div class="captura"><img src="capturas/02-tipo-kit-nuevo.jpg" alt=""></div><figcaption>Nuevo tipo de kit.</figcaption></figure>
+</div>
+<div class="aviso nota"><b>Nota</b><div>Si editas un tipo de kit, los kits ya armados no cambian.</div></div>
+<h2 id="s2-4"><span class="n">2.4</span>Armar un kit</h2>
+<p class="ruta"><b>Ruta:</b> Bodega <span class="sep">›</span> Kits</p>
+<p>La lista de kits muestra cada kit por el código de su funda, con su tipo, su naviera, su semana y su estado: Armando, Armado, Despachado o Usado.</p>
+<figure data-captura="02-kits-lista"><div class="captura"><img src="capturas/02-kits-lista.jpg" alt=""></div><figcaption>Kits.</figcaption></figure>
+<ol class="pasos"><li><div><b>Pulsa <span class="boton">Nuevo</span>.</b></div></li><li><div><b>Escanea o escribe el código de la funda,</b> elige el tipo de kit y la línea naviera, y pulsa <span class="boton">Crear kit</span>.</div></li><li><div><b>Escanea cada dispositivo del kit.</b> SIGLA 2.0 muestra cuántos faltan de cada tipo y avisa si un dispositivo no corresponde.</div></li><li><div><b>Cuando está completo,</b> el kit queda Armado y listo para despachar.</div></li></ol>
+<figure data-captura="02-kit-armar"><div class="captura"><img src="capturas/02-kit-armar.jpg" alt=""></div><figcaption>Nuevo kit.</figcaption></figure>
+<figure data-captura="02-kit-detalle"><div class="captura"><img src="capturas/02-kit-detalle.jpg" alt=""></div><figcaption>Kit completo, con sus dispositivos y los últimos escaneos.</figcaption></figure>
+<h2 id="s2-5"><span class="n">2.5</span>Dispositivos GPS</h2>
+<p class="ruta"><b>Ruta:</b> Bodega <span class="sep">›</span> Dispositivos GPS</p>
+<p>Los candados GPS acompañan a cada kit. La lista muestra cuántos hay en cada estado (Disponible, Reservado, Despachado, Instalado, Retirado, En mantenimiento y Desactivado) y dónde está cada uno. El detalle de un candado muestra su estado, su modelo, su sucursal y su recorrido: cada vez que salió, se instaló, se retiró y volvió.</p>
+<div class="dos-capturas">
+<figure data-captura="02-gps-lista"><div class="captura"><img src="capturas/02-gps-lista.jpg" alt=""></div><figcaption>Dispositivos GPS, por estado.</figcaption></figure>
+<figure data-captura="02-gps-detalle"><div class="captura"><img src="capturas/02-gps-detalle.jpg" alt=""></div><figcaption>Detalle de un candado GPS.</figcaption></figure>
+</div>
+<div class="aviso nota"><b>Nota</b><div>El candado se instala solo cuando se cierra la certificación de su kit, y se retira en el checkpoint.</div></div>
+<h2 id="s2-6"><span class="n">2.6</span>Despachar kits</h2>
+<p class="ruta"><b>Ruta:</b> Bodega <span class="sep">›</span> Despachos <span class="sep">›</span> Kits</p>
+<ol class="pasos"><li><div><b>Pulsa <span class="boton">Despachar kits</span>.</b></div></li><li><div><b>Elige el trabajador que recibe</b> los kits, buscándolo por nombre o documento.</div></li><li><div><b>Marca los kits Armados que entregas.</b> Puedes filtrarlos por funda, tipo de kit y naviera. Cada kit marcado lleva su candado GPS disponible.</div></li><li><div><b>Confirma el despacho.</b> Los kits pasan a Despachado y el despacho queda con su número (D-000001) y su PDF.</div></li></ol>
+<div class="dos-capturas">
+<figure data-captura="02-despachos-lista"><div class="captura"><img src="capturas/02-despachos-lista.jpg" alt=""></div><figcaption>Despachos de kits.</figcaption></figure>
+<figure data-captura="02-despacho-nuevo"><div class="captura"><img src="capturas/02-despacho-nuevo.jpg" alt=""></div><figcaption>Despachar kits: el trabajador que recibe y los kits para marcar.</figcaption></figure>
+</div>
+<h2 id="s2-7"><span class="n">2.7</span>Despachos a granel</h2>
+<p class="ruta"><b>Ruta:</b> Bodega <span class="sep">›</span> Despachos <span class="sep">›</span> A granel</p>
+<p>Los dispositivos sueltos, fuera de un kit, se entregan con un despacho a granel: por ejemplo, las cintas para una reinspección. Se registra con <span class="boton">Despachar a granel</span>, con el trabajador que recibe, el motivo y los dispositivos.</p>
+<figure data-captura="02-despachos-masivos"><div class="captura"><img src="capturas/02-despachos-masivos.jpg" alt=""></div><figcaption>Despachos a granel.</figcaption></figure>
+</section>
+
+<!-- ================= CAPÍTULO 3 ================= -->
+<section class="separador" data-capitulo="3">
+    <svg class="separador__trama" viewBox="0 0 794 1123" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#D6DDF0" stroke-opacity="0.12" stroke-width="8"><circle cx="760" cy="880" r="520"/><ellipse cx="760" cy="880" rx="330" ry="520"/><ellipse cx="760" cy="880" rx="140" ry="520"/><path d="M240 880 H1280"/><path d="M760 360 V1400"/><ellipse cx="760" cy="880" rx="520" ry="290"/></g></svg>
+    <div class="separador__logo"><img src="logo-grupo-macromar.png" alt="Logotipo Grupo Macromar"></div>
+    <div class="separador__marca">SIGLA 2.0<br>MANUAL DE USUARIO</div>
+    <div class="separador__texto">
+        <div class="cejilla">CAPÍTULO</div>
+        <div class="separador__numero">03</div>
+        <h1>Certificación</h1>
+        <div class="separador__bajada">Consultar la solicitud de retiro, asignar el kit al contenedor e inspeccionarlo.</div>
+    </div>
+    <ul class="separador__secciones"></ul>
+    <div class="separador__filete"></div>
+    <div class="separador__pie"><span><span class="codigo-doc">MM-MAN-001</span> · V1.0</span><span class="separador__pagina"></span></div>
+</section>
+<section class="capitulo pagina-cap3" id="cap3" data-capitulo="3" data-roles="inspector">
+    <div class="eyebrow">Capítulo 3</div>
+    <h1 class="capitulo-titulo">Certificación</h1>
+    <div class="filete"></div>
+    <div class="lo-usan"><span>Lo usan:</span><span class="rol">Inspector certificado</span><span class="rol">Administrador</span><span class="rol">Supervisor</span></div>
+<h2 id="s3-1"><span class="n">3.1</span>Consultar una solicitud de retiro</h2>
+<p class="ruta"><b>Ruta:</b> Certificación <span class="sep">›</span> Solicitudes de retiro</p>
+<p>La solicitud de retiro viene de SIGLA 1.0. Para consultarla sin iniciar nada, escribe el booking y el contenedor y pulsa <span class="boton">Consultar</span>. SIGLA 2.0 muestra el cliente, la línea naviera, el producto, el conductor y las placas, en solo lectura.</p>
+<figure data-captura="03-solicitudes-retiro"><div class="captura"><img src="capturas/03-solicitudes-retiro.jpg" alt=""></div><figcaption>Consulta de una solicitud de retiro de SIGLA 1.0.</figcaption></figure>
+<h2 id="s3-2" data-roles=""><span class="n">3.2</span>Anuncios de nave</h2>
+<p class="ruta"><b>Ruta:</b> Certificación <span class="sep">›</span> Anuncios</p>
+<p>Cada anuncio de nave reúne una nave y su viaje, con su ETA. Las certificaciones se enlazan solas al anuncio de su nave y su viaje, y así salen agrupadas en el reporte por nave (capítulo 5). El Administrador y el Supervisor pueden crear un anuncio y completar su ETA.</p>
+<figure data-captura="03-anuncios-nave"><div class="captura"><img src="capturas/03-anuncios-nave.jpg" alt=""></div><figcaption>Anuncios de nave.</figcaption></figure>
+<h2 id="s3-3"><span class="n">3.3</span>Asignar un kit al contenedor</h2>
+<p class="ruta"><b>Ruta:</b> Inspección <span class="sep">›</span> Certificaciones <span class="sep">›</span> Nueva asignación</p>
+<p>La certificación empieza cuando el inspector asigna un kit despachado al contenedor de una solicitud de retiro. Se hace con el teléfono, en tres pasos:</p>
+<div class="solo-telefono"><figure class="telefono" data-captura="03-asignar-buscar-telefono"><div class="captura"><img src="capturas/03-asignar-buscar-telefono.jpg" alt=""></div><figcaption>Paso 1: la solicitud de retiro.</figcaption></figure><div><ol class="pasos"><li><div><b>Escribe el contenedor y el booking</b> y pulsa <span class="boton">Buscar solicitud</span>.</div></li><li><div><b>Revisa la solicitud encontrada:</b> el cliente, la línea naviera, el conductor y las placas. Pulsa <span class="boton">Siguiente</span>.</div></li></ol></div></div>
+<div class="solo-telefono"><figure class="telefono" data-captura="03-asignar-kit-telefono"><div class="captura"><img src="capturas/03-asignar-kit-telefono.jpg" alt=""></div><figcaption>Paso 2: el kit.</figcaption></figure><div><ol class="pasos" style="counter-reset: paso 2"><li><div><b>Escanea la funda del kit con la cámara,</b> o escribe su código y búscala.</div></li><li><div><b>Revisa el kit:</b> debe estar Despachado y ser de la misma línea naviera. Si llevas formato de inspección, escanéalo también; es opcional. Pulsa <span class="boton">Siguiente</span>.</div></li></ol></div></div>
+<div class="solo-telefono"><figure class="telefono" data-captura="03-asignar-zona-telefono"><div class="captura"><img src="capturas/03-asignar-zona-telefono.jpg" alt=""></div><figcaption>Paso 3: la zona de patio.</figcaption></figure><div><ol class="pasos" style="counter-reset: paso 4"><li><div><b>Elige la zona de patio</b> donde se hace la certificación.</div></li><li><div><b>Pulsa <span class="boton">Iniciar certificación</span>.</b> Quedan guardados quién certifica y cuándo empieza.</div></li></ol></div></div>
+<p>En la computadora, los tres pasos están en una sola pantalla:</p>
+<figure data-captura="03-asignar-kit-listo"><div class="captura"><img src="capturas/03-asignar-kit-listo.jpg" alt=""></div><figcaption>La asignación completa en la computadora, antes de iniciarla.</figcaption></figure>
+<div class="aviso advertencia"><b>Advertencia</b><div>Revisa que el contenedor y la funda sean los correctos antes de iniciar: el kit queda asignado a ese contenedor.</div></div>
+<h2 id="s3-4"><span class="n">3.4</span>Inspección interna y externa</h2>
+<p class="ruta"><b>Ruta:</b> Inspección <span class="sep">›</span> Interna o Externa</p>
+<p>Cada certificación tiene dos inspecciones, la interna y la externa, y cada una tiene sus secciones (EIR, DNI del conductor, precintos, puertas, cintas…). La lista muestra las unidades por inspeccionar; se abre una tocándola o escaneando su funda.</p>
+<figure data-captura="03-inspecciones-internas"><div class="captura"><img src="capturas/03-inspecciones-internas.jpg" alt=""></div><figcaption>Inspección interna: las unidades por inspeccionar.</figcaption></figure>
+<div class="solo-telefono"><figure class="telefono" data-captura="03-inspeccion-telefono"><div class="captura"><img src="capturas/03-inspeccion-telefono.jpg" alt=""></div><figcaption>Una sección de la inspección, en el teléfono.</figcaption></figure><div><ol class="pasos"><li><div><b>Toma la foto de la sección</b> con <span class="boton">Tomar foto</span>.</div></li><li><div><b>Pasa a la siguiente</b> con <span class="boton">Siguiente sección</span>, o salta a otra con <span class="boton">Ir a otra sección</span>.</div></li><li><div><b>Repite hasta completar</b> todas las secciones de la inspección. Con las dos inspecciones completas, la certificación se cierra desde la lista «Asignaciones».</div></li></ol></div></div>
+<div class="aviso nota"><b>Nota</b><div>Las fotos se toman desde el teléfono. En la computadora se ven, pero no se toman.</div></div>
+<figure class="reducida" data-captura="03-inspeccion"><div class="captura"><img src="capturas/03-inspeccion.jpg" alt=""></div><figcaption>En la computadora se revisa el avance de cada sección y se ven o eliminan sus fotos.</figcaption></figure>
+<h2 id="s3-5"><span class="n">3.5</span>Hacer una reinspección</h2>
+<p class="ruta"><b>Ruta:</b> Inspección <span class="sep">›</span> Interna o Externa</p>
+<p>Cuando el checkpoint encuentra una serie rota, que falta o que no corresponde, inicia una reinspección con su motivo (capítulo 4). En la certificación se reabren solo las secciones de esas series, y la certificación queda «En reinspección». Bodega entrega los dispositivos de reemplazo con un despacho a granel, por Operación, para ese contenedor (capítulo 2).</p>
+<div class="solo-telefono"><figure class="telefono" data-captura="03-reinspeccion-unidades-telefono"><div class="captura"><img src="capturas/03-reinspeccion-unidades-telefono.jpg" alt=""></div><figcaption>La unidad en reinspección, en la lista de la inspección.</figcaption></figure><div><ol class="pasos"><li><div><b>Abre la unidad marcada «Reinspección»</b> en la lista de Inspección interna o externa, según el tipo de la sección reabierta. Solo trae las secciones reabiertas.</div></li></ol><div class="aviso nota"><b>Nota</b><div>El aviso de arriba de la sección dice quién inició la reinspección en el checkpoint, cuándo y por qué motivo.</div></div></div></div>
+<div class="solo-telefono"><figure class="telefono" data-captura="03-reinspeccion-telefono"><div class="captura"><img src="capturas/03-reinspeccion-telefono.jpg" alt=""></div><figcaption>Una sección reabierta, con la serie que hay que reemplazar.</figcaption></figure><div><ol class="pasos" style="counter-reset: paso 1"><li><div><b>Escanea o escribe la serie nueva,</b> del mismo tipo que la incorrecta. Tiene que venir del despacho a granel para este contenedor: la pantalla dice cuál es. Si todavía no hay, pídela a bodega.</div></li><li><div><b>Toma la foto del dispositivo que sale y pulsa <span class="boton">Reemplazar</span>.</b> La serie anterior queda Descartada, con el motivo de la reinspección y esa foto.</div></li><li><div><b>Toma las fotos nuevas de la sección</b> con <span class="boton">Tomar foto</span>, que se activa después del reemplazo. Las fotos anteriores se conservan, marcadas «antes de la reinspección», pero ya no cuentan: la sección necesita al menos una foto nueva.</div></li></ol><div class="aviso advertencia"><b>Advertencia</b><div>Mientras está en reinspección, la certificación no se anula ni se reapertura, y su PDF no se descarga.</div></div></div></div>
+<p>Cuando cada sección reabierta tiene su dispositivo nuevo y al menos una foto nueva, cierra la reinspección desde la lista «Asignaciones» con <span class="boton">Cerrar la reinspección</span>, el botón del candado. Mientras falte algo, el botón está desactivado. Al cerrarla, la unidad vuelve al checkpoint, que verifica solo las series reemplazadas.</p>
+<figure class="reducida" data-captura="03-reinspeccion-asignaciones"><div class="captura"><img src="capturas/03-reinspeccion-asignaciones.jpg" alt=""></div><figcaption>Asignaciones: la certificación en reinspección, con el avance de sus secciones reabiertas.</figcaption></figure>
+<h2 id="s3-6"><span class="n">3.6</span>Cerrar, anular y consultar las certificaciones</h2>
+<p class="ruta"><b>Ruta:</b> Inspección <span class="sep">›</span> Certificaciones</p>
+<p>La lista «Asignaciones» muestra cada certificación con su estado y el avance de la inspección interna y la externa. El inspector ve solo las suyas. Cada fila tiene sus acciones: <span class="boton">Ver</span>, <span class="boton">Descargar fotos</span>, <span class="boton">Descargar PDF</span> (cuando está cerrada), <span class="boton">Cerrar</span> y <span class="boton">Anular asignación</span>. Cuando una fila tiene cuatro acciones o más, van juntas en el menú de los tres puntos, «Acciones». <span class="boton">Cerrar</span> se activa cuando las dos inspecciones están completas; mientras tanto, dice qué falta.</p>
+<p>Con <span class="boton">Descargar fotos</span> se baja un zip con las fotos del contenedor, en tres carpetas: «1 Inspección interna», «2 Inspección externa» y «3 Checkpoint». Cada foto lleva el número y el nombre de su sección. Se puede bajar en cualquier estado; si la asignación todavía no tiene fotos, el botón está desactivado.</p>
+<figure data-captura="03-certificaciones-lista"><div class="captura"><img src="capturas/03-certificaciones-lista.jpg" alt=""></div><figcaption>Asignaciones, con el estado y el avance de cada una.</figcaption></figure>
+<div class="aviso advertencia"><b>Advertencia</b><div>Cerrar una certificación instala su candado GPS y deja el kit como Usado. Anular una asignación la deja sin efecto. Hazlo solo cuando estés seguro.</div></div>
+<p>El detalle de una certificación muestra los datos de la solicitud (cliente, embarcador, fecha de retiro, nave y viaje), el kit, el candado y las fotos. Una certificación cerrada se descarga en PDF con <span class="boton">Descargar PDF</span>.</p>
+<figure data-captura="03-certificacion-cerrada"><div class="captura"><img src="capturas/03-certificacion-cerrada.jpg" alt=""></div><figcaption>Detalle de una certificación cerrada.</figcaption></figure>
+</section>
+
+<!-- ================= CAPÍTULO 4 ================= -->
+<section class="separador" data-capitulo="4">
+    <svg class="separador__trama" viewBox="0 0 794 1123" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#D6DDF0" stroke-opacity="0.12" stroke-width="8"><circle cx="760" cy="880" r="520"/><ellipse cx="760" cy="880" rx="330" ry="520"/><ellipse cx="760" cy="880" rx="140" ry="520"/><path d="M240 880 H1280"/><path d="M760 360 V1400"/><ellipse cx="760" cy="880" rx="520" ry="290"/></g></svg>
+    <div class="separador__logo"><img src="logo-grupo-macromar.png" alt="Logotipo Grupo Macromar"></div>
+    <div class="separador__marca">SIGLA 2.0<br>MANUAL DE USUARIO</div>
+    <div class="separador__texto">
+        <div class="cejilla">CAPÍTULO</div>
+        <div class="separador__numero">04</div>
+        <h1>Checkpoint</h1>
+        <div class="separador__bajada">Revisar los contenedores certificados antes del embarque.</div>
+    </div>
+    <ul class="separador__secciones"></ul>
+    <div class="separador__filete"></div>
+    <div class="separador__pie"><span><span class="codigo-doc">MM-MAN-001</span> · V1.0</span><span class="separador__pagina"></span></div>
+</section>
+<section class="capitulo pagina-cap4" id="cap4" data-capitulo="4" data-roles="checkpoint">
+    <div class="eyebrow">Capítulo 4</div>
+    <h1 class="capitulo-titulo">Checkpoint</h1>
+    <div class="filete"></div>
+    <div class="lo-usan"><span>Lo usan:</span><span class="rol">Inspector checkpoint</span><span class="rol">Administrador</span><span class="rol">Supervisor</span></div>
+<h2 id="s4-1"><span class="n">4.1</span>Registrar un checkpoint</h2>
+<p class="ruta"><b>Ruta:</b> Checkpoint <span class="sep">›</span> Registrar checkpoint</p>
+<p>El checkpoint es la revisión del contenedor ya certificado: se confirma que sus series sigan en su lugar y se retira el candado GPS. La pantalla muestra las unidades pendientes, con su funda, su naviera y cuándo se cerró su certificación.</p>
+<div class="solo-telefono"><figure class="telefono" data-captura="04-checkpoint-pendientes-telefono"><div class="captura"><img src="capturas/04-checkpoint-pendientes-telefono.jpg" alt=""></div><figcaption>Unidades pendientes de checkpoint.</figcaption></figure><div><ol class="pasos"><li><div><b>Escanea el contenedor,</b> o toca su unidad en la lista.</div></li><li><div><b>Si quieres, toma la foto del contenedor.</b> Es opcional.</div></li></ol></div></div>
+<div class="solo-telefono"><figure class="telefono" data-captura="04-checkpoint-en-proceso-telefono"><div class="captura"><img src="capturas/04-checkpoint-en-proceso-telefono.jpg" alt=""></div><figcaption>Un paso del checkpoint.</figcaption></figure><div><ol class="pasos" style="counter-reset: paso 2"><li><div><b>Toma la foto de cada paso</b> con <span class="boton">Tomar foto</span>: la placa, el panel frontal, las cintas, los sellos…</div></li><li><div><b>Marca cada serie</b> como en su lugar o rota.</div></li><li><div><b>Avanza con <span class="boton">Siguiente paso</span></b> hasta el último, «Observaciones y fotos extra».</div></li></ol></div></div>
+<div class="aviso advertencia"><b>Advertencia</b><div>Si una serie está rota, falta o tiene otra serie, márcala Incorrecta. El checkpoint no se cierra: pasa a reinspección, como se explica en la sección siguiente.</div></div>
+<div class="solo-telefono"><figure class="telefono" data-captura="04-checkpoint-final-telefono"><div class="captura"><img src="capturas/04-checkpoint-final-telefono.jpg" alt=""></div><figcaption>El último paso: el candado, las observaciones y el cierre.</figcaption></figure><div><ol class="pasos" style="counter-reset: paso 5"><li><div><b>Confirma que retiraste el candado</b> con <span class="boton">Candado retirado</span>. Es opcional: si no lo confirmas, queda Retirado al cerrar el checkpoint.</div></li><li><div><b>Si hace falta, escribe una observación y toma fotos extra.</b> Son opcionales, salvo la observación cuando hay una serie rota en un paso que no pide reinspección.</div></li><li><div><b>Pulsa <span class="boton">Finalizar y cerrar</span>.</b> Se activa cuando cada paso de fotos tiene al menos una foto y cada serie, su marca.</div></li></ol></div></div>
+<figure data-captura="04-checkpoint-en-proceso"><div class="captura"><img src="capturas/04-checkpoint-en-proceso.jpg" alt=""></div><figcaption>El checkpoint en la computadora: las fotos en solo lectura y las series para marcar.</figcaption></figure>
+<h2 id="s4-2"><span class="n">4.2</span>Iniciar una reinspección</h2>
+<p class="ruta"><b>Ruta:</b> Checkpoint <span class="sep">›</span> Registrar checkpoint</p>
+<p>Con una serie marcada Incorrecta, el checkpoint no se cierra. Se inicia una reinspección, para que el inspector certificado cambie solo lo que falló (capítulo 3) y tú lo vuelvas a verificar. Todo queda en el mismo checkpoint.</p>
+<div class="solo-telefono"><figure class="telefono" data-captura="04-reinspeccion-motivo-telefono"><div class="captura"><img src="capturas/04-reinspeccion-motivo-telefono.jpg" alt=""></div><figcaption>El motivo de la reinspección.</figcaption></figure><div><ol class="pasos"><li><div><b>Completa los pasos y llega al último.</b> Con una serie incorrecta, en lugar de <span class="boton">Finalizar y cerrar</span> aparece <span class="boton">Iniciar reinspección</span>.</div></li><li><div><b>Pulsa <span class="boton">Iniciar reinspección</span>.</b> La ventana muestra las secciones que se reabren en la certificación y sus series incorrectas.</div></li><li><div><b>Escribe el motivo y pulsa <span class="boton">Iniciar reinspección</span>.</b> El motivo es obligatorio. El checkpoint queda «En reinspección» y no se edita hasta que se cierre la reinspección.</div></li></ol><div class="aviso nota"><b>Nota</b><div>Durante la reinspección, el candado GPS sigue Instalado.</div></div></div></div>
+<div class="aviso nota"><b>Nota</b><div>Una serie incorrecta en un paso marcado «Sin reinspección», como la verificación de la cinta de puerta, no pide reinspección: el checkpoint se cierra con una observación obligatoria y queda «Cerrado con observación».</div></div>
+<div class="solo-telefono"><figure class="telefono" data-captura="04-reinspeccion-vuelve-telefono"><div class="captura"><img src="capturas/04-reinspeccion-vuelve-telefono.jpg" alt=""></div><figcaption>La unidad que vuelve de la reinspección.</figcaption></figure><div><ol class="pasos" style="counter-reset: paso 3"><li><div><b>Abre la unidad marcada «Vuelve de reinspección».</b> Aparece en la lista cuando el inspector certificado cierra la reinspección.</div></li></ol></div></div>
+<div class="solo-telefono"><figure class="telefono" data-captura="04-reinspeccion-segunda-vuelta-telefono"><div class="captura"><img src="capturas/04-reinspeccion-segunda-vuelta-telefono.jpg" alt=""></div><figcaption>La segunda vuelta: solo la serie reemplazada.</figcaption></figure><div><ol class="pasos" style="counter-reset: paso 4"><li><div><b>Marca cada serie reemplazada.</b> Solo se verifican esas: lo que ya estaba correcto y las fotos del checkpoint se conservan. En el mismo paso se confirma el retiro del candado.</div></li><li><div><b>Pulsa <span class="boton">Finalizar y cerrar</span>.</b> Si una serie nueva también está mal, márcala Incorrecta e inicia otra reinspección con su motivo.</div></li></ol></div></div>
+<h2 id="s4-3"><span class="n">4.3</span>Consultar los checkpoints</h2>
+<p class="ruta"><b>Ruta:</b> Checkpoint <span class="sep">›</span> Checkpoints</p>
+<p>La lista muestra cada checkpoint con su estado (En proceso, En reinspección, Cerrado o Cerrado con observación), su avance en pasos y series, la naviera, el booking, la placa, el inspector y el último cambio. El inspector ve solo los suyos. Un checkpoint cerrado queda en solo lectura, con quién lo cerró y cuándo. El detalle muestra también cada reinspección: su motivo, quién la inició y la cerró, la sección reabierta, la serie reemplazada y la segunda verificación.</p>
+<div class="dos-capturas">
+<figure data-captura="04-checkpoints-lista"><div class="captura"><img src="capturas/04-checkpoints-lista.jpg" alt=""></div><figcaption>Checkpoints.</figcaption></figure>
+<figure data-captura="04-checkpoint-cerrado"><div class="captura"><img src="capturas/04-checkpoint-cerrado.jpg" alt=""></div><figcaption>Un checkpoint cerrado, en solo lectura.</figcaption></figure>
+</div>
+<div class="aviso nota"><b>Nota</b><div>El checkpoint cerrado va al final del PDF de su certificación.</div></div>
+</section>
+
+<!-- ================= CAPÍTULO 5 ================= -->
+<section class="separador" data-capitulo="5">
+    <svg class="separador__trama" viewBox="0 0 794 1123" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#D6DDF0" stroke-opacity="0.12" stroke-width="8"><circle cx="760" cy="880" r="520"/><ellipse cx="760" cy="880" rx="330" ry="520"/><ellipse cx="760" cy="880" rx="140" ry="520"/><path d="M240 880 H1280"/><path d="M760 360 V1400"/><ellipse cx="760" cy="880" rx="520" ry="290"/></g></svg>
+    <div class="separador__logo"><img src="logo-grupo-macromar.png" alt="Logotipo Grupo Macromar"></div>
+    <div class="separador__marca">SIGLA 2.0<br>MANUAL DE USUARIO</div>
+    <div class="separador__texto">
+        <div class="cejilla">CAPÍTULO</div>
+        <div class="separador__numero">05</div>
+        <h1>Reportes</h1>
+        <div class="separador__bajada">Ver y exportar las certificaciones, los despachos de kits y el reporte por nave.</div>
+    </div>
+    <ul class="separador__secciones"></ul>
+    <div class="separador__filete"></div>
+    <div class="separador__pie"><span><span class="codigo-doc">MM-MAN-001</span> · V1.0</span><span class="separador__pagina"></span></div>
+</section>
+<section class="capitulo pagina-cap5" id="cap5" data-capitulo="5">
+    <div class="eyebrow">Capítulo 5</div>
+    <h1 class="capitulo-titulo">Reportes</h1>
+    <div class="filete"></div>
+    <div class="lo-usan"><span>Lo usan:</span><span class="rol">Administrador</span><span class="rol">Supervisor</span><span class="rol">Usuario de bodega (despachos)</span></div>
+<h2 id="s5-1"><span class="n">5.1</span>Reporte de certificaciones</h2>
+<p class="ruta"><b>Ruta:</b> Reportes <span class="sep">›</span> Certificaciones</p>
+<p>Muestra las asignaciones del período, con un resumen arriba y una fila por asignación: contenedor, estado, naviera, booking y cliente, kit, inspector, inicio y cierre, y duración. Las que pasaron el plazo de certificación de la empresa llevan la etiqueta «Fuera del plazo». Los filtros están en <span class="boton">Filtros</span>: Desde, Hasta, Línea naviera, Inspector, Estado y Nave.</p>
+<figure data-captura="05-reporte-certificaciones"><div class="captura"><img src="capturas/05-reporte-certificaciones.jpg" alt=""></div><figcaption>Reporte de certificaciones.</figcaption></figure>
+<ul class="vinetas"><li><span class="boton">Exportar a Excel</span> descarga las mismas filas y los mismos filtros, de todas las páginas.</li><li><span class="boton">Exportar plantilla GWF</span> descarga el reporte de dispositivos por nave para la naviera: las hojas de certificación, checkpoint y acondicionamiento, agrupadas por nave y viaje.</li></ul>
+<div class="aviso nota"><b>Nota</b><div>Filtra por nave antes de exportar la plantilla GWF: así el archivo trae solo los contenedores de esa nave.</div></div>
+<h2 id="s5-2" data-roles="bodega"><span class="n">5.2</span>Reporte de despachos de kits</h2>
+<p class="ruta"><b>Ruta:</b> Reportes <span class="sep">›</span> Despachos de kits</p>
+<p>Muestra los despachos de kits del período: número, fecha, trabajador que recibe, kits, naviera y quién despachó, con el PDF de cada despacho. <span class="boton">Exportar a Excel</span> descarga una fila por kit, con su candado GPS y, si ya se certificó, su contenedor.</p>
+<figure data-captura="05-reporte-despachos"><div class="captura"><img src="capturas/05-reporte-despachos.jpg" alt=""></div><figcaption>Reporte de despachos de kits.</figcaption></figure>
+</section>
+
+<!-- ================= CAPÍTULO 6 ================= -->
+<section class="separador" data-capitulo="6">
+    <svg class="separador__trama" viewBox="0 0 794 1123" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#D6DDF0" stroke-opacity="0.12" stroke-width="8"><circle cx="760" cy="880" r="520"/><ellipse cx="760" cy="880" rx="330" ry="520"/><ellipse cx="760" cy="880" rx="140" ry="520"/><path d="M240 880 H1280"/><path d="M760 360 V1400"/><ellipse cx="760" cy="880" rx="520" ry="290"/></g></svg>
+    <div class="separador__logo"><img src="logo-grupo-macromar.png" alt="Logotipo Grupo Macromar"></div>
+    <div class="separador__marca">SIGLA 2.0<br>MANUAL DE USUARIO</div>
+    <div class="separador__texto">
+        <div class="cejilla">CAPÍTULO</div>
+        <div class="separador__numero">06</div>
+        <h1>Maestros</h1>
+        <div class="separador__bajada">Los datos de consulta que usan los demás procesos.</div>
+    </div>
+    <ul class="separador__secciones"></ul>
+    <div class="separador__filete"></div>
+    <div class="separador__pie"><span><span class="codigo-doc">MM-MAN-001</span> · V1.0</span><span class="separador__pagina"></span></div>
+</section>
+<section class="capitulo pagina-cap6" id="cap6" data-capitulo="6">
+    <div class="eyebrow">Capítulo 6</div>
+    <h1 class="capitulo-titulo">Maestros</h1>
+    <div class="filete"></div>
+    <div class="lo-usan"><span>Lo usan:</span><span class="rol">Administrador</span><span class="rol">Supervisor, según sus permisos</span></div>
+<h2 id="s6-1"><span class="n">6.1</span>Cómo funcionan los maestros</h2>
+<p class="ruta"><b>Ruta:</b> Maestros</p>
+<p>Todas las pantallas de maestros funcionan igual: una lista con buscador y <span class="boton">Filtros</span>, un botón para crear uno nuevo, y en cada fila los botones para editar y desactivar. Un registro desactivado no se borra: deja de ofrecerse en las listas para elegir, y se puede reactivar.</p>
+<figure data-captura="06-embarcador-nuevo"><div class="captura"><img src="capturas/06-embarcador-nuevo.jpg" alt=""></div><figcaption>Ejemplo de alta: nuevo embarcador.</figcaption></figure>
+<div class="aviso nota"><b>Nota</b><div>Donde hay un RUC, el botón para consultarlo trae la razón social y la dirección desde SUNAT. Si la consulta no está disponible, los datos se pueden llenar a mano.</div></div>
+<h2 id="s6-2"><span class="n">6.2</span>Qué guarda cada maestro</h2>
+<div class="tabla-titulo"><b>Tabla 2.</b> Los maestros de SIGLA 2.0.</div><table><thead><tr><th scope="col" style="width:30%">Maestro</th><th scope="col">Qué guarda</th></tr></thead><tbody><tr><th scope="row">Líneas navieras</th><td>Las navieras, con su código y su nombre. Cada kit y cada certificación es de una naviera.</td></tr><tr><th scope="row">Naves</th><td>El catálogo de naves, con su tipo, su número IMO y su call sign. Lo usan los anuncios de nave.</td></tr><tr><th scope="row">Proveedores</th><td>Las empresas que entregan los dispositivos de seguridad.</td></tr><tr><th scope="row">Clientes</th><td>Las empresas cliente, por ejemplo para un despacho a granel por venta.</td></tr><tr><th scope="row">Embarcadores</th><td>Los embarcadores de las solicitudes de retiro. Se crean solos al iniciar una certificación, y aquí se completan sus datos.</td></tr><tr><th scope="row">Trabajadores</th><td>Las personas que reciben los kits y los dispositivos: propias o de un proveedor.</td></tr><tr><th scope="row">Zonas de patio</th><td>Las zonas donde se hacen las certificaciones, por sucursal.</td></tr><tr><th scope="row">Tipos de dispositivo</th><td>Los tipos de dispositivo de seguridad (funda, precinto, sello, cinta…), con su serie y si se aprueban por lote.</td></tr><tr><th scope="row">Modelos GPS</th><td>Los modelos de candado GPS, con su marca, su categoría y su tipo de apertura.</td></tr><tr><th scope="row">Secciones de certificación</th><td>Las secciones de la inspección interna y externa, en su orden, y qué dispositivos lleva cada una.</td></tr><tr><th scope="row">Secciones de reporte naviera</th><td>Las columnas de dispositivos del reporte por nave (plantilla GWF), en su orden.</td></tr><tr><th scope="row">Transportistas</th><td>Las empresas de transporte y sus conductores.</td></tr><tr><th scope="row">Vehículos</th><td>Los remolcadores y semirremolques, con su placa y su carrocería.</td></tr><tr><th scope="row">Carrocerías</th><td>Los tipos de carrocería de los vehículos.</td></tr></tbody></table>
+<h2 id="s6-3"><span class="n">6.3</span>Las pantallas de maestros</h2>
+<figure data-captura="06-lineas-naviera"><div class="captura"><img src="capturas/06-lineas-naviera.jpg" alt=""></div><figcaption>Líneas navieras.</figcaption></figure>
+<figure data-captura="06-naves"><div class="captura"><img src="capturas/06-naves.jpg" alt=""></div><figcaption>Naves.</figcaption></figure>
+<figure data-captura="06-proveedores"><div class="captura"><img src="capturas/06-proveedores.jpg" alt=""></div><figcaption>Proveedores.</figcaption></figure>
+<figure data-captura="06-clientes"><div class="captura"><img src="capturas/06-clientes.jpg" alt=""></div><figcaption>Clientes.</figcaption></figure>
+<figure data-captura="06-embarcadores"><div class="captura"><img src="capturas/06-embarcadores.jpg" alt=""></div><figcaption>Embarcadores.</figcaption></figure>
+<figure data-captura="06-trabajadores"><div class="captura"><img src="capturas/06-trabajadores.jpg" alt=""></div><figcaption>Trabajadores.</figcaption></figure>
+<figure data-captura="06-zonas-patio"><div class="captura"><img src="capturas/06-zonas-patio.jpg" alt=""></div><figcaption>Zonas de patio.</figcaption></figure>
+<figure data-captura="06-tipos-dispositivo"><div class="captura"><img src="capturas/06-tipos-dispositivo.jpg" alt=""></div><figcaption>Tipos de dispositivo.</figcaption></figure>
+<figure data-captura="06-modelos-gps"><div class="captura"><img src="capturas/06-modelos-gps.jpg" alt=""></div><figcaption>Modelos GPS.</figcaption></figure>
+<figure data-captura="06-secciones-certificacion"><div class="captura"><img src="capturas/06-secciones-certificacion.jpg" alt=""></div><figcaption>Secciones de certificación.</figcaption></figure>
+<figure data-captura="06-secciones-reporte-embarque"><div class="captura"><img src="capturas/06-secciones-reporte-embarque.jpg" alt=""></div><figcaption>Secciones de reporte naviera.</figcaption></figure>
+<figure data-captura="06-transportistas"><div class="captura"><img src="capturas/06-transportistas.jpg" alt=""></div><figcaption>Transportistas.</figcaption></figure>
+<figure data-captura="06-vehiculos"><div class="captura"><img src="capturas/06-vehiculos.jpg" alt=""></div><figcaption>Vehículos.</figcaption></figure>
+<figure data-captura="06-carrocerias"><div class="captura"><img src="capturas/06-carrocerias.jpg" alt=""></div><figcaption>Carrocerías.</figcaption></figure>
+</section>
+
+<!-- ================= CAPÍTULO 7 ================= -->
+<section class="separador" data-capitulo="7">
+    <svg class="separador__trama" viewBox="0 0 794 1123" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#D6DDF0" stroke-opacity="0.12" stroke-width="8"><circle cx="760" cy="880" r="520"/><ellipse cx="760" cy="880" rx="330" ry="520"/><ellipse cx="760" cy="880" rx="140" ry="520"/><path d="M240 880 H1280"/><path d="M760 360 V1400"/><ellipse cx="760" cy="880" rx="520" ry="290"/></g></svg>
+    <div class="separador__logo"><img src="logo-grupo-macromar.png" alt="Logotipo Grupo Macromar"></div>
+    <div class="separador__marca">SIGLA 2.0<br>MANUAL DE USUARIO</div>
+    <div class="separador__texto">
+        <div class="cejilla">CAPÍTULO</div>
+        <div class="separador__numero">07</div>
+        <h1>Administración</h1>
+        <div class="separador__bajada">Usuarios, roles y permisos, sucursales y datos de la empresa.</div>
+    </div>
+    <ul class="separador__secciones"></ul>
+    <div class="separador__filete"></div>
+    <div class="separador__pie"><span><span class="codigo-doc">MM-MAN-001</span> · V1.0</span><span class="separador__pagina"></span></div>
+</section>
+<section class="capitulo pagina-cap7" id="cap7" data-capitulo="7">
+    <div class="eyebrow">Capítulo 7</div>
+    <h1 class="capitulo-titulo">Administración</h1>
+    <div class="filete"></div>
+    <div class="lo-usan"><span>Lo usan:</span><span class="rol">Administrador</span></div>
+<div class="aviso nota"><b>Nota</b><div>Este capítulo es para el Administrador. Si estas opciones no aparecen en tu menú, puedes saltarlo.</div></div>
+<h2 id="s7-1"><span class="n">7.1</span>Usuarios</h2>
+<p class="ruta"><b>Ruta:</b> Administración <span class="sep">›</span> Usuarios</p>
+<p>La lista muestra cada usuario con su correo, su sucursal, su rol y su estado. Con <span class="boton">Nuevo</span> se crea un usuario y se le asigna su rol; desde cada fila se edita o se desactiva. Un usuario desactivado ya no puede iniciar sesión.</p>
+<figure data-captura="07-usuarios"><div class="captura"><img src="capturas/07-usuarios.jpg" alt=""></div><figcaption>Usuarios.</figcaption></figure>
+<h2 id="s7-2"><span class="n">7.2</span>Roles y permisos</h2>
+<p class="ruta"><b>Ruta:</b> Administración <span class="sep">›</span> Roles</p>
+<p>Cada rol es un conjunto de permisos. La lista muestra cuántos usuarios tiene cada rol y cuántos permisos. Al editar un rol, los permisos se encienden o se apagan por grupo, con <span class="boton">Marcar todos</span> para un grupo entero.</p>
+<div class="dos-capturas">
+<figure data-captura="07-roles"><div class="captura"><img src="capturas/07-roles.jpg" alt=""></div><figcaption>Roles.</figcaption></figure>
+<figure data-captura="07-rol-editar"><div class="captura"><img src="capturas/07-rol-editar.jpg" alt=""></div><figcaption>Editar un rol: sus permisos por grupo.</figcaption></figure>
+</div>
+<div class="aviso advertencia"><b>Advertencia</b><div>Un cambio de permisos vale para todos los usuarios del rol, desde su próxima acción. El rol Administrador siempre conserva la gestión de usuarios y de roles, para que nadie quede sin acceso.</div></div>
+<h2 id="s7-3"><span class="n">7.3</span>Sucursales</h2>
+<p class="ruta"><b>Ruta:</b> Administración <span class="sep">›</span> Sucursales</p>
+<p>Las sedes de la empresa, con su código, su nombre y su dirección. Cada usuario, zona de patio y candado GPS pertenece a una sucursal.</p>
+<figure data-captura="07-sedes"><div class="captura"><img src="capturas/07-sedes.jpg" alt=""></div><figcaption>Sucursales.</figcaption></figure>
+<h2 id="s7-4"><span class="n">7.4</span>Datos de la empresa</h2>
+<p class="ruta"><b>Ruta:</b> Configuración <span class="sep">›</span> Empresa</p>
+<p>Los datos de la empresa que salen en los documentos (RUC, razón social, dirección y logo) y sus plazos: cuántos días se guardan las fotos de evidencia y cuántos minutos tiene una certificación para quedar dentro del plazo.</p>
+<figure data-captura="07-empresa"><div class="captura"><img src="capturas/07-empresa.jpg" alt=""></div><figcaption>Datos de la empresa y plazos.</figcaption></figure>
+</section>
+
+<!--CAPITULOS-->
+
+</main>
+<script src="paginas.js"></script>
+<script src="manual.js"></script>
+</body>
+</html>
