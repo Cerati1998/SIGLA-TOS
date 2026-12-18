@@ -159,6 +159,14 @@ Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24
   - el administrador cambia la sucursal de la sesión en «Cambiar sucursal», en el menú del perfil, entre «Perfil» y «Cerrar sesión», con la pantalla de referencia `branches-choose` (permiso propio, solo para el Administrador).
 
   Suposiciones confirmadas por el usuario el 2026-12-18: lo que crea el sistema sin sesión toma la sucursal de su certificación o su candado; el anuncio de nave es único por nave, viaje y sucursal; sin «Agregar sucursal»; al elegir, vuelve a Inicio con un aviso y solo cambia la sesión; al volver a entrar, cada uno vuelve a su sucursal; el menú del perfil muestra a todos la sucursal de la sesión. Diseño: «T144 · Cambiar sucursal» y «T144 · Menú del perfil», página E1 del lienzo, y el dashboard de H54 sin su selector, página E11, aprobados por el usuario el 2026-12-18 («sí, todo entra en este sprint, avancemos»).
+- [x] **T145** · Dispositivos por sección según la hoja «SECCIONES INTERNAS-EXTERNAS BMK» (`documentation/SEEDERS`). Pedido por el usuario el 2026-12-18: equiparar sus secciones con el catálogo (H33) y darle a cada una los tipos de dispositivo de la columna D de sus hojas INTERNA y EXTERNA, con una migración para las bases que ya existen. Decisiones del usuario del 2026-12-18:
+  - «Pared interna» y «Cintas de pared interna» siguen las dos; las 3 cintas van en «Cintas de pared interna»; «DIBUJOS MAPA» se omite; «PRECINTO VACÍO» es el sello plástico;
+  - la migración aplica la hoja tal cual: quita lo que las secciones del catálogo llevaban y la hoja no dice;
+  - la funda va en «Kit de precintos en piso», así que el reparto del kit ya no la deja fuera (cambia T76);
+  - el checkpoint se ajusta: «Verificación de cintas de evaporadores» verifica los dos evaporadores y el ventilador; «Verificación de cinta de puerta» solo la cinta puerta full del kit en piso; «Verificación de sello cable» conserva su nombre y verifica el sello plástico de «Puerta cerrada y panorámica»;
+  - cada paso de verificación elige, en el modal de Secciones, qué tipos de dispositivo verifica; sin marcar ninguno, todos.
+
+  Fuera: las cantidades de fotos (columna C) y «GPS retorno». Diseño: «T145 · Tipos que verifica», escritorio y móvil, página E6 del lienzo, aprobado por el usuario el 2026-12-18. Quién: el usuario con Claude Code. 5 h. (Hecho el 2026-12-18, PR #187: el usuario rehízo su base con `migrate:fresh --seed` y pidió subirla ese día.)
 
 ## Total estimado
 | Bloque | Tareas | Horas |
@@ -171,9 +179,10 @@ Entra a este sprint por decisión del usuario (2026-12-11 y 2026-12-14). Con H24
 | Descargar las fotos de una asignación (pedido del 2026-12-17) | T142 | 2 h |
 | Reporte de stock de dispositivos (pedido del 2026-12-18) | T143 | 3 h |
 | Sucursal en los registros operativos (pedido del 2026-12-18) | T144 | 8 h |
-| **Total** | | **42 h** |
+| Dispositivos por sección según la hoja BMK (pedido del 2026-12-18) | T145 | 5 h |
+| **Total** | | **47 h** |
 
-Capacidad para tareas: unas 28 h, con las 30 h confirmadas. El plan ya no deja margen: pasa la capacidad en unas 3 h (eran 10.5 h de margen; T141 se sumó el 2026-12-14, T121 pasó de 4 h a 8 h y después a 14 h el 2026-12-16, y T142 se sumó el 2026-12-17) para lo que salga de la Review del Sprint 6, de la prueba de los roles en producción y de los pedidos del sprint; lo decide el usuario. Si el plan se atrasa, lo primero que sale es T123, y después la escritura del manual (T121). El 2026-12-18 el usuario sumó T143 (3 h) y T144 (8 h) a este sprint («todo entra en este sprint»): el plan pasa a 42 h sobre unas 28 h de capacidad, unas 14 h por encima.
+Capacidad para tareas: unas 28 h, con las 30 h confirmadas. El plan ya no deja margen: pasa la capacidad en unas 3 h (eran 10.5 h de margen; T141 se sumó el 2026-12-14, T121 pasó de 4 h a 8 h y después a 14 h el 2026-12-16, y T142 se sumó el 2026-12-17) para lo que salga de la Review del Sprint 6, de la prueba de los roles en producción y de los pedidos del sprint; lo decide el usuario. Si el plan se atrasa, lo primero que sale es T123, y después la escritura del manual (T121). El 2026-12-18 el usuario sumó T143 (3 h) y T144 (8 h) a este sprint («todo entra en este sprint»): el plan pasa a 42 h sobre unas 28 h de capacidad, unas 14 h por encima. Ese mismo día sumó T145 (5 h): 47 h, unas 19 h por encima.
 
 ## Orden de trabajo
 Lo que frena el trabajo son el despliegue (T139) y las decisiones de T134, T137, T120 y T123.
@@ -198,6 +207,7 @@ El lunes 14 se planifica, se despliega y se hacen los roles y el cron (T139, T11
 | 14 | T142 · Descargar las fotos de una asignación | `feature/T142-descargar-fotos` | `main` | diseño aprobado |
 | 15 | T143 · Reporte de stock de dispositivos | `feature/T143-reporte-stock` | `main` | diseño aprobado |
 | 16 | T144 · Sucursal en los registros operativos | `feature/T144-sucursal-registros` | `main` | T143 y diseño aprobado |
+| 17 | T145 · Dispositivos por sección según la hoja BMK | `feature/T145-secciones-dispositivos` | `main` | T144 y diseño aprobado |
 
 H57, H60, H58, H59 y H61 van en una sola rama y un solo PR, como E11 en el Sprint 6 (propuesta de Claude Code al empezar a construir, el 2026-12-14): tocan la misma asignación (H17) y el mismo reporte, y en ramas separadas chocarían. T134 y T137 se aprueban en el lienzo y quedan anotadas en la rama de este plan.
 

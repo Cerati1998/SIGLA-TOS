@@ -23,7 +23,7 @@
             </div>
 
             <div x-show="isVerification" x-cloak class="flex flex-col gap-1.5 text-sm">
-                <span x-show="links.length > 0" x-text="'Las series de ' + links.map((id) => findSection(id).name).join(', ') + ', una por una, con «Correcta» e «Incorrecta».'"></span>
+                <span x-show="links.length > 0" x-text="(chosenTypeNames.length > 0 ? 'Solo las series de ' + chosenTypeNames.join(', ') + ' de ' : 'Las series de ') + links.map((id) => findSection(id).name).join(', ') + ', una por una, con «Correcta» e «Incorrecta».'"></span>
                 <span x-show="links.length === 0" class="text-ink-muted">Elige las secciones que verifica.</span>
             </div>
 

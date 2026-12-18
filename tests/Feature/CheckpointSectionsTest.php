@@ -13,6 +13,8 @@ use App\Models\Kit;
 use App\Models\SecurityDeviceType;
 use App\Models\User;
 use Database\Seeders\CertificationSectionCatalogSeeder;
+use Database\Seeders\CertificationSectionDeviceSeeder;
+use Database\Seeders\SecurityDeviceTypeSeeder;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -203,6 +205,36 @@ class CheckpointSectionsTest extends TestCase
         $this->assertCount(0, $verification->verifiedSections);
     }
 
+    public function test_a_verification_limits_its_series_to_device_types_its_sections_carry(): void
+    {
+        $pouch = SecurityDeviceType::factory()->pouch()->create(['name' => 'Funda']);
+        $doorTape = SecurityDeviceType::factory()->create(['name' => 'Cinta puerta full']);
+        $plasticSeal = SecurityDeviceType::factory()->create(['name' => 'Sello plástico']);
+        $floorKit = CertificationSection::factory()->carrying($pouch, 1)->carrying($doorTape, 1)
+            ->create(['name' => 'Kit de precintos en piso', 'type' => CertificationSectionType::Internal, 'sort_order' => 1]);
+        $verification = CertificationSection::factory()->checkpoint([$floorKit])->create(['name' => 'Verificación de cinta de puerta', 'sort_order' => 2]);
+
+        Livewire::test(EditModal::class)
+            ->call('edit', $verification->id)
+            ->set('form.verifiedDeviceTypeIds', [$plasticSeal->id])
+            ->call('save')
+            ->assertHasErrors(['form.verifiedDeviceTypeIds' => 'Elige solo tipos de dispositivo que lleven las secciones que verifica.'])
+            ->set('form.verifiedDeviceTypeIds', [$doorTape->id])
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertSame([$doorTape->id], $verification->refresh()->verifiedDeviceTypes->modelKeys());
+
+        Livewire::test(EditModal::class)
+            ->call('edit', $verification->id)
+            ->assertSet('form.verifiedDeviceTypeIds', [$doorTape->id])
+            ->set('form.checkpointKind', 'photos')
+            ->call('save')
+            ->assertHasNoErrors();
+
+        $this->assertCount(0, $verification->refresh()->verifiedDeviceTypes);
+    }
+
     public function test_checkpoint_sections_stay_out_of_the_certification(): void
     {
         $internal = $this->section('Piso', 1, CertificationSectionType::Internal);
@@ -236,10 +268,44 @@ class CheckpointSectionsTest extends TestCase
         $verification = CertificationSection::query()->where('name', 'Verificación de cintas de evaporadores')->sole();
 
         $this->assertSame(CheckpointSectionKind::Verification, $verification->checkpoint_kind);
-        $this->assertSame(['Evaporadores cerrados', 'Ventilador'], $verification->verifiedSections->pluck('name')->sort()->values()->all());
+        $this->assertSame(['Evaporador lado derecho', 'Evaporador lado izquierdo', 'Ventilador'], $verification->verifiedSections->pluck('name')->sort()->values()->all());
         $this->assertSame(CheckpointSectionKind::Photos, CertificationSection::query()->where('name', 'Sello cable')->sole()->checkpoint_kind);
-        $this->assertDatabaseCount('certification_section_verifications', 4);
+        $this->assertDatabaseCount('certification_section_verifications', 5);
         $this->assertSame(['Verificación de cinta de puerta'], CertificationSection::query()->where('skips_reinspection', true)->pluck('name')->all());
+    }
+
+    public function test_the_devices_of_the_bmk_sheet_replace_the_ones_of_the_catalog_and_the_door_tape_verification_shows_only_the_full_tape(): void
+    {
+        $this->seed(SecurityDeviceTypeSeeder::class);
+        app(CertificationSectionCatalogSeeder::class)->run();
+        $type = fn (string $name): SecurityDeviceType => SecurityDeviceType::query()->where('name', $name)->sole();
+        $section = fn (string $name, CertificationSectionType $sectionType): CertificationSection => CertificationSection::query()->where('name', $name)->where('type', $sectionType)->sole();
+        $section('Kit de precintos en piso', CertificationSectionType::Internal)->securityDeviceTypes()->attach($type('Cinta de inspección'), ['quantity' => 1]);
+        $section('Techo', CertificationSectionType::External)->securityDeviceTypes()->attach($type('Sello cable'), ['quantity' => 1]);
+        $ownSection = CertificationSection::factory()->carrying($type('Sello cable'), 1)->create(['name' => 'Sección propia', 'type' => CertificationSectionType::Internal]);
+
+        app(CertificationSectionDeviceSeeder::class)->run();
+        app(CertificationSectionDeviceSeeder::class)->run();
+
+        $carried = fn (CertificationSection $carrier): array => $carrier->securityDeviceTypes->mapWithKeys(fn (SecurityDeviceType $deviceType): array => [
+            $deviceType->name => (int) $deviceType->getRelationValue('pivot')->getAttribute('quantity'),
+        ])->all();
+
+        $this->assertSame(['Cinta puerta full' => 1, 'Funda' => 1, 'Precinto de naviera' => 1], $carried($section('Kit de precintos en piso', CertificationSectionType::Internal)));
+        $this->assertSame(['Cinta de inspección' => 4], $carried($section('Ventilador', CertificationSectionType::External)));
+        $this->assertSame([], $carried($section('Techo', CertificationSectionType::External)));
+        $this->assertSame(['Sello cable' => 1], $carried($ownSection));
+        $this->assertSame(['Cinta puerta full'], $section('Verificación de cinta de puerta', CertificationSectionType::Checkpoint)->verifiedDeviceTypes->pluck('name')->all());
+        $this->assertSame([], $section('Verificación de sello cable', CertificationSectionType::Checkpoint)->verifiedDeviceTypes->pluck('name')->all());
+    }
+
+    public function test_the_devices_of_the_bmk_sheet_wait_for_the_device_types(): void
+    {
+        app(CertificationSectionCatalogSeeder::class)->run();
+
+        app(CertificationSectionDeviceSeeder::class)->run();
+
+        $this->assertDatabaseCount('certification_section_security_device_type', 0);
     }
 
     public function test_the_migration_of_t111_adds_the_satellite_lock_section_after_its_previous_one_only_once(): void

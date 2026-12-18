@@ -4,7 +4,6 @@ namespace App\Actions\Certifications;
 
 use App\Enums\CertificationSectionType;
 use App\Enums\KitAssignment;
-use App\Enums\SecurityDeviceKind;
 use App\Models\CertificationSection;
 use App\Models\Kit;
 use Illuminate\Support\Facades\DB;
@@ -15,8 +14,9 @@ use Illuminate\Support\Facades\DB;
  * (H12), so the inspector does not choose them (H18, criterion 3). A type split between the internal and the
  * external assignment, as the inspection tape, goes to the sections of its side (T55). Each section takes the devices
  * with the lowest correlatives first. The kit fits when it has at least what the sections ask for (H17, criterion 16):
- * the devices left over stay in the kit without a section, because the driver takes them (T83). The pouch is left
- * out: it only holds the kit and is not used in the inspection (T76).
+ * the devices left over stay in the kit without a section, because the driver takes them (T83). The pouch is one more
+ * device: it goes to the section that asks for it, as the floor kit of the sheet «SECCIONES INTERNAS-EXTERNAS BMK»
+ * (T145); before, it was left out (T76).
  */
 class DistributeKitDevices
 {
@@ -108,7 +108,6 @@ class DistributeKitDevices
             ->join('security_device_lots', 'security_device_lots.id', '=', 'security_devices.security_device_lot_id')
             ->join('security_device_types', 'security_device_types.id', '=', 'security_device_lots.security_device_type_id')
             ->where('kit_security_device.kit_id', $kit->id)
-            ->where('security_device_types.kind', '!=', SecurityDeviceKind::Pouch->value)
             ->get([
                 'security_devices.id',
                 'security_devices.serial_number',

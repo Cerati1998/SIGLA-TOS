@@ -25,7 +25,7 @@ class EditModal extends Component
     {
         $this->form->reset();
         $this->form->resetValidation();
-        $this->form->setCertificationSection(CertificationSection::withTrashed()->with(['securityDeviceTypes', 'verifiedSections'])->findOrFail($certificationSectionId));
+        $this->form->setCertificationSection(CertificationSection::withTrashed()->with(['securityDeviceTypes', 'verifiedSections', 'verifiedDeviceTypes'])->findOrFail($certificationSectionId));
         $this->form->openModal = true;
     }
 

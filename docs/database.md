@@ -246,7 +246,7 @@ erDiagram
 
 Cada sección dice qué tipos de dispositivo lleva y cuántos de cada uno (H12). Puede no llevar ninguno: solo pide fotos. Las puertas no son un tipo de sección: son una sección externa más (decisión del usuario del 2026-11-12, cierra P1).
 
-Desde H33 (2026-11-24) el catálogo suma el tipo `checkpoint`: los pasos del checkpoint. Una sección de checkpoint no lleva dispositivos propios: pide fotos o verifica las series de secciones internas o externas, enlazadas en `certification_section_verifications`. Las certificaciones solo copian las internas y externas.
+Desde H33 (2026-11-24) el catálogo suma el tipo `checkpoint`: los pasos del checkpoint. Una sección de checkpoint no lleva dispositivos propios: pide fotos o verifica las series de secciones internas o externas, enlazadas en `certification_section_verifications`. Las certificaciones solo copian las internas y externas. Desde T145 (2026-12-18) un paso de verificación puede limitarse a algunos tipos de dispositivo de esas secciones, en `certification_section_verified_device_types`.
 
 ```mermaid
 erDiagram
@@ -254,6 +254,8 @@ erDiagram
   security_device_types ||--o{ certification_section_security_device_type : "tipo de dispositivo"
   certification_sections ||--o{ certification_section_verifications : "paso de verificación"
   certification_sections ||--o{ certification_section_verifications : "sección que verifica"
+  certification_sections ||--o{ certification_section_verified_device_types : "paso de verificación"
+  security_device_types ||--o{ certification_section_verified_device_types : "tipo que verifica"
 
   certification_sections {
     bigint id PK
@@ -267,6 +269,10 @@ erDiagram
   certification_section_verifications {
     bigint checkpoint_section_id PK, FK
     bigint verified_section_id PK, FK
+  }
+  certification_section_verified_device_types {
+    bigint checkpoint_section_id PK, FK
+    bigint security_device_type_id PK, FK
   }
   certification_section_security_device_type {
     bigint certification_section_id PK, FK
@@ -1080,6 +1086,19 @@ Las secciones internas o externas cuyas series muestra un paso de verificación 
 | `verified_section_id` | bigint FK | Sección interna o externa (`certification_sections`). Solo se eligen las activas, pero se conserva una desactivada que el paso ya verificaba, hasta que el admin la quita (H33, criterio 8). Una sección enlazada aquí no se puede cambiar al tipo checkpoint. |
 
 El catálogo acordado (17 internas y 16 externas del documento «Proceso de certificación de contenedores» y 12 de checkpoint del video, con sus enlaces) lo carga la migración `load_certification_section_catalog`, porque el despliegue corre migraciones y no seeders (decisión del usuario del 2026-11-24). Llama a `CertificationSectionCatalogSeeder`, que no duplica una sección con el mismo nombre y tipo, y las pruebas automáticas la saltan.
+
+Desde T145 (2026-12-18) la migración `apply_device_types_by_section_from_bmk_sheet` deja en las secciones del catálogo los dispositivos de la hoja «SECCIONES INTERNAS-EXTERNAS BMK» (columna D de INTERNA y EXTERNA) con `CertificationSectionDeviceSeeder`: reemplaza lo que llevaban, sin tocar las secciones que creó el admin; «Verificación de cintas de evaporadores» verifica los dos evaporadores y el ventilador, y «Verificación de cinta de puerta» solo la cinta puerta full. En una base nueva los tipos de dispositivo todavía no existen al migrar: lo aplica `DatabaseSeeder`, después de crearlos.
+
+### 5.12e `certification_section_verified_device_types` · `en código`
+
+Los tipos de dispositivo cuyas series muestra un paso de verificación del checkpoint, entre los que llevan las secciones que verifica (T145). Sin filas, muestra todas las series. Tabla puente pura, sin marcas de tiempo. Se escribe junto con `certification_sections`, en una transacción, al crear o editar la sección; al pasar el paso a fotos se vacía.
+
+| Columna | Tipo | Notas |
+| --- | --- | --- |
+| `checkpoint_section_id` | bigint FK | Sección de checkpoint de verificación (`certification_sections`). PK compuesta con `security_device_type_id`. Llaves con nombre corto, por el límite de 64 caracteres de MariaDB. |
+| `security_device_type_id` | bigint FK | Tipo de dispositivo (`security_device_types`). Solo uno que lleve alguna de las secciones que el paso verifica. |
+
+Al empezar un checkpoint, cada paso de verificación copia como marcas solo las series de estos tipos (H34): cambiarlos no toca los checkpoints ya empezados.
 
 ### 5.12d `shipping_report_sections` · `en código`
 
