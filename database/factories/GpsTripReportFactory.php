@@ -11,6 +11,7 @@ use App\Models\GpsDeviceAssignment;
 use App\Models\GpsDeviceMovement;
 use App\Models\GpsTripReport;
 use App\Models\User;
+use Database\Factories\Concerns\InTheBranchOfTheSession;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -18,6 +19,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class GpsTripReportFactory extends Factory
 {
+    use InTheBranchOfTheSession;
+
     /**
      * Define the model's default state: the report of a finished trip that is being asked.
      *
@@ -26,6 +29,7 @@ class GpsTripReportFactory extends Factory
     public function definition(): array
     {
         return [
+            'branch_id' => fn (): int => $this->branchOfTheSession(),
             'certification_id' => Certification::factory(),
             'gps_device_assignment_id' => fn (array $attributes): int => GpsDeviceAssignment::factory()->create([
                 'kit_id' => Certification::query()->whereKey($attributes['certification_id'])->value('kit_id'),

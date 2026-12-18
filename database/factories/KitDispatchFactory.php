@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Models\KitDispatch;
 use App\Models\User;
 use App\Models\Worker;
+use Database\Factories\Concerns\InTheBranchOfTheSession;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -12,6 +13,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class KitDispatchFactory extends Factory
 {
+    use InTheBranchOfTheSession;
+
     /**
      * Define the model's default state.
      *
@@ -20,6 +23,7 @@ class KitDispatchFactory extends Factory
     public function definition(): array
     {
         return [
+            'branch_id' => fn (): int => $this->branchOfTheSession(),
             'receiver_id' => Worker::factory(),
             'created_by' => User::factory(),
         ];

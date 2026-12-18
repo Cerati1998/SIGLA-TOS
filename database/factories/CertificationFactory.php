@@ -9,6 +9,7 @@ use App\Models\Kit;
 use App\Models\ShippingLine;
 use App\Models\User;
 use App\Models\YardZone;
+use Database\Factories\Concerns\InTheBranchOfTheSession;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -16,6 +17,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class CertificationFactory extends Factory
 {
+    use InTheBranchOfTheSession;
+
     /**
      * Define the model's default state.
      *
@@ -24,6 +27,7 @@ class CertificationFactory extends Factory
     public function definition(): array
     {
         return [
+            'branch_id' => fn (): int => $this->branchOfTheSession(),
             'source' => GateOutRequestSource::Api,
             'gate_out_request_reference' => (string) fake()->unique()->numberBetween(10000, 99999),
             'booking' => fake()->bothify('BKG#########'),

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\BelongsToBranch;
 use Database\Factories\VesselCallFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -17,19 +18,21 @@ use Illuminate\Support\Carbon;
  * request brings a vessel and a voyage that are not announced yet.
  *
  * @property int $id
+ * @property int $branch_id
  * @property int $vessel_id
  * @property string $voyage
  * @property Carbon|null $eta
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Branch $branch
  * @property-read Vessel $vessel
  * @property-read Collection<int, Certification> $certifications
  */
-#[Fillable(['vessel_id', 'voyage', 'eta'])]
+#[Fillable(['branch_id', 'vessel_id', 'voyage', 'eta'])]
 class VesselCall extends Model
 {
     /** @use HasFactory<VesselCallFactory> */
-    use HasFactory;
+    use BelongsToBranch, HasFactory;
 
     /**
      * Write a voyage as it is kept: without spaces and in capitals, so `643 N` and `643N` are the same voyage

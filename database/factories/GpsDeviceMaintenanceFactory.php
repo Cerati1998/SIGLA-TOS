@@ -6,6 +6,7 @@ use App\Enums\GpsDeviceStatus;
 use App\Models\GpsDevice;
 use App\Models\GpsDeviceMaintenance;
 use App\Models\User;
+use Database\Factories\Concerns\InTheBranchOfTheSession;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class GpsDeviceMaintenanceFactory extends Factory
 {
+    use InTheBranchOfTheSession;
+
     /**
      * Define the model's default state: an open maintenance.
      *
@@ -21,6 +24,7 @@ class GpsDeviceMaintenanceFactory extends Factory
     public function definition(): array
     {
         return [
+            'branch_id' => fn (): int => $this->branchOfTheSession(),
             'gps_device_id' => GpsDevice::factory()->state(['status' => GpsDeviceStatus::InMaintenance]),
             'provider_id' => null,
             'departed_on' => GpsDeviceMaintenance::today(),

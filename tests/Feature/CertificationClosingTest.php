@@ -104,7 +104,7 @@ class CertificationClosingTest extends TestCase
     {
         $certification = $this->certification(internalDone: 1, externalDone: 1);
         Livewire::actingAs($this->inspector)->test(CertificationsTable::class)->call('close', $certification->id);
-        $supervisor = User::factory()->withAllPermissions()->create(['name' => 'Supervisor Dos']);
+        $supervisor = User::factory()->withAllPermissions()->create(['name' => 'Supervisor Dos', 'branch_id' => $this->inspector->branch_id]);
 
         Livewire::actingAs($supervisor)->test(ReopenModal::class)
             ->dispatch('reopen-certification', certificationId: $certification->id)

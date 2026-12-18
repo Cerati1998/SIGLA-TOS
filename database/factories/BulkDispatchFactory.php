@@ -8,6 +8,7 @@ use App\Models\Client;
 use App\Models\User;
 use App\Models\Worker;
 use App\Models\YardZone;
+use Database\Factories\Concerns\InTheBranchOfTheSession;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -15,6 +16,8 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class BulkDispatchFactory extends Factory
 {
+    use InTheBranchOfTheSession;
+
     /**
      * Define the model's default state: a sale to a client.
      *
@@ -23,6 +26,7 @@ class BulkDispatchFactory extends Factory
     public function definition(): array
     {
         return [
+            'branch_id' => fn (): int => $this->branchOfTheSession(),
             'receiver_id' => Worker::factory(),
             'created_by' => User::factory(),
             'reason' => BulkDispatchReason::Sale,

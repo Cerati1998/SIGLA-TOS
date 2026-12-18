@@ -19,10 +19,9 @@ class ReceiveSecurityDeviceLots
 
     /**
      * Save an announcement of the entry of lots with its new lots and one device per serial number, all or nothing
-     * (H37). The announcement may be new or already saved, when bodega adds lots to it; a new one without a branch is
-     * received in the branch of the user (T143). The devices are born Inactive until bodega registers the approval of
-     * their shipping line (H29), or Available when their type does not require it (T62). Return false, with nothing
-     * saved, when one of the serial numbers already exists.
+     * (H37). The announcement may be new or already saved, when bodega adds lots to it. The devices are born Inactive
+     * until bodega registers the approval of their shipping line (H29), or Available when their type does not require
+     * it (T62). Return false, with nothing saved, when one of the serial numbers already exists.
      *
      * @param  list<SecurityDeviceLot>  $lots  The new lots, not saved yet, each with its type and its series.
      */
@@ -35,7 +34,6 @@ class ReceiveSecurityDeviceLots
                 }
 
                 if (! $announcement->exists) {
-                    $announcement->branch_id ??= $user->branch_id;
                     $announcement->created_by = $user->id;
                     $announcement->save();
                 }

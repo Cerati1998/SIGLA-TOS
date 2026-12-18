@@ -195,12 +195,12 @@ CERTIFICACIÓN CHIQUITA'], $certificationSheet[2]);
     public function test_the_gwf_file_is_downloaded_from_the_report_with_its_filters_and_its_name(): void
     {
         Excel::fake();
+        $this->actingAs(User::factory()->withPermissions(Permission::ReportsCertificationsView)->create());
         $jalan = Vessel::factory()->create(['name' => 'MAERSK JALAN']);
         $this->certification('SILU0000001', '2026-10-16 18:00:00', VesselCall::factory()->create(['vessel_id' => $jalan->id, 'voyage' => '643N']));
         $this->certification('SILU0000002', '2026-10-17 18:00:00', null);
 
-        Livewire::actingAs(User::factory()->withPermissions(Permission::ReportsCertificationsView)->create())
-            ->test(CertificationReportTable::class)
+        Livewire::test(CertificationReportTable::class)
             ->set('filterComponents.from', self::FILTERS['from'])
             ->set('filterComponents.until', self::FILTERS['until'])
             ->assertSeeText('MAERSK JALAN')

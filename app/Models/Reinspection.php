@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\BelongsToBranch;
 use Database\Factories\ReinspectionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -18,6 +19,7 @@ use Illuminate\Support\Carbon;
  * can have several, one after the other.
  *
  * @property int $id
+ * @property int $branch_id
  * @property int $checkpoint_id
  * @property int $certification_id
  * @property string $reason
@@ -26,17 +28,18 @@ use Illuminate\Support\Carbon;
  * @property int|null $closed_by
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Branch $branch
  * @property-read Checkpoint $checkpoint
  * @property-read Certification $certification
  * @property-read User $starter
  * @property-read User|null $closer
  * @property-read Collection<int, ReinspectionDevice> $devices
  */
-#[Fillable(['checkpoint_id', 'certification_id', 'reason', 'started_by'])]
+#[Fillable(['branch_id', 'checkpoint_id', 'certification_id', 'reason', 'started_by'])]
 class Reinspection extends Model
 {
     /** @use HasFactory<ReinspectionFactory> */
-    use HasFactory;
+    use BelongsToBranch, HasFactory;
 
     /**
      * Get the attributes that should be cast.
@@ -143,5 +146,13 @@ class Reinspection extends Model
         $progress = $this->progress();
 
         return $progress['total'] > 0 && $progress['done'] === $progress['total'];
+    }
+
+    /**
+     * Get the branch a new reinspection takes without a session (T144): the branch of its certification.
+     */
+    protected function inheritedBranchId(): ?int
+    {
+        return $this->certification->branch_id;
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\BelongsToBranch;
 use App\Enums\BulkDispatchReason;
 use Database\Factories\BulkDispatchFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -18,6 +19,7 @@ use Illuminate\Support\Facades\DB;
  * them. With a sale the devices go to a client; with the operation, to a kit already dispatched.
  *
  * @property int $id
+ * @property int $branch_id
  * @property int $receiver_id
  * @property int $created_by
  * @property BulkDispatchReason $reason
@@ -27,6 +29,7 @@ use Illuminate\Support\Facades\DB;
  * @property string|null $notes
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Branch $branch
  * @property-read Worker $receiver
  * @property-read User $creator
  * @property-read Client|null $client
@@ -34,11 +37,11 @@ use Illuminate\Support\Facades\DB;
  * @property-read YardZone $yardZone
  * @property-read Collection<int, SecurityDevice> $devices
  */
-#[Fillable(['receiver_id', 'created_by', 'reason', 'client_id', 'kit_id', 'yard_zone_id', 'notes'])]
+#[Fillable(['branch_id', 'receiver_id', 'created_by', 'reason', 'client_id', 'kit_id', 'yard_zone_id', 'notes'])]
 class BulkDispatch extends Model
 {
     /** @use HasFactory<BulkDispatchFactory> */
-    use HasFactory;
+    use BelongsToBranch, HasFactory;
 
     /**
      * Get the attributes that should be cast.
@@ -187,5 +190,13 @@ class BulkDispatch extends Model
             ->get()
             ->map(fn (object $row): string => $row->total.' '.$row->type)
             ->join(' · ');
+    }
+
+    /**
+     * Get the branch a new bulk dispatch takes without a session (T144): the branch of its yard zone.
+     */
+    protected function inheritedBranchId(): ?int
+    {
+        return $this->yardZone->branch_id;
     }
 }

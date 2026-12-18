@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\BelongsToBranch;
 use Database\Factories\KitDispatchFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -16,20 +17,22 @@ use Illuminate\Support\Carbon;
  * A dispatch of kits to a worker (H15). Who delivers is the user who dispatched them.
  *
  * @property int $id
+ * @property int $branch_id
  * @property int $receiver_id
  * @property int $created_by
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read Branch $branch
  * @property-read Worker $receiver
  * @property-read User $creator
  * @property-read Collection<int, Kit> $kits
  * @property-read Collection<int, GpsDeviceAssignment> $gpsDeviceAssignments
  */
-#[Fillable(['receiver_id', 'created_by'])]
+#[Fillable(['branch_id', 'receiver_id', 'created_by'])]
 class KitDispatch extends Model
 {
     /** @use HasFactory<KitDispatchFactory> */
-    use HasFactory;
+    use BelongsToBranch, HasFactory;
 
     /**
      * Get the worker who received the kits, even if they were deactivated afterwards.
@@ -116,5 +119,13 @@ class KitDispatch extends Model
             ->sortKeys()
             ->map(fn (int $count, string $name): string => $count.' '.$name)
             ->join(' · ');
+    }
+
+    /**
+     * Get the branch a new dispatch of kits takes without a session (T144): the branch of who dispatched it.
+     */
+    protected function inheritedBranchId(): ?int
+    {
+        return $this->creator->branch_id;
     }
 }

@@ -15,9 +15,10 @@ class VesselCallRegistry
     /**
      * Get the call of the vessel on the voyage, registering the vessel and the call when they are missing. A vessel
      * that was deactivated is reactivated. Without a vessel there is nothing to link; without a voyage the vessel is
-     * still registered, but there is no call. A new call has no ETA: it is completed on the screen of calls.
+     * still registered, but there is no call. A new call has no ETA: it is completed on the screen of calls. The call is
+     * of the given branch, the one of the assignment (T144).
      */
-    public function findOrRegister(?string $vesselName, ?string $voyage): ?VesselCall
+    public function findOrRegister(?string $vesselName, ?string $voyage, int $branchId): ?VesselCall
     {
         $vesselName = $vesselName === null ? '' : Vessel::normalizeName($vesselName);
 
@@ -37,6 +38,6 @@ class VesselCallRegistry
             return null;
         }
 
-        return VesselCall::query()->firstOrCreate(['vessel_id' => $vessel->id, 'voyage' => $voyage]);
+        return VesselCall::query()->firstOrCreate(['vessel_id' => $vessel->id, 'voyage' => $voyage, 'branch_id' => $branchId]);
     }
 }

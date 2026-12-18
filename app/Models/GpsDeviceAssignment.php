@@ -70,7 +70,7 @@ class GpsDeviceAssignment extends Model
      */
     public function kit(): BelongsTo
     {
-        return $this->belongsTo(Kit::class);
+        return $this->belongsTo(Kit::class)->withoutGlobalScope(Kit::BRANCH_SCOPE);
     }
 
     /**
@@ -80,7 +80,7 @@ class GpsDeviceAssignment extends Model
      */
     public function kitDispatch(): BelongsTo
     {
-        return $this->belongsTo(KitDispatch::class);
+        return $this->belongsTo(KitDispatch::class)->withoutGlobalScope(KitDispatch::BRANCH_SCOPE);
     }
 
     /**
@@ -90,7 +90,7 @@ class GpsDeviceAssignment extends Model
      */
     public function movements(): HasMany
     {
-        return $this->hasMany(GpsDeviceMovement::class);
+        return $this->hasMany(GpsDeviceMovement::class)->withoutGlobalScope(GpsDeviceMovement::BRANCH_SCOPE);
     }
 
     /**
@@ -101,7 +101,7 @@ class GpsDeviceAssignment extends Model
      */
     public function lastTripMovement(): HasOne
     {
-        return $this->hasOne(GpsDeviceMovement::class)->ofMany(['id' => 'max'], fn (Builder $movements) => $movements->where('type', '!=', GpsDeviceMovementType::WarehouseReturn));
+        return $this->hasOne(GpsDeviceMovement::class)->withoutGlobalScope(GpsDeviceMovement::BRANCH_SCOPE)->ofMany(['id' => 'max'], fn (Builder $movements) => $movements->where('type', '!=', GpsDeviceMovementType::WarehouseReturn));
     }
 
     /**

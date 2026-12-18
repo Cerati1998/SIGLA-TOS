@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Concerns\BelongsToBranch;
 use App\Enums\GpsDeviceMovementOrigin;
 use App\Enums\GpsDeviceMovementType;
 use App\Enums\GpsDeviceRemovalOrigin;
@@ -16,6 +17,7 @@ use Illuminate\Support\Carbon;
  * deleted.
  *
  * @property int $id
+ * @property int $branch_id
  * @property int $gps_device_id
  * @property int|null $gps_device_assignment_id
  * @property int|null $gps_device_maintenance_id
@@ -28,15 +30,18 @@ use Illuminate\Support\Carbon;
  * @property string|null $reason
  * @property int $user_id
  * @property Carbon|null $created_at
+ * @property-read Branch $branch
  * @property-read GpsDevice $gpsDevice
  * @property-read GpsDeviceAssignment|null $assignment
  * @property-read GpsDeviceMaintenance|null $maintenance
  * @property-read Certification|null $certification
  * @property-read User $user
  */
-#[Fillable(['gps_device_id', 'gps_device_assignment_id', 'gps_device_maintenance_id', 'type', 'from_status', 'to_status', 'origin', 'certification_id', 'checkpoint_id', 'reason', 'user_id'])]
+#[Fillable(['branch_id', 'gps_device_id', 'gps_device_assignment_id', 'gps_device_maintenance_id', 'type', 'from_status', 'to_status', 'origin', 'certification_id', 'checkpoint_id', 'reason', 'user_id'])]
 class GpsDeviceMovement extends Model
 {
+    use BelongsToBranch;
+
     public const UPDATED_AT = null;
 
     /**
@@ -91,7 +96,7 @@ class GpsDeviceMovement extends Model
      */
     public function certification(): BelongsTo
     {
-        return $this->belongsTo(Certification::class);
+        return $this->belongsTo(Certification::class)->withoutGlobalScope(Certification::BRANCH_SCOPE);
     }
 
     /**
@@ -206,5 +211,13 @@ class GpsDeviceMovement extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class)->withTrashed();
+    }
+
+    /**
+     * Get the branch a new movement takes without a session (T144): the branch of its GPS lock.
+     */
+    protected function inheritedBranchId(): ?int
+    {
+        return $this->gpsDevice->branch_id;
     }
 }

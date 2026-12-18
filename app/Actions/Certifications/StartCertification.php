@@ -4,6 +4,7 @@ namespace App\Actions\Certifications;
 
 use App\Enums\GateOutRequestSource;
 use App\Enums\VehicleKind;
+use App\Models\Branch;
 use App\Models\Carrier;
 use App\Models\CarrierDriver;
 use App\Models\Certification;
@@ -81,7 +82,7 @@ class StartCertification
                 'pickup_at' => $this->pickupAt($gateOutRequest['dispatched_at']),
                 'shipping_line_id' => $shippingLine->id,
                 'shipper_id' => $this->shipper($gateOutRequest['shipper'])?->id,
-                'vessel_call_id' => $this->vesselCalls->findOrRegister($gateOutRequest['vessel'], $gateOutRequest['voyage'])?->id,
+                'vessel_call_id' => $this->vesselCalls->findOrRegister($gateOutRequest['vessel'], $gateOutRequest['voyage'], Branch::currentId() ?: $yardZone->branch_id)?->id,
                 'carrier_id' => $carrier?->id,
                 'driver_id' => $driver?->id,
                 'tractor_id' => $this->vehicle($gateOutRequest['tractor'], VehicleKind::Tractor)?->id,

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\SecurityDeviceStatus;
 use Database\Factories\SecurityDeviceLotFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -39,6 +40,18 @@ class SecurityDeviceLot extends Model
      * The columns that build the serial numbers of the lot.
      */
     public const array SERIES_COLUMNS = ['series_prefix', 'min_digits', 'series_start', 'series_end', 'series_suffix'];
+
+    /**
+     * Keep, while someone works in a branch, only the records of that branch (T144): the ones of its announcement.
+     */
+    protected static function booted(): void
+    {
+        static::addGlobalScope(SecurityDeviceAnnouncement::BRANCH_SCOPE, function (Builder $query): void {
+            if (Branch::currentId() !== 0) {
+                $query->whereHas('announcement');
+            }
+        });
+    }
 
     /**
      * Get the attributes that should be cast.

@@ -5,7 +5,6 @@ namespace App\Livewire\Tables;
 use App\Enums\Permission;
 use App\Enums\SecurityDeviceStatus;
 use App\Livewire\Attributes\RequiresPermission;
-use App\Models\Branch;
 use App\Models\Provider;
 use App\Models\SecurityDevice;
 use App\Models\SecurityDeviceAnnouncement;
@@ -59,7 +58,6 @@ class SecurityDeviceAnnouncementsTable extends BaseTable
     public function builder(): Builder
     {
         return SecurityDeviceAnnouncement::query()
-            ->inBranch(Branch::currentId())
             ->with(['shippingLine', 'provider'])
             ->withCount('lots')
             ->withSum('lots as devices_count', 'quantity')
