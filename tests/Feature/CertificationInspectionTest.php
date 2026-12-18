@@ -76,6 +76,22 @@ class CertificationInspectionTest extends TestCase
         $this->assertSame(['CLIENTE DE EJEMPLO', 'PRODUCTO DE EJEMPLO'], [$certification->client, $certification->product]);
     }
 
+    public function test_the_pouch_of_the_kit_goes_to_the_section_that_asks_for_it(): void
+    {
+        $pouch = SecurityDeviceType::factory()->pouch()->create(['name' => 'Funda']);
+        CertificationSection::factory()->carrying($pouch, 1)->create(['name' => 'Kit de precintos en piso', 'type' => CertificationSectionType::Internal, 'sort_order' => 4]);
+        $kit = $this->kitWith(['KIT-000046' => [$pouch, null], 'CTA0000001' => [$this->tape, KitAssignment::Internal], 'CTA0000002' => [$this->tape, KitAssignment::Internal],
+            'CTA0000003' => [$this->tape, KitAssignment::External], 'SLL0000001' => [$this->seal, null]]);
+
+        $this->assertNull(app(FindKitToCertify::class)->rejectionReason($kit, $this->shippingLine));
+
+        $certification = app(StartCertification::class)->handle($this->gateOutRequest(), $this->shippingLine, $kit, null, YardZone::factory()->create(), $this->inspector);
+
+        $floorKit = $certification->steps()->whereRelation('section', 'name', 'Kit de precintos en piso')->sole();
+
+        $this->assertSame(['KIT-000046'], $floorKit->devices->pluck('serial_number')->all());
+    }
+
     public function test_a_kit_that_lacks_devices_for_the_active_sections_is_rejected_saying_what_is_missing(): void
     {
         $kit = $this->kitWith(['CTA0000001' => [$this->tape, KitAssignment::Internal], 'CTA0000002' => [$this->tape, KitAssignment::Internal],

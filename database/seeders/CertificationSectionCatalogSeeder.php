@@ -13,7 +13,8 @@ use Illuminate\Support\Facades\Schema;
 /**
  * The catalog of sections agreed on 2026-11-23 (H33): the internal and external ones of the document «Proceso de
  * certificación de contenedores» and the checkpoint ones of the video of the current checkpoint, with the sections each
- * verification shows. Only the sections, without their devices: the admin sets what each one carries (H12).
+ * verification shows. Only the sections, without their devices: `CertificationSectionDeviceSeeder` sets what each one
+ * carries (T145), and the admin can change it (H12).
  *
  * A section that already exists with the same name and type is kept as it is, even if it was deactivated: running
  * it again adds nothing. The new ones go to the end of the order. The migration that loads the catalog runs it.
@@ -68,7 +69,8 @@ class CertificationSectionCatalogSeeder extends Seeder
     /**
      * The checkpoint sections, in the order of the video, each with the internal or external sections it verifies.
      * Without sections to verify, it asks for photos. «Candado satelital y sello» was created by hand on 2026-11-26 and
-     * joined the catalog on 2026-12-02 (T111), so that building the database from scratch no longer loses it.
+     * joined the catalog on 2026-12-02 (T111), so that building the database from scratch no longer loses it. Since
+     * T145 (2026-12-18) the evaporator tapes are verified where the sheet «SECCIONES INTERNAS-EXTERNAS BMK» places them.
      *
      * @var array<string, list<array{string, CertificationSectionType}>>
      */
@@ -76,7 +78,7 @@ class CertificationSectionCatalogSeeder extends Seeder
         'Placa, cédula y transporte' => [],
         'Panorámica del panel frontal' => [],
         'Cintas de evaporadores y máquina' => [],
-        'Verificación de cintas de evaporadores' => [['Evaporadores cerrados', CertificationSectionType::External], ['Ventilador', CertificationSectionType::External]],
+        'Verificación de cintas de evaporadores' => [['Evaporador lado derecho', CertificationSectionType::External], ['Evaporador lado izquierdo', CertificationSectionType::External], ['Ventilador', CertificationSectionType::External]],
         'Paredes, pisos externos y puertas' => [],
         'Cinta de puerta' => [],
         'Verificación de cinta de puerta' => [['Kit de precintos en piso', CertificationSectionType::Internal]],
