@@ -36,7 +36,7 @@ class RolesAndPermissionsTest extends TestCase
     {
         $counts = Role::query()->withCount('permissions')->pluck('permissions_count', 'key')->all();
 
-        $this->assertSame(['admin' => 67, 'supervisor' => 54, 'warehouse' => 25, 'certified_inspector' => 9, 'checkpoint_inspector' => 3], $counts);
+        $this->assertSame(['admin' => 68, 'supervisor' => 55, 'warehouse' => 26, 'certified_inspector' => 9, 'checkpoint_inspector' => 3], $counts);
         $this->assertFalse($this->role('admin')->hasPermissionTo(Permission::CertificationsStart->value));
         $this->assertTrue($this->role('supervisor')->hasPermissionTo(Permission::ProvidersManage->value));
         $this->assertFalse($this->role('supervisor')->hasPermissionTo(Permission::ProvidersDeactivate->value));

@@ -11,6 +11,7 @@ enum Permission: string
     case AnnouncementsView = 'announcements.view';
     case AnnouncementsCreate = 'announcements.create';
     case AnnouncementsUpdate = 'announcements.update';
+    case AnnouncementsStockReport = 'announcements.stock-report';
     case LotsApprove = 'lots.approve';
     case SecurityDevicesDiscard = 'security-devices.discard';
     case SecurityDevicesSearch = 'security-devices.search';
@@ -93,6 +94,7 @@ enum Permission: string
             self::AnnouncementsView => 'Consultar los ingresos de dispositivos',
             self::AnnouncementsCreate => 'Registrar un ingreso de dispositivos',
             self::AnnouncementsUpdate => 'Modificar un ingreso y corregir sus lotes',
+            self::AnnouncementsStockReport => 'Bajar el reporte de stock de dispositivos en PDF y Excel',
             self::LotsApprove => 'Aprobar un lote',
             self::SecurityDevicesDiscard => 'Descartar un dispositivo',
             self::SecurityDevicesSearch => 'Buscar un dispositivo por su número de serie',
@@ -174,7 +176,7 @@ enum Permission: string
     public function module(): string
     {
         return match ($this) {
-            self::AnnouncementsView, self::AnnouncementsCreate, self::AnnouncementsUpdate, self::LotsApprove, self::SecurityDevicesDiscard, self::SecurityDevicesSearch => 'Bodega · Ingresos',
+            self::AnnouncementsView, self::AnnouncementsCreate, self::AnnouncementsUpdate, self::AnnouncementsStockReport, self::LotsApprove, self::SecurityDevicesDiscard, self::SecurityDevicesSearch => 'Bodega · Ingresos',
             self::KitsView, self::KitsCreate, self::KitTypesManage, self::KitTypesDeactivate => 'Bodega · Kits',
             self::GpsDevicesView, self::GpsDevicesManage, self::GpsDevicesDeactivate, self::GpsDevicesCheckConnectivity, self::GpsDevicesConfirmReturn, self::GpsDevicesMaintenance, self::GpsDevicesReassign, self::GpsDevicesRemove, self::GpsDevicesReserve => 'Bodega · Dispositivos GPS',
             self::DispatchesView, self::KitDispatchesCreate, self::BulkDispatchesCreate => 'Bodega · Despachos',
