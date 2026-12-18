@@ -36,6 +36,7 @@ Base de partida: el ER del usuario (`SIGLA2.0.mwb`, 29 tablas), las migraciones 
 - **Compatibilidad:** las migraciones corren desde cero y funcionan en **MariaDB 10.6** (producción cPanel). Nunca se hace ingeniería directa del `.mwb` (su intercalación es de MySQL 8). La intercalación es la de `config/database.php` (`utf8mb4_unicode_ci`).
 - **Zona horaria:** la app guarda en UTC (`config/app.php`). Lo que depende del calendario local se calcula en `America/Lima`.
 - **Datos personales:** DNI, brevete y número de documento solo los ven los roles que los necesitan; nunca van en URLs ni en logs.
+- **Sucursal (T144, 2026-12-18):** todo registro operativo, de trazabilidad o de inventario guarda la sucursal de la sesión en `branch_id` (rasgo `BelongsToBranch`); los registros que cuelgan de él la heredan sin columna propia (pasos, fotos, ítems; los lotes y los dispositivos, la de su anuncio). Mientras alguien trabaja en una sucursal, solo encuentra los registros de ella. Los maestros y los datos generales no llevan sucursal.
 - **Excepción documentada:** `identities` es un catálogo fijo cargado por seeder, sin pantalla y sin `deleted_at`. `companies` tampoco lleva `deleted_at`: la única empresa se carga por seeder y se modifica en su pantalla (H27), sin crearse ni eliminarse.
 
 ## 3. Tablas del Sprint 1
@@ -376,6 +377,7 @@ erDiagram
 
   kits {
     bigint id PK
+    bigint branch_id FK
     string pouch_code UK "funda"
     bigint kit_type_id FK
     bigint shipping_line_id FK
@@ -410,6 +412,7 @@ erDiagram
 
   kit_dispatches {
     bigint id PK
+    bigint branch_id FK
     bigint receiver_id FK
     bigint created_by FK
     datetime created_at
@@ -437,6 +440,7 @@ erDiagram
 
   bulk_dispatches {
     bigint id PK
+    bigint branch_id FK
     bigint receiver_id FK
     bigint created_by FK
     string reason "sale u operation"
@@ -524,6 +528,7 @@ erDiagram
 
   certifications {
     bigint id PK
+    bigint branch_id FK
     string source UK "con gate_out_request_reference"
     string gate_out_request_reference UK "con source"
     string booking
@@ -619,6 +624,7 @@ erDiagram
 
   checkpoints {
     bigint id PK
+    bigint branch_id FK
     bigint certification_id FK, UK
     bigint started_by FK "null"
     string container_photo_path "null"
@@ -659,6 +665,7 @@ erDiagram
   }
   reinspections {
     bigint id PK
+    bigint branch_id FK
     bigint checkpoint_id FK
     bigint certification_id FK
     string reason
@@ -757,6 +764,7 @@ erDiagram
   }
   gps_device_movements {
     bigint id PK
+    bigint branch_id FK
     bigint gps_device_id FK
     bigint gps_device_assignment_id FK "null"
     bigint gps_device_maintenance_id FK "null"
@@ -772,6 +780,7 @@ erDiagram
   }
   gps_device_maintenances {
     bigint id PK
+    bigint branch_id FK
     bigint gps_device_id FK
     bigint provider_id FK "null"
     date departed_on
@@ -784,6 +793,7 @@ erDiagram
   }
   gps_trip_reports {
     bigint id PK
+    bigint branch_id FK
     bigint certification_id FK
     bigint gps_device_assignment_id FK
     bigint installation_movement_id FK
@@ -1194,6 +1204,7 @@ Kits que arma bodega (H14). Se crean en Bodega → Kits → Nuevo.
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `id` | bigint PK | |
+| `branch_id` | bigint FK → `branches` | Obligatoria. La sucursal de la sesión al crearse; sin sesión, la de quien armó el kit (T144, 2026-12-18). Mientras alguien trabaja en una sucursal, solo ve los registros de ella. |
 | `pouch_code` | varchar(50) | UK. Código de barras de la funda, escaneado o escrito; se guarda en mayúsculas y sin espacios a los lados. En el ER era `series_code`: se renombra por el glosario (funda = `pouch`). |
 | `kit_type_id` | bigint FK | Tipo de kit (`kit_types`). Solo se eligen los activos; no cambia después de crear el kit. |
 | `shipping_line_id` | bigint FK | Naviera (`shipping_lines`). Solo se eligen las activas. El kit solo acepta dispositivos de lotes de esta naviera (criterio 13). |
@@ -1226,6 +1237,7 @@ Despachos de kits (H15). Se ven en Bodega → Despachos y se crean en el modal �
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `id` | bigint PK | Da el número que se muestra: «D-» y el id con seis dígitos (D-000013). No hay columna de número. |
+| `branch_id` | bigint FK → `branches` | Obligatoria. La sucursal de la sesión al crearse; sin sesión, la de quien despachó (T144, 2026-12-18). Mientras alguien trabaja en una sucursal, solo ve los registros de ella. |
 | `receiver_id` | bigint FK → `workers.id` | Trabajador que recibe (criterio 1). Solo se eligen activos; uno desactivado después se conserva. |
 | `created_by` | bigint FK → `users.id` | Usuario que despacha, que es quien entrega (criterios 1 y 7). Se descarta `assigned_by` del ER. |
 | `timestamps` | | `created_at` es el momento del despacho (criterio 7). Índice, para filtrar por semana. La semana no es columna: es la semana ISO de `created_at` en hora de Lima. |
@@ -1250,6 +1262,7 @@ Despachos a granel (H30): dispositivos sueltos, sin kit. Tienen su propia lista 
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `id` | bigint PK | Da el número que se muestra: «DG-» y el id con seis dígitos (DG-000004). No hay columna de número. |
+| `branch_id` | bigint FK → `branches` | Obligatoria. La sucursal de la sesión al crearse; sin sesión, la de su zona de patio (T144, 2026-12-18). Mientras alguien trabaja en una sucursal, solo ve los registros de ella. |
 | `receiver_id` | bigint FK → `workers.id` | Trabajador que recibe (criterio 2). Solo se eligen activos. |
 | `created_by` | bigint FK → `users.id` | Usuario que despacha, que es quien entrega (criterio 2). |
 | `reason` | varchar(20) | Motivo de salida. Enum de PHP `BulkDispatchReason`: `sale` (Venta) u `operation` (Operación) (criterio 3). |
@@ -1308,6 +1321,7 @@ Certificaciones de contenedores (H17). Se crean en la Asignación, desde Inspecc
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `id` | bigint PK | |
+| `branch_id` | bigint FK → `branches` | Obligatoria. La sucursal de la sesión al crearse; sin sesión, la de su zona de patio (T144, 2026-12-18). Mientras alguien trabaja en una sucursal, solo ve los registros de ella. |
 | `source` | varchar(10) | Enum de PHP `GateOutRequestSource`: de dónde viene la solicitud de retiro. `api` es SIGLA 1.0; `web` será el módulo de solicitudes de SIGLA 2.0, que todavía no existe (T81, 2026-11-25). Por defecto `api`: las certificaciones anteriores a T81 vienen todas de SIGLA 1.0. Por ahora la asignación solo busca en SIGLA 1.0 y guarda `api`; cómo se elige el origen lo decide la historia del módulo de solicitudes. |
 | `gate_out_request_reference` | varchar(50) | El id de la solicitud en su origen: en SIGLA 1.0, `id_solicitud`. UK junto con `source` (antes UK sola; cambiado el 2026-11-25 en T81), para que un mismo número en SIGLA 1.0 y en SIGLA 2.0 no choque. Una solicitud tiene una sola certificación (criterio 6). |
 | `booking` | varchar(50) | El booking de la solicitud, para volver a consultarla. |
@@ -1358,6 +1372,7 @@ Anuncios de nave (H58, 2026-12-14): la llegada de una nave en un viaje, con su E
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `id` | bigint PK | |
+| `branch_id` | bigint FK → `branches` | Obligatoria. La sucursal de la sesión al crearse; sin sesión, la primera sucursal (T144, 2026-12-18). Mientras alguien trabaja en una sucursal, solo ve los registros de ella. La clave única es nave, viaje y sucursal: la misma escala puede anunciarse en dos sucursales. |
 | `vessel_id` | bigint FK → `vessels.id` | UK junto con `voyage` (criterio 3). |
 | `voyage` | varchar(30) | El viaje, sin espacios y en mayúsculas (`VesselCall::normalizeVoyage`): `643 N` y `643N` son el mismo. |
 | `eta` | date (null) | Índice. Solo la fecha. Null en un anuncio que creó la asignación, hasta completarla. |
@@ -1426,6 +1441,7 @@ El checkpoint de una certificación (H34): uno por certificación. Nace la prime
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `id` | bigint PK | |
+| `branch_id` | bigint FK → `branches` | Obligatoria. La sucursal de la sesión al crearse; sin sesión, la de su certificación (T144, 2026-12-18). Mientras alguien trabaja en una sucursal, solo ve los registros de ella. |
 | `certification_id` | bigint FK → `certifications.id` | UK: una certificación tiene un solo checkpoint. |
 | `started_by` | bigint FK → `users.id` null | Quién lo inició: quien abrió la unidad por primera vez (H36, aprobado por el usuario el 2026-11-26). Null en los checkpoints anteriores a esta columna. `created_at` es cuándo. |
 | `container_photo_path` | varchar(255) null | Foto opcional del contenedor, como evidencia; no lee el número. Una sola: una nueva reemplaza la anterior y borra sus archivos. Va en el S3 de SILO, en `checkpoints/{id}/container` (T99). |
@@ -1490,6 +1506,7 @@ Las reinspecciones que inicia un checkpoint con series incorrectas (H35). Mientr
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `id` | bigint PK | |
+| `branch_id` | bigint FK → `branches` | Obligatoria. La sucursal de la sesión al crearse; sin sesión, la de su certificación (T144, 2026-12-18). Mientras alguien trabaja en una sucursal, solo ve los registros de ella. |
 | `checkpoint_id` | bigint FK → `checkpoints.id` | El checkpoint que la inició. |
 | `certification_id` | bigint FK → `certifications.id` | Índice con `closed_at`: la reinspección abierta de una certificación. |
 | `reason` | varchar(255) | El motivo, obligatorio. Es también el motivo de cada reemplazo y de cada descarte, por eso tiene su largo. |
@@ -1573,6 +1590,7 @@ Cada cambio de estado de un dispositivo GPS (H44). No se editan ni se borran. Lo
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `id` | bigint PK | |
+| `branch_id` | bigint FK → `branches` | Obligatoria. La sucursal de la sesión al crearse; sin sesión, la de su candado (T144, 2026-12-18). Mientras alguien trabaja en una sucursal, solo ve los registros de ella. |
 | `gps_device_id` | bigint FK → `gps_devices.id` | |
 | `gps_device_assignment_id` | bigint FK → `gps_device_assignments.id` (null) | La asignación a la que pertenece, si es de una. |
 | `gps_device_maintenance_id` | bigint FK → `gps_device_maintenances.id` (null) | El mantenimiento del que es la salida o el retorno (H47), o el que empieza al confirmar un retorno (H46). |
@@ -1591,6 +1609,7 @@ Cada vez que un candado va a mantenimiento (H47). Un candado tiene a lo más uno
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `id` | bigint PK | |
+| `branch_id` | bigint FK → `branches` | Obligatoria. La sucursal de la sesión al crearse; sin sesión, la de su candado (T144, 2026-12-18). Mientras alguien trabaja en una sucursal, solo ve los registros de ella. |
 | `gps_device_id` | bigint FK → `gps_devices.id` | El candado. |
 | `provider_id` | bigint FK → `providers.id` (null) | Quién hace el mantenimiento; opcional, de los activos. |
 | `departed_on` | date | Día de salida, en hora de Lima. Puede ser pasado, no futuro. |
@@ -1609,6 +1628,7 @@ Lo que 24HM reportó de un candado en un viaje, de su instalación a su retiro (
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `id` | bigint PK | |
+| `branch_id` | bigint FK → `branches` | Obligatoria. La sucursal de la sesión al crearse; sin sesión, la de su certificación (T144, 2026-12-18). Mientras alguien trabaja en una sucursal, solo ve los registros de ella. |
 | `certification_id` | bigint FK → `certifications.id` | La certificación de la unidad. |
 | `gps_device_assignment_id` | bigint FK → `gps_device_assignments.id` | La asignación del candado; da su ID de 24HM. |
 | `installation_movement_id` | bigint FK → `gps_device_movements.id` | El movimiento que empezó el viaje, también una reasignación que entra instalada (H48). |
