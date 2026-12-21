@@ -41,6 +41,8 @@ const USUARIOS = {
 };
 
 const ESCRITORIO = { ancho: 1440, alto: 900, telefono: false, escala: 1.5 };
+/** Para un modal largo, que no cabe en la altura del escritorio. */
+const ESCRITORIO_ALTO = { ...ESCRITORIO, alto: 1300 };
 const TELEFONO = { ancho: 390, alto: 844, telefono: true, escala: 2 };
 
 const esperar = (ms) => new Promise((resolver) => setTimeout(resolver, ms));
@@ -84,10 +86,12 @@ const CAPTURAS = [
     { nombre: '01-inicio', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/dashboard' },
     { nombre: '01-menu-telefono', rol: 'administrador', vista: TELEFONO, url: '/intranet/dashboard', pasos: abrirMenuTelefono },
     { nombre: '01-perfil', rol: 'administrador', vista: ESCRITORIO, url: '/settings/profile' },
+    { nombre: '01-menu-perfil', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/dashboard', pasos: async (p) => { await p.clic('button[aria-label="Menú de usuario"]'); } },
     { nombre: '01-menu-inspector', rol: 'inspector', vista: ESCRITORIO, url: '/intranet/dashboard' },
 
     // Cap. 2 · Bodega
     { nombre: '02-anuncios-lista', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/security-device-announcements' },
+    { nombre: '02-reporte-stock', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/security-device-announcements', pasos: async (p) => { await p.clic('button', 'Reporte de stock'); } },
     { nombre: '02-anuncio-nuevo', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/security-device-announcements/create' },
     { nombre: '02-anuncio-detalle', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/security-device-announcements/1' },
     { nombre: '02-lote-detalle', rol: 'bodega', vista: ESCRITORIO, url: '/intranet/security-device-lots/1' },
@@ -158,6 +162,8 @@ const CAPTURAS = [
         ['vehiculos', '/intranet/vehicles'],
         ['carrocerias', '/intranet/vehicle-bodies'],
     ].map(([nombre, url]) => ({ nombre: `06-${nombre}`, rol: 'administrador', vista: ESCRITORIO, url })),
+    // Un paso de verificación del checkpoint, con los tipos de dispositivo que verifica (T145).
+    { nombre: '06-seccion-verificacion', rol: 'administrador', vista: ESCRITORIO_ALTO, url: '/intranet/certification-sections', pasos: async (p) => { await p.escribir('input[placeholder="Buscar por nombre"]', 'Verificación de cintas'); await esperar(1500); await p.calma(); await p.clic('tbody tr button[title="Editar"]'); await esperar(1500); await p.calma(); } },
     { nombre: '06-embarcador-nuevo', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/shippers', pasos: abrirNuevo('Nuev') },
 
     // Cap. 7 · Administración
@@ -165,6 +171,8 @@ const CAPTURAS = [
     { nombre: '07-roles', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/roles' },
     { nombre: '07-rol-editar', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/roles/4/edit' },
     { nombre: '07-sedes', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/branches' },
+    // La base del manual tiene dos sucursales (ManualSeeder, secondBranch).
+    { nombre: '07-cambiar-sucursal', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/branches/choose' },
     { nombre: '07-empresa', rol: 'administrador', vista: ESCRITORIO, url: '/intranet/company' },
 ];
 

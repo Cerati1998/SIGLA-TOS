@@ -160,7 +160,7 @@ class ManualSeeder extends Seeder
      * @var list<array{container: string, daysAgo: int, at: string, minutes: int, section: string, type: string, stage: string, reason: string|null}>
      */
     private const array REINSPECTIONS = [
-        ['container' => 'MNBU3062514', 'daysAgo' => 2, 'at' => '10:10', 'minutes' => 37, 'section' => 'Evaporadores cerrados', 'type' => 'Cinta de inspección', 'stage' => 'closed', 'reason' => 'La cinta del evaporador está rota.'],
+        ['container' => 'MNBU3062514', 'daysAgo' => 2, 'at' => '10:10', 'minutes' => 37, 'section' => 'Ventilador', 'type' => 'Cinta de inspección', 'stage' => 'closed', 'reason' => 'La cinta del ventilador está rota.'],
         ['container' => 'MNBU3051298', 'daysAgo' => 1, 'at' => '11:25', 'minutes' => 42, 'section' => 'Puerta cerrada y panorámica', 'type' => 'Sello botella', 'stage' => 'open', 'reason' => 'El sello botella de la puerta no corresponde a la serie registrada.'],
         ['container' => 'MNBU3078831', 'daysAgo' => 0, 'at' => '07:40', 'minutes' => 36, 'section' => 'Ventilador', 'type' => 'Cinta de inspección', 'stage' => 'marked', 'reason' => null],
     ];
@@ -191,8 +191,25 @@ class ManualSeeder extends Seeder
         $this->certifications();
         $this->bulkDispatches($users['warehouse'], $this->clients());
         $this->reinspections($users['warehouse']);
+        $this->secondBranch();
 
         $this->command->info(sprintf('Datos del manual cargados: %d usuarios, uno por rol, y %d certificaciones de la semana.', count(self::USERS), count(self::CERTIFICATIONS)));
+    }
+
+    /**
+     * Create a second branch, without users or records, so that «Cambiar sucursal» shows how one is chosen (T144).
+     */
+    private function secondBranch(): void
+    {
+        $mainBranch = Branch::query()->where('code', BranchSeeder::MAIN_BRANCH_CODE)->firstOrFail();
+
+        Branch::query()->create([
+            'company_id' => $mainBranch->company_id,
+            'code' => '0002',
+            'name' => 'Depot Callao - Macromar',
+            'ubigeo' => '070101',
+            'address' => 'AV. NÉSTOR GAMBETTA 1250, CALLAO',
+        ]);
     }
 
     /**
