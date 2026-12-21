@@ -1,6 +1,7 @@
 # Sprint 7 · SIGLA 2.0 (TOS)
 
 **Estado:** aprobado por el Scrum Master el 2026-12-14 («procede con implementar el sprint 7 con lo expuesto»).
+**Cerrado:** lunes 21 de diciembre de 2026 (el reporte del viernes 18 se pasó a ese día, por decisión del usuario). Reporte en `docs/sprint-7-report.md`.
 **Fechas:** lunes 14 al viernes 18 de diciembre de 2026 (1 semana; la planificación es el lunes 14). Toda la semana es hábil (dicho por el usuario el 2026-12-14).
 **Capacidad:** 30 horas en total, como en el Sprint 5 (confirmado por el usuario el 2026-12-14). Unas 2 horas se reservan para los eventos del sprint; quedan unas 28 para tareas.
 **Unidad de estimación:** horas.
