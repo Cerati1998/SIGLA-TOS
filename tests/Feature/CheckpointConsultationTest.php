@@ -129,17 +129,18 @@ class CheckpointConsultationTest extends TestCase
         $other = User::factory()->withAllPermissions()->create(['name' => 'Otro Inspector']);
         $seatrade = ShippingLine::factory()->create(['code' => 'SEAT']);
         $unit = Certification::factory()->create(['container' => 'ABCU1234567', 'booking' => 'BKG000000001', 'shipping_line_id' => $seatrade->id, 'closed_at' => now()->subDays(3)]);
-        $this->checkpoint->forceFill(['created_at' => '2026-11-20 15:00:00'])->save();
-        Checkpoint::factory()->closed()->create(['certification_id' => $unit->id, 'started_by' => $other->id, 'created_at' => '2026-11-19 15:00:00']);
+        $startedOn = now()->subDays(2)->setTime(15, 0);
+        $this->checkpoint->forceFill(['created_at' => $startedOn])->save();
+        Checkpoint::factory()->closed()->create(['certification_id' => $unit->id, 'started_by' => $other->id, 'created_at' => $startedOn->copy()->subDay()]);
 
         $table = $this->checkpoints();
 
         $table->set('search', 'temu 979')->assertSeeText('TEMU9795602')->assertDontSeeText('ABCU1234567');
         $table->set('search', 'BKG000000001')->assertSeeText('ABCU1234567')->assertDontSeeText('TEMU9795602');
         $table->set('search', 'eee555')->assertSeeText('TEMU9795602')->assertDontSeeText('ABCU1234567');
-        $table->set('search', '')->set('filterComponents.from', '2026-11-20')->set('filterComponents.until', '2026-11-20')
+        $table->set('search', '')->set('filterComponents.from', $startedOn->toDateString())->set('filterComponents.until', $startedOn->toDateString())
             ->assertSeeText('TEMU9795602')->assertDontSeeText('ABCU1234567');
-        $table->set('filterComponents.from', '2026-11-21')->set('filterComponents.until', '')
+        $table->set('filterComponents.from', $startedOn->copy()->addDay()->toDateString())->set('filterComponents.until', '')
             ->assertSeeText('TEMU9795602')->assertDontSeeText('ABCU1234567');
         $table->set('filterComponents.from', '')->set('filterComponents.until', '')->set('filterComponents.shipping_line', (string) $seatrade->id)
             ->assertSeeText('ABCU1234567')->assertDontSeeText('TEMU9795602');
