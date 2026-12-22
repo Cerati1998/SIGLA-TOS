@@ -56,14 +56,24 @@ Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas nuevas siguen desd
   - comparar el tiempo total de las 20 fotos antes y después;
   - en un teléfono real, con la cámara, a cargo del usuario.
 
-  Quién: el usuario con Claude Code. 3 h. Empieza cuando el usuario confirme el alcance y las suposiciones de abajo.
+  Quién: el usuario con Claude Code. 3 h. El usuario confirmó el alcance y las suposiciones el 2026-12-22 («confirmado, empieza a construir la T147»).
+
+  **Resultado de las pruebas en navegador** (2026-12-22, en el equipo de desarrollo, con un S3 simulado de 0.4 s por archivo y 5 procesos PHP):
+  - 20 fotos en 10 s, en 5 secciones: antes, 17 guardadas a los 70 s; ahora, las 20 a los 16 s;
+  - red lenta, corte de 5 s con dos respuestas perdidas, y salir y recargar: las 20 en cada caso, sin repetidas y en su sección;
+  - 10 inspectores a una foto cada 5 s: todas guardadas, y otra pantalla responde en 0.7 s;
+  - 10 inspectores con 20 fotos cada uno, todas de golpe: las 200 en 65 s; otra pantalla tarda 1.5 s de mediana y 5.4 s en el peor momento.
+
+  Falta la prueba en un teléfono real.
 
 ## Fuera de T147
 - Pasar el envío a S3 al worker, o subir directo del teléfono a S3: se evalúa después, si la prueba de carga no pasa.
 - Las demás pantallas con una sola foto (descarte, reemplazo, anulación, dispositivos GPS y perfil), que no usan esta cola.
 - Recuperar las fotos ya perdidas: no llegaron al servidor.
 
-## Suposiciones por confirmar
+## Suposiciones
+Confirmadas por el usuario el 2026-12-22.
+
 1. Las fotos pendientes suben mientras SIGLA esté abierto y a la vista, en cualquier pantalla, en el mismo teléfono y navegador. Con el teléfono bloqueado o el navegador cerrado pueden pausarse, y siguen al volver a abrir SIGLA con la sesión iniciada.
 2. Las pendientes de otro usuario en el mismo teléfono no se suben con la cuenta de quien entra después.
 3. No se puede cerrar desde un teléfono que todavía tiene fotos de esa unidad sin subir. El servidor no puede saber de las que quedan en otro teléfono.
