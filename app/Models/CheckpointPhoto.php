@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
  * with its thumbnail on the private disk. Who uploaded it and when is the evidence.
  *
  * @property int $id
+ * @property string|null $upload_id
  * @property int $checkpoint_id
  * @property int|null $checkpoint_step_id
  * @property string $path
@@ -28,7 +29,7 @@ use Illuminate\Support\Carbon;
  * @property-read CheckpointStep|null $step
  * @property-read User $uploader
  */
-#[Fillable(['checkpoint_id', 'checkpoint_step_id', 'path', 'thumbnail_path', 'uploaded_by'])]
+#[Fillable(['upload_id', 'checkpoint_id', 'checkpoint_step_id', 'path', 'thumbnail_path', 'uploaded_by'])]
 class CheckpointPhoto extends Model
 {
     /** @use HasFactory<CheckpointPhotoFactory> */

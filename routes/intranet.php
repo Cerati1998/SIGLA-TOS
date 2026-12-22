@@ -151,6 +151,8 @@ Route::middleware(['auth', 'verified'])->group(function () use ($can) {
 
     Route::get('inspections/{type}/{certification}', [InspectionController::class, 'show'])->whereIn('type', ['internal', 'external'])->name('inspections.show')->middleware($can(Permission::CertificationsInspect));
 
+    Route::post('certification-steps/{certificationStep}/photos', [CertificationPhotoController::class, 'store'])->name('certification-photos.store')->middleware([$can(Permission::CertificationsInspect), 'throttle:photo-uploads']);
+
     Route::get('certification-photos/{certificationPhoto}', [CertificationPhotoController::class, 'show'])->name('certification-photos.show')->middleware($can(Permission::CertificationsView, Permission::CertificationsInspect));
 
     Route::get('certification-photos/{certificationPhoto}/thumbnail', [CertificationPhotoController::class, 'thumbnail'])->name('certification-photos.thumbnail')->middleware($can(Permission::CertificationsView, Permission::CertificationsInspect));
@@ -166,6 +168,8 @@ Route::middleware(['auth', 'verified'])->group(function () use ($can) {
     Route::get('checkpoints/{checkpoint}/container-photo', [CheckpointPhotoController::class, 'container'])->name('checkpoints.container-photo')->middleware($can(Permission::CheckpointsView, Permission::CheckpointsRecord));
 
     Route::get('checkpoints/{checkpoint}/container-photo/thumbnail', [CheckpointPhotoController::class, 'containerThumbnail'])->name('checkpoints.container-photo.thumbnail')->middleware($can(Permission::CheckpointsView, Permission::CheckpointsRecord));
+
+    Route::post('checkpoints/{checkpoint}/photos', [CheckpointPhotoController::class, 'store'])->whereNumber('checkpoint')->name('checkpoint-photos.store')->middleware([$can(Permission::CheckpointsRecord), 'throttle:photo-uploads']);
 
     Route::get('checkpoint-photos/{checkpointPhoto}', [CheckpointPhotoController::class, 'show'])->name('checkpoint-photos.show')->middleware($can(Permission::CheckpointsView, Permission::CheckpointsRecord));
 

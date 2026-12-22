@@ -582,6 +582,7 @@ erDiagram
   }
   certification_photos {
     bigint id PK
+    uuid upload_id UK "null"
     bigint certification_step_id FK
     string path
     string thumbnail_path
@@ -652,6 +653,7 @@ erDiagram
   }
   checkpoint_photos {
     bigint id PK
+    uuid upload_id UK "null"
     bigint checkpoint_id FK
     bigint checkpoint_step_id FK "null: foto extra"
     string path
@@ -1428,6 +1430,7 @@ Las fotos de cada paso (H18), de 1 a n, sin máximo. Se toman con la cámara del
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `id` | bigint PK | |
+| `upload_id` | uuid, null, única | Identificador que el teléfono da a la foto al tomarla (T147, 2026-12-22): un reintento con el mismo no la guarda dos veces. Null en las fotos anteriores. |
 | `certification_step_id` | bigint FK → `certification_steps.id` | Índice con `created_at`. |
 | `path` | varchar(255) | Ruta de la foto en el S3 de SILO (T99). |
 | `thumbnail_path` | varchar(255) | Ruta de la miniatura, en la subcarpeta `thumbnails`. |
@@ -1494,6 +1497,7 @@ Las fotos del checkpoint (H34): de los pasos de fotos, de 1 a n, y las fotos ext
 | Columna | Tipo | Notas |
 | --- | --- | --- |
 | `id` | bigint PK | |
+| `upload_id` | uuid, null, única | Identificador que el teléfono da a la foto al tomarla (T147, 2026-12-22): un reintento con el mismo no la guarda dos veces. Null en las fotos anteriores. |
 | `checkpoint_id` | bigint FK → `checkpoints.id` | Índice con `checkpoint_step_id` y `created_at`. |
 | `checkpoint_step_id` | bigint FK → `checkpoint_steps.id` null | Null en una foto extra. |
 | `path` | varchar(255) | Ruta de la foto. |

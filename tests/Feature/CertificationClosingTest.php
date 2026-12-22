@@ -16,14 +16,14 @@ use App\Models\Kit;
 use App\Models\SecurityDevice;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use Tests\Concerns\UploadsPhotos;
 use Tests\TestCase;
 
 class CertificationClosingTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, UploadsPhotos;
 
     private User $inspector;
 
@@ -167,12 +167,10 @@ class CertificationClosingTest extends TestCase
         $step = $certification->steps()->where('type', 'internal')->sole();
         $photo = $step->photos()->sole();
 
+        $this->uploadInspectionPhoto($step)->assertConflict();
+
         Livewire::actingAs($this->inspector)->test(StepForm::class, ['certification' => $certification, 'type' => $step->type])
             ->assertSeeText('Certificación cerrada: solo lectura')
-            ->set('photo', UploadedFile::fake()->image('foto.jpg'))
-            ->set('thumbnail', UploadedFile::fake()->image('miniatura.jpg'))
-            ->call('savePhoto', $step->id, null)
-            ->assertReturned(false)
             ->call('deletePhoto', $step->id, $photo->id)
             ->assertDispatched('toast', icon: 'warning', title: 'Certificación cerrada');
 

@@ -25,7 +25,7 @@
     };
 @endphp
 
-<div x-data="inspectionSteps({ total: {{ $total }}, container: @js($certification->container), closed: @js($readOnly) })" data-start="{{ $firstPending === false ? 0 : $firstPending }}"
+<div x-data="inspectionSteps({ total: {{ $total }}, container: @js($certification->container), closed: @js($readOnly), group: 'certification-{{ $certification->id }}', sections: @js($steps->mapWithKeys(fn ($step) => [$step->id => ['url' => route('intranet.certification-photos.store', $step), 'label' => $step->section->name]])) })" data-start="{{ $firstPending === false ? 0 : $firstPending }}"
     class="flex flex-col gap-4 max-md:pb-28">
 
     <input type="file" accept="image/*" capture="environment" x-ref="camera" x-on:change="captured" class="hidden" aria-hidden="true" tabindex="-1">
@@ -178,7 +178,7 @@
                                 <x-feather name="camera" class="size-6.5" />
                                 Tomar foto
                             </button>
-                            <p x-show="canCapture" class="m-0 text-sm text-ink-muted">Se abre la cámara del teléfono. Al volver, la foto se sube sola y puedes tomar la siguiente. Toca una foto para verla o eliminarla.</p>
+                            <p x-show="canCapture" class="m-0 text-sm text-ink-muted">Se abre la cámara del teléfono. Cada foto se sube sola: toma la siguiente o pasa a otra sección sin esperar. Toca una foto para verla o eliminarla.</p>
                         @endif
 
                         <div class="grid grid-cols-2 gap-2.5 md:grid-cols-5">
@@ -215,12 +215,12 @@
                             @endforeach
 
                             <div wire:ignore class="contents">
-                                <template x-for="item in pendingOf({{ $step->id }})" x-bind:key="item.key">
-                                    <button type="button" x-on:click="retry(item)" class="relative aspect-square overflow-hidden rounded-lg bg-control"
-                                        x-bind:class="item.status === 'failed' && 'ring-2 ring-danger'" x-bind:aria-label="label(item)">
+                                <template x-for="item in pendingOf({{ $step->id }})" x-bind:key="item.id">
+                                    <button type="button" x-on:click="$store.photoQueue.touch(item)" class="relative aspect-square overflow-hidden rounded-lg bg-control"
+                                        x-bind:class="item.status === 'rejected' && 'ring-2 ring-danger'" x-bind:aria-label="label(item)">
                                         <img x-bind:src="item.url" alt="" class="absolute inset-0 size-full object-cover">
                                         <span class="absolute inset-0 flex flex-col items-center justify-center gap-1.5 p-1.5 text-center text-xs font-medium text-white"
-                                            x-bind:class="item.status === 'failed' ? 'bg-badge-danger-ink/75' : 'bg-ink/55'">
+                                            x-bind:class="item.status === 'rejected' ? 'bg-badge-danger-ink/75' : 'bg-ink/55'">
                                             <span x-text="label(item)"></span>
                                             <span x-show="item.status === 'uploading'" class="h-1.25 w-[70%] overflow-hidden rounded-full bg-white/30">
                                                 <span class="block h-full bg-white" x-bind:style="`width: ${item.progress}%`"></span>
@@ -342,8 +342,8 @@
 
 @script
 <script>
-    Alpine.data('inspectionSteps', ({ total, container, closed }) => ({
-        ...window.photoUploads(container),
+    Alpine.data('inspectionSteps', ({ total, container, closed, group, sections }) => ({
+        ...window.photoUploads({ container, group, target: (stepId) => ({ ...sections[stepId], fields: {} }) }),
         current: 0,
         total,
         closed,
@@ -358,6 +358,7 @@
          */
         init() {
             this.current = Number(this.$el.dataset.start);
+            this.showPhotosWhenSaved();
         },
 
         go(index) {

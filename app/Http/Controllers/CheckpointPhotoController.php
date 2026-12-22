@@ -2,14 +2,29 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\Checkpoints\ReceiveCheckpointPhoto;
+use App\Http\Requests\StorePhotoRequest;
 use App\Models\Checkpoint;
 use App\Models\CheckpointPhoto;
+use App\Models\User;
 use App\Services\PhotoStorage;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class CheckpointPhotoController extends Controller
 {
+    /**
+     * Save a photo that the phone uploads in the background (T147).
+     */
+    public function store(StorePhotoRequest $request, Checkpoint $checkpoint, ReceiveCheckpointPhoto $receivePhoto): JsonResponse
+    {
+        /** @var User $user */
+        $user = $request->user();
+
+        return response()->json(['id' => $receivePhoto->handle($checkpoint, $request, $user)->id]);
+    }
+
     /**
      * Show a photo of a checkpoint at its full size.
      */

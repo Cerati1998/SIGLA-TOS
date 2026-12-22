@@ -16,13 +16,14 @@ class ReplaceCheckpointPhoto
 {
     public function __construct(private PhotoStorage $photoStorage) {}
 
-    public function handle(CheckpointPhoto $checkpointPhoto, UploadedFile $photo, UploadedFile $thumbnail, User $uploader): CheckpointPhoto
+    public function handle(CheckpointPhoto $checkpointPhoto, UploadedFile $photo, UploadedFile $thumbnail, User $uploader, ?string $uploadId = null): CheckpointPhoto
     {
         $previous = $checkpointPhoto->storedPhoto();
         $storedPhoto = $this->photoStorage->store($photo, $thumbnail, AddCheckpointPhoto::directory($checkpointPhoto->checkpoint));
 
         try {
             $checkpointPhoto->forceFill([
+                'upload_id' => $uploadId,
                 'path' => $storedPhoto->path,
                 'thumbnail_path' => $storedPhoto->thumbnailPath,
                 'uploaded_by' => $uploader->id,

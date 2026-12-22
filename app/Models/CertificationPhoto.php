@@ -16,6 +16,7 @@ use Illuminate\Support\Carbon;
  * its section is replaced (H38), the photo stays as it was "before the replacement", but it no longer counts.
  *
  * @property int $id
+ * @property string|null $upload_id
  * @property int $certification_step_id
  * @property string $path
  * @property string $thumbnail_path
@@ -28,7 +29,7 @@ use Illuminate\Support\Carbon;
  * @property-read User $uploader
  * @property-read SecurityDeviceReplacement|null $supersedingReplacement
  */
-#[Fillable(['certification_step_id', 'path', 'thumbnail_path', 'uploaded_by', 'superseded_by_replacement_id'])]
+#[Fillable(['upload_id', 'certification_step_id', 'path', 'thumbnail_path', 'uploaded_by', 'superseded_by_replacement_id'])]
 class CertificationPhoto extends Model
 {
     /** @use HasFactory<CertificationPhotoFactory> */

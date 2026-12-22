@@ -10,7 +10,6 @@ use App\Livewire\Checkpoints\ReinspectionModal;
 use App\Livewire\Checkpoints\StepForm as CheckpointStepForm;
 use App\Livewire\Checkpoints\UnitPicker;
 use App\Livewire\Inspections\ReinspectionDeviceForm;
-use App\Livewire\Inspections\StepForm as InspectionStepForm;
 use App\Livewire\Tables\CertificationsTable;
 use App\Livewire\Tables\CheckpointsTable;
 use App\Models\BulkDispatch;
@@ -34,6 +33,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Tests\Concerns\UploadsPhotos;
 use Tests\TestCase;
 
 /**
@@ -42,7 +42,7 @@ use Tests\TestCase;
  */
 class CheckpointConsultationTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, UploadsPhotos;
 
     private User $inspector;
 
@@ -90,10 +90,8 @@ class CheckpointConsultationTest extends TestCase
         Livewire::actingAs($this->inspector)->test(UnitPicker::class)->call('open', $this->certification->id);
         $this->checkpoint = Checkpoint::query()->sole();
 
-        $form = $this->checkpointForm()
-            ->set('photo', UploadedFile::fake()->image('foto.jpg'))
-            ->set('thumbnail', UploadedFile::fake()->image('miniatura.jpg'))
-            ->call('savePhoto', $this->checkpoint->steps()->firstOrFail()->id, null);
+        $this->uploadCheckpointPhoto($this->checkpoint, $this->checkpoint->steps()->firstOrFail())->assertOk();
+        $form = $this->checkpointForm();
 
         foreach (['WXG001' => true, 'WXG002' => false, 'WXG003' => true] as $serialNumber => $isCorrect) {
             $form->call('mark', $this->mark($serialNumber)->id, $isCorrect);
@@ -241,12 +239,7 @@ class CheckpointConsultationTest extends TestCase
             ->call('replace')
             ->assertHasNoErrors();
 
-        Livewire::actingAs($this->inspector)
-            ->test(InspectionStepForm::class, ['certification' => $this->certification->refresh(), 'type' => CertificationSectionType::External])
-            ->set('photo', UploadedFile::fake()->image('foto.jpg'))
-            ->set('thumbnail', UploadedFile::fake()->image('miniatura.jpg'))
-            ->call('savePhoto', $this->evaporators->id, null)
-            ->assertReturned(true);
+        $this->uploadInspectionPhoto($this->evaporators)->assertOk();
 
         Livewire::actingAs($this->inspector)->test(CertificationsTable::class)
             ->call('closeReinspection', $this->certification->id)

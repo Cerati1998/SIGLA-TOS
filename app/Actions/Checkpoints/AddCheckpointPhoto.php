@@ -19,12 +19,13 @@ class AddCheckpointPhoto
 {
     public function __construct(private PhotoStorage $photoStorage) {}
 
-    public function handle(Checkpoint $checkpoint, ?CheckpointStep $step, UploadedFile $photo, UploadedFile $thumbnail, User $uploader): CheckpointPhoto
+    public function handle(Checkpoint $checkpoint, ?CheckpointStep $step, UploadedFile $photo, UploadedFile $thumbnail, User $uploader, ?string $uploadId = null): CheckpointPhoto
     {
         $storedPhoto = $this->photoStorage->store($photo, $thumbnail, self::directory($checkpoint));
 
         try {
             return $checkpoint->photos()->create([
+                'upload_id' => $uploadId,
                 'checkpoint_step_id' => $step?->id,
                 'path' => $storedPhoto->path,
                 'thumbnail_path' => $storedPhoto->thumbnailPath,
