@@ -64,7 +64,12 @@ Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas nuevas siguen desd
   - 10 inspectores a una foto cada 5 s: todas guardadas, y otra pantalla responde en 0.7 s;
   - 10 inspectores con 20 fotos cada uno, todas de golpe: las 200 en 65 s; otra pantalla tarda 1.5 s de mediana y 5.4 s en el peor momento.
 
-  Falta la prueba en un teléfono real.
+  **Pendiente para cerrar T147** (código en la rama `feature/T147-subida-de-fotos`):
+  - la prueba en un teléfono real y el visto bueno del usuario, antes de abrir el PR;
+  - llevar al lienzo el aviso «Faltan subir N fotos» y aprobarlo: se construyó sin ese paso;
+  - volver a tomar las capturas del manual y exportar sus PDF (el texto ya está);
+  - revisar `pm.max_children` en producción;
+  - al desplegar, correr la migración que agrega `upload_id` a las dos tablas de fotos.
 
 ## Fuera de T147
 - Pasar el envío a S3 al worker, o subir directo del teléfono a S3: se evalúa después, si la prueba de carga no pasa.
