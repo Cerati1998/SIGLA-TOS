@@ -66,8 +66,7 @@ Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas nuevas siguen desd
 
   **Pendiente para cerrar T147** (código en la rama `feature/T147-subida-de-fotos`):
   - la prueba en un teléfono real y el visto bueno del usuario, antes de abrir el PR;
-  - llevar al lienzo el aviso «Faltan subir N fotos» y aprobarlo: se construyó sin ese paso;
-  - volver a tomar las capturas del manual y exportar sus PDF (el texto ya está);
+  - aprobar en el lienzo el aviso «Faltan subir N fotos» (página E5, puesto el 2026-12-22): se construyó sin ese paso;
   - revisar `pm.max_children` en producción;
   - al desplegar, correr la migración que agrega `upload_id` a las dos tablas de fotos.
 
