@@ -1,31 +1,36 @@
 /**
- * The queue of photos of a screen with steps, shared by the inspection (H18) and the checkpoint (H34). Each photo is
- * taken with the camera of the phone, compressed in the browser with `window.preparePhoto`, with the date, the time
- * and the container printed on it, and uploaded at once to the `photo` and `thumbnail` properties of the component,
- * which then saves it with `savePhoto(stepId, replacedPhotoId)` and answers true. A photo that fails stays in its
- * place to be retried. The screen spreads it into its own `Alpine.data()` and has an `x-ref="camera"` file input.
+ * The photos of a screen with steps, shared by the inspection (H18) and the checkpoint (H34). Each photo is taken with
+ * the camera of the phone and handed to the photo queue (`photo-queue.js`), which keeps it in the phone and uploads it
+ * in the background with the date, the time and the container printed on it, so the inspector goes on at once (T147).
+ * The screen spreads it into its own `Alpine.data()`, calls `showPhotosWhenSaved()` in its `init()`, has an
+ * `x-ref="camera"` file input, and its component has `showUploadedPhotos()`. `target` tells where the photo of a step goes:
+ * `{ url, fields, label }`.
  */
-window.photoUploads = (container) => ({
+const REFRESH_MS = 1500;
+
+window.photoUploads = ({ container, group, target }) => ({
     container,
-    target: null,
-    pending: {},
-    queue: [],
-    uploading: false,
+    group,
+    capturing: null,
+    refreshTimer: null,
+    onPhotoSaved: null,
 
     pendingOf(stepId) {
-        return this.pending[stepId ?? 'extra'] ?? [];
+        return this.$store.photoQueue.of(this.group, stepId ?? 'extra');
     },
 
     label(item) {
         return {
             preparing: 'Preparando…',
-            uploading: `Subiendo ${item.progress} %`,
-            failed: 'No se subió · Reintentar',
+            queued: 'En cola',
+            uploading: item.progress < 100 ? `Subiendo ${item.progress} %` : 'Guardando…',
+            saved: 'Subida',
+            rejected: 'No se guardó · Ver',
         }[item.status];
     },
 
     takePhoto(stepId, replacedPhotoId = null) {
-        this.target = { stepId, replacedPhotoId };
+        this.capturing = { stepId, replacedPhotoId };
         this.$refs.camera.click();
     },
 
@@ -38,80 +43,61 @@ window.photoUploads = (container) => ({
 
     async captured(event) {
         const file = event.target.files[0];
-        event.target.value = '';
+        const capturing = this.capturing;
 
-        if (! file || this.target === null) {
+        event.target.value = '';
+        this.capturing = null;
+
+        if (! file || capturing === null) {
             return;
         }
 
-        const { stepId, replacedPhotoId } = this.target;
-        const key = stepId ?? 'extra';
-        this.target = null;
-        this.pending[key] = [...this.pendingOf(stepId), {
-            key: `${Date.now()}-${Math.random()}`, stepId, replacedPhotoId, status: 'preparing', progress: 0, url: URL.createObjectURL(file), blobs: null,
-        }];
-        const item = this.pending[key].at(-1);
+        const { url, fields, label } = target(capturing.stepId);
 
         try {
-            item.blobs = await window.preparePhoto(file, { watermark: this.watermark() });
-            URL.revokeObjectURL(item.url);
-            item.url = URL.createObjectURL(item.blobs.thumbnail);
-            this.queue.push(item);
-            this.upload();
-        } catch {
-            item.status = 'failed';
-        }
-    },
-
-    retry(item) {
-        if (item.status !== 'failed' || item.blobs === null) {
-            return;
-        }
-
-        this.queue.push(item);
-        this.upload();
-    },
-
-    send(property, blob, item) {
-        const file = new File([blob], 'foto.jpg', { type: 'image/jpeg' });
-
-        return new Promise((resolve, reject) => {
-            this.$wire.upload(property, file, resolve, reject, (event) => {
-                if (property === 'photo') {
-                    item.progress = event.detail.progress;
-                }
+            await this.$store.photoQueue.add(file, {
+                group: this.group,
+                slot: capturing.stepId ?? 'extra',
+                label: `${this.container} · ${label}`,
+                url,
+                fields: { ...fields, replaced_photo_id: capturing.replacedPhotoId },
+                watermark: this.watermark(),
             });
-        });
+        } catch {
+            this.$dispatch('toast', { icon: 'error', title: 'No se tomó la foto', text: 'El teléfono no pudo leerla. Tómala otra vez.' });
+        }
     },
 
-    async upload() {
-        if (this.uploading) {
+    showPhotosWhenSaved() {
+        this.onPhotoSaved = () => {
+            this.refreshTimer ??= setTimeout(() => this.showSavedPhotos(), REFRESH_MS);
+        };
+        this.$store.photoQueue.watch(this.group, this.onPhotoSaved);
+    },
+
+    /**
+     * Ask the server once for all the photos saved in a short while, and take them out of the ones on their way. If it
+     * does not answer, they stay as «Subida» until the next one is saved.
+     */
+    async showSavedPhotos() {
+        const saved = this.$store.photoQueue.mine.filter((item) => item.group === this.group && item.status === 'saved');
+
+        try {
+            await this.$wire.showUploadedPhotos();
+            saved.forEach((item) => this.$store.photoQueue.forget(item));
+        } catch {
             return;
+        } finally {
+            this.refreshTimer = null;
         }
 
-        this.uploading = true;
-
-        while (this.queue.length > 0) {
-            const item = this.queue.shift();
-            const key = item.stepId ?? 'extra';
-            item.status = 'uploading';
-            item.progress = 0;
-
-            try {
-                await this.send('photo', item.blobs.photo, item);
-                await this.send('thumbnail', item.blobs.thumbnail, item);
-
-                if (await this.$wire.savePhoto(item.stepId, item.replacedPhotoId) !== true) {
-                    throw new Error('not saved');
-                }
-
-                URL.revokeObjectURL(item.url);
-                this.pending[key] = this.pendingOf(item.stepId).filter((pending) => pending.key !== item.key);
-            } catch {
-                item.status = 'failed';
-            }
+        if (this.$store.photoQueue.mine.some((item) => item.group === this.group && item.status === 'saved')) {
+            this.onPhotoSaved();
         }
+    },
 
-        this.uploading = false;
+    destroy() {
+        clearTimeout(this.refreshTimer);
+        this.$store.photoQueue.unwatch(this.group, this.onPhotoSaved);
     },
 });

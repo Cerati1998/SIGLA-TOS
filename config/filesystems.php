@@ -58,6 +58,9 @@ return [
             'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
             'throw' => false,
             'report' => true,
+            // A slow or fallen storage must not keep the PHP processes busy (T147).
+            'http' => ['connect_timeout' => 5, 'timeout' => 20],
+            'retries' => 1,
         ],
 
     ],

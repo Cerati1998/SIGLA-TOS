@@ -17,11 +17,12 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Tests\Concerns\UploadsPhotos;
 use Tests\TestCase;
 
 class CheckpointTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, UploadsPhotos;
 
     private User $inspector;
 
@@ -159,15 +160,8 @@ class CheckpointTest extends TestCase
         $checkpoint = $this->open($this->certification());
         $photoStep = $checkpoint->steps[0];
 
-        $this->stepForm($checkpoint)
-            ->set('photo', UploadedFile::fake()->image('foto.jpg'))
-            ->set('thumbnail', UploadedFile::fake()->image('miniatura.jpg'))
-            ->call('savePhoto', $photoStep->id, null)
-            ->assertReturned(true)
-            ->set('photo', UploadedFile::fake()->image('extra.jpg'))
-            ->set('thumbnail', UploadedFile::fake()->image('extra-miniatura.jpg'))
-            ->call('savePhoto', null, null)
-            ->assertReturned(true);
+        $this->uploadCheckpointPhoto($checkpoint, $photoStep)->assertOk();
+        $this->uploadCheckpointPhoto($checkpoint, null)->assertOk();
 
         $this->assertSame(1, $photoStep->photos()->count());
         $this->assertSame(1, $checkpoint->extraPhotos()->count());
@@ -179,10 +173,7 @@ class CheckpointTest extends TestCase
         Storage::fake('s3');
         $checkpoint = $this->open($this->certification());
 
-        $this->stepForm($checkpoint)
-            ->set('photo', UploadedFile::fake()->image('foto.jpg'))
-            ->set('thumbnail', UploadedFile::fake()->image('miniatura.jpg'))
-            ->call('savePhoto', $checkpoint->steps[0]->id, null)
+        $this->withPhoto($checkpoint)
             ->assertSee('Ver la foto 1')
             ->assertSee('Eliminar la foto 1');
 
@@ -196,11 +187,7 @@ class CheckpointTest extends TestCase
         Storage::fake('s3');
         $checkpoint = $this->open($this->certification());
 
-        $this->stepForm($checkpoint)
-            ->set('photo', UploadedFile::fake()->image('foto.jpg'))
-            ->set('thumbnail', UploadedFile::fake()->image('miniatura.jpg'))
-            ->call('savePhoto', $checkpoint->steps[1]->id, null)
-            ->assertNotFound();
+        $this->uploadCheckpointPhoto($checkpoint, $checkpoint->steps[1])->assertNotFound();
     }
 
     public function test_each_series_is_marked_correct_or_incorrect_with_who_marked_it_and_when(): void
@@ -352,9 +339,8 @@ class CheckpointTest extends TestCase
      */
     private function withPhoto(Checkpoint $checkpoint): Testable
     {
-        return $this->stepForm($checkpoint)
-            ->set('photo', UploadedFile::fake()->image('foto.jpg'))
-            ->set('thumbnail', UploadedFile::fake()->image('miniatura.jpg'))
-            ->call('savePhoto', $checkpoint->steps[0]->id, null);
+        $this->uploadCheckpointPhoto($checkpoint, $checkpoint->steps[0])->assertOk();
+
+        return $this->stepForm($checkpoint);
     }
 }

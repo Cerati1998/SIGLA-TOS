@@ -28,7 +28,7 @@
     $mayStartReinspection = \Illuminate\Support\Facades\Gate::allows(\App\Enums\Permission::CheckpointsStartReinspection->value);
 @endphp
 
-<div x-data="checkpointSteps({ total: {{ $hasFinal ? $total + 1 : $total }}, container: @js($container), closed: @js($closed) })" data-start="{{ $start }}"
+<div x-data="checkpointSteps({ total: {{ $hasFinal ? $total + 1 : $total }}, container: @js($container), closed: @js($closed), group: 'checkpoint-{{ $checkpoint->id }}', url: @js(route('intranet.checkpoint-photos.store', $checkpoint)), sections: @js($photoSteps->mapWithKeys(fn ($step) => [$step->id => $step->section->name])) })" data-start="{{ $start }}"
     class="flex flex-col gap-4 max-md:pb-28">
 
     <input type="file" accept="image/*" capture="environment" x-ref="camera" x-on:change="captured" class="hidden" aria-hidden="true" tabindex="-1">
@@ -132,7 +132,7 @@
                     @if ($reinspectionMarks->isNotEmpty() && $mayStartReinspection)
                         <flux:button x-show="current === {{ $finalIndex }}" x-cloak x-on:click="$openModal('reinspection-start')" :disabled="! $canStartReinspection" class="border-0! bg-highlight! text-white!">Iniciar reinspección</flux:button>
                     @else
-                        <flux:button variant="primary" x-show="current === {{ $finalIndex }}" x-cloak wire:click="finish" wire:loading.attr="disabled" wire:target="finish" :disabled="! $canFinish">Finalizar y cerrar</flux:button>
+                        <flux:button variant="primary" x-show="current === {{ $finalIndex }}" x-cloak x-on:click="finish" wire:loading.attr="disabled" wire:target="finish" :disabled="! $canFinish">Finalizar y cerrar</flux:button>
                     @endif
                 @endunless
             </div>
@@ -153,7 +153,7 @@
                     Iniciar reinspección
                 </button>
             @else
-                <button type="button" x-show="current === {{ $finalIndex }}" x-cloak wire:click="finish" wire:loading.attr="disabled" wire:target="finish" @disabled(! $canFinish)
+                <button type="button" x-show="current === {{ $finalIndex }}" x-cloak x-on:click="finish" wire:loading.attr="disabled" wire:target="finish" @disabled(! $canFinish)
                     class="inline-flex h-13 items-center justify-center gap-2 rounded-control bg-brand text-base font-medium text-white disabled:opacity-50">
                     Finalizar y cerrar
                 </button>
@@ -222,8 +222,8 @@
 
 @script
 <script>
-    Alpine.data('checkpointSteps', ({ total, container, closed }) => ({
-        ...window.photoUploads(container),
+    Alpine.data('checkpointSteps', ({ total, container, closed, group, url, sections }) => ({
+        ...window.photoUploads({ container, group, target: (stepId) => ({ url, fields: { step_id: stepId }, label: sections[stepId] ?? 'Fotos extra' }) }),
         current: 0,
         total,
         closed,
@@ -238,6 +238,7 @@
          */
         init() {
             this.current = Number(this.$el.dataset.start);
+            this.showPhotosWhenSaved();
         },
 
         go(index) {
@@ -249,6 +250,12 @@
         previous() {
             if (this.current > 0) {
                 this.go(this.current - 1);
+            }
+        },
+
+        finish() {
+            if (this.$store.photoQueue.readyToClose(this.group)) {
+                this.$wire.finish();
             }
         },
 

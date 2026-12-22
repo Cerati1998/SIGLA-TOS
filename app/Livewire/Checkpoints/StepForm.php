@@ -2,11 +2,10 @@
 
 namespace App\Livewire\Checkpoints;
 
-use App\Actions\Checkpoints\AddCheckpointPhoto;
 use App\Actions\Checkpoints\CloseCheckpoint;
 use App\Actions\Checkpoints\DeleteCheckpointPhoto;
+use App\Actions\Checkpoints\FindCheckpointLock;
 use App\Actions\Checkpoints\MarkCheckpointSeries;
-use App\Actions\Checkpoints\ReplaceCheckpointPhoto;
 use App\Enums\CheckpointSectionKind;
 use App\Enums\Permission;
 use App\Livewire\Attributes\RequiresPermission;
@@ -27,12 +26,10 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
-use Livewire\WithFileUploads;
 
 /**
  * The steps of the checkpoint of a unit (H34), one at a time, then the last step with the observations, the extra
- * photos, the summary and «Finalizar». The photos work as in the inspection (H18); a mark is saved when it is touched.
+ * photos, the summary and «Finalizar». The photos work as in the inspection (H18, T147); a mark is saved when it is touched.
  * Moving between the steps happens in the browser. A closed checkpoint is only read (criterion 11). With incorrect
  * series it starts a reinspection instead of closing (H35); while it waits for it, it is only read, and when the
  * reinspection is closed it shows only the verification steps with the new series: the second round.
@@ -48,20 +45,8 @@ use Livewire\WithFileUploads;
 #[RequiresPermission(Permission::CheckpointsRecord)]
 class StepForm extends Component
 {
-    use WithFileUploads;
-
     #[Locked]
     public Checkpoint $checkpoint;
-
-    /**
-     * The photo uploaded last, compressed in the browser, waiting to be saved in a step or as an extra one.
-     */
-    public ?TemporaryUploadedFile $photo = null;
-
-    /**
-     * The thumbnail of the uploaded photo, made in the browser.
-     */
-    public ?TemporaryUploadedFile $thumbnail = null;
 
     /**
      * The observations of the last step, saved when the field is left (criterion 7).
@@ -173,41 +158,11 @@ class StepForm extends Component
     }
 
     /**
-     * Save the uploaded photo in a photo step, or as an extra one without a step, as a new one or in the place of one of
-     * its photos (criteria 5 and 7). It answers true to the browser, which then takes the photo out of its queue.
+     * Show the photos that the browser uploaded in the background (T147).
      */
-    public function savePhoto(?int $stepId, ?int $replacedPhotoId, AddCheckpointPhoto $addPhoto, ReplaceCheckpointPhoto $replacePhoto): bool
+    public function showUploadedPhotos(): void
     {
-        if ($this->refusedBecauseClosed()) {
-            return false;
-        }
-
-        $this->validate([
-            'photo' => ['required', 'image', 'mimes:jpg,jpeg', 'max:3072'],
-            'thumbnail' => ['required', 'image', 'mimes:jpg,jpeg', 'max:512'],
-        ], [
-            'photo.*' => 'La foto no es válida. Tómala otra vez.',
-            'thumbnail.*' => 'La foto no es válida. Tómala otra vez.',
-        ]);
-
-        /** @var User $user */
-        $user = Auth::user();
-        $step = $stepId === null ? null : $this->photoStep($stepId);
-        /** @var TemporaryUploadedFile $photo */
-        $photo = $this->photo;
-        /** @var TemporaryUploadedFile $thumbnail */
-        $thumbnail = $this->thumbnail;
-
-        if ($replacedPhotoId === null) {
-            $addPhoto->handle($this->checkpoint, $step, $photo, $thumbnail, $user);
-        } else {
-            $replacePhoto->handle($this->photoOf($step, $replacedPhotoId), $photo, $thumbnail, $user);
-        }
-
-        $this->reset('photo', 'thumbnail');
         unset($this->steps, $this->extraPhotos);
-
-        return true;
     }
 
     /**
@@ -307,26 +262,19 @@ class StepForm extends Component
     }
 
     /**
-     * Refuse a change when the checkpoint was closed, even if the screen was opened before (criterion 11), or while it
-     * waits for a reinspection (H35).
+     * Refuse a change when the checkpoint cannot be edited any more, even if the screen was opened before.
      */
     private function refusedBecauseClosed(): bool
     {
-        $checkpoint = $this->checkpoint->refresh();
+        $lock = app(FindCheckpointLock::class)->handle($this->checkpoint->refresh());
 
-        if ($checkpoint->isClosed()) {
-            $this->dispatch('toast', icon: 'warning', title: 'Checkpoint cerrado', text: 'No se puede editar: el checkpoint ya está cerrado.');
-
-            return true;
+        if ($lock === null) {
+            return false;
         }
 
-        if ($checkpoint->isInReinspection()) {
-            $this->dispatch('toast', icon: 'warning', title: 'Checkpoint en reinspección', text: 'No se puede editar hasta que se cierre la reinspección.');
+        $this->dispatch('toast', icon: 'warning', title: $lock['title'], text: $lock['text']);
 
-            return true;
-        }
-
-        return false;
+        return true;
     }
 
     /**

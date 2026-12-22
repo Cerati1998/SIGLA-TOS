@@ -46,12 +46,12 @@
     @endforeach
 
     <div wire:ignore class="contents">
-        <template x-for="item in pendingOf(@js($stepId))" x-bind:key="item.key">
-            <button type="button" x-on:click="retry(item)" class="relative aspect-square overflow-hidden rounded-lg bg-control"
-                x-bind:class="item.status === 'failed' && 'ring-2 ring-danger'" x-bind:aria-label="label(item)">
+        <template x-for="item in pendingOf(@js($stepId))" x-bind:key="item.id">
+            <button type="button" x-on:click="$store.photoQueue.touch(item)" class="relative aspect-square overflow-hidden rounded-lg bg-control"
+                x-bind:class="item.status === 'rejected' && 'ring-2 ring-danger'" x-bind:aria-label="label(item)">
                 <img x-bind:src="item.url" alt="" class="absolute inset-0 size-full object-cover">
                 <span class="absolute inset-0 flex flex-col items-center justify-center gap-1.5 p-1.5 text-center text-xs font-medium text-white"
-                    x-bind:class="item.status === 'failed' ? 'bg-badge-danger-ink/75' : 'bg-ink/55'">
+                    x-bind:class="item.status === 'rejected' ? 'bg-badge-danger-ink/75' : 'bg-ink/55'">
                     <span x-text="label(item)"></span>
                     <span x-show="item.status === 'uploading'" class="h-1.25 w-[70%] overflow-hidden rounded-full bg-white/30">
                         <span class="block h-full bg-white" x-bind:style="`width: ${item.progress}%`"></span>

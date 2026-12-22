@@ -38,6 +38,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Tests\Concerns\UploadsPhotos;
 use Tests\TestCase;
 
 /**
@@ -46,7 +47,7 @@ use Tests\TestCase;
  */
 class ReinspectionTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, UploadsPhotos;
 
     private User $inspector;
 
@@ -190,21 +191,15 @@ class ReinspectionTest extends TestCase
         $this->startReinspection('Cinta rota.');
         $this->extras(['WXG900']);
 
-        $this->inspectionForm()->set('photo', UploadedFile::fake()->image('foto.jpg'))->set('thumbnail', UploadedFile::fake()->image('miniatura.jpg'))
-            ->call('savePhoto', $this->evaporators->id, null)
-            ->assertReturned(false);
+        $this->uploadInspectionPhoto($this->evaporators)->assertConflict();
 
         $this->replaceDevice('WXG900');
 
         $this->inspectionForm()
-            ->assertSeeText('Antes de la reinspección · 2')
-            ->set('photo', UploadedFile::fake()->image('foto.jpg'))->set('thumbnail', UploadedFile::fake()->image('miniatura.jpg'))
-            ->call('savePhoto', $this->evaporators->id, null)
-            ->assertReturned(true);
+            ->assertSeeText('Antes de la reinspección · 2');
+        $this->uploadInspectionPhoto($this->evaporators)->assertOk();
 
-        $this->inspectionForm()->set('photo', UploadedFile::fake()->image('foto.jpg'))->set('thumbnail', UploadedFile::fake()->image('miniatura.jpg'))
-            ->call('savePhoto', $this->fan->id, null)
-            ->assertReturned(false);
+        $this->uploadInspectionPhoto($this->fan)->assertConflict();
 
         $this->assertSame(['total' => 1, 'done' => 1], Reinspection::query()->sole()->progress());
     }
@@ -297,10 +292,8 @@ class ReinspectionTest extends TestCase
         Livewire::actingAs($this->inspector)->test(UnitPicker::class)->call('open', $this->certification->id);
         $checkpoint = Checkpoint::query()->sole()->load('steps');
 
-        $form = $this->checkpointFormOf($checkpoint)
-            ->set('photo', UploadedFile::fake()->image('foto.jpg'))
-            ->set('thumbnail', UploadedFile::fake()->image('miniatura.jpg'))
-            ->call('savePhoto', $checkpoint->steps[0]->id, null);
+        $this->uploadCheckpointPhoto($checkpoint, $checkpoint->steps[0])->assertOk();
+        $form = $this->checkpointFormOf($checkpoint);
 
         foreach ($marks as $serialNumber => $isCorrect) {
             $form->call('mark', CheckpointMark::query()->where('security_device_id', $this->serial($serialNumber)->id)->sole()->id, $isCorrect);
@@ -348,9 +341,7 @@ class ReinspectionTest extends TestCase
 
     private function newPhoto(CertificationStep $step): void
     {
-        $this->inspectionForm()->set('photo', UploadedFile::fake()->image('foto.jpg'))->set('thumbnail', UploadedFile::fake()->image('miniatura.jpg'))
-            ->call('savePhoto', $step->id, null)
-            ->assertReturned(true);
+        $this->uploadInspectionPhoto($step)->assertOk();
     }
 
     private function assignments(): Testable

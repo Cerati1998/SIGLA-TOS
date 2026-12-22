@@ -16,13 +16,14 @@ class ReplaceCertificationPhoto
 {
     public function __construct(private PhotoStorage $photoStorage) {}
 
-    public function handle(CertificationPhoto $certificationPhoto, UploadedFile $photo, UploadedFile $thumbnail, User $uploader): CertificationPhoto
+    public function handle(CertificationPhoto $certificationPhoto, UploadedFile $photo, UploadedFile $thumbnail, User $uploader, ?string $uploadId = null): CertificationPhoto
     {
         $previous = $certificationPhoto->storedPhoto();
         $storedPhoto = $this->photoStorage->store($photo, $thumbnail, AddCertificationPhoto::directory($certificationPhoto->step));
 
         try {
             $certificationPhoto->forceFill([
+                'upload_id' => $uploadId,
                 'path' => $storedPhoto->path,
                 'thumbnail_path' => $storedPhoto->thumbnailPath,
                 'uploaded_by' => $uploader->id,

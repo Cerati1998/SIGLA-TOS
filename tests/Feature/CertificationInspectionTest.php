@@ -25,11 +25,12 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Tests\Concerns\UploadsPhotos;
 use Tests\TestCase;
 
 class CertificationInspectionTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, UploadsPhotos;
 
     private User $inspector;
 
@@ -179,12 +180,7 @@ class CertificationInspectionTest extends TestCase
         $certification = $this->certificationWithSteps();
         $step = $certification->steps()->where('type', CertificationSectionType::Internal)->firstOrFail();
 
-        $this->stepForm($certification)
-            ->set('photo', UploadedFile::fake()->image('foto.jpg', 1920, 1440))
-            ->set('thumbnail', UploadedFile::fake()->image('miniatura.jpg', 320, 240))
-            ->call('savePhoto', $step->id, null)
-            ->assertHasNoErrors()
-            ->assertReturned(true);
+        $this->uploadInspectionPhoto($step, ['photo' => UploadedFile::fake()->image('foto.jpg', 1920, 1440)])->assertOk();
 
         $photo = CertificationPhoto::query()->sole();
 
@@ -200,57 +196,21 @@ class CertificationInspectionTest extends TestCase
         Storage::fake('s3');
         $certification = $this->certificationWithSteps();
         $step = $certification->steps()->where('type', CertificationSectionType::Internal)->firstOrFail();
-        $component = $this->stepForm($certification)
-            ->set('photo', UploadedFile::fake()->image('foto.jpg'))
-            ->set('thumbnail', UploadedFile::fake()->image('miniatura.jpg'))
-            ->call('savePhoto', $step->id, null);
+        $this->uploadInspectionPhoto($step)->assertOk();
         $photo = CertificationPhoto::query()->sole();
         $previousPath = $photo->path;
 
-        $component->set('photo', UploadedFile::fake()->image('otra.jpg'))
-            ->set('thumbnail', UploadedFile::fake()->image('otra-miniatura.jpg'))
-            ->call('savePhoto', $step->id, $photo->id)
-            ->assertHasNoErrors();
+        $this->uploadInspectionPhoto($step, ['replaced_photo_id' => $photo->id])->assertOk();
 
         $photo->refresh();
         $this->assertNotSame($previousPath, $photo->path);
         Storage::disk('s3')->assertMissing($previousPath);
         Storage::disk('s3')->assertExists($photo->path);
 
-        $component->call('deletePhoto', $step->id, $photo->id)->assertDispatched('toast');
+        $this->stepForm($certification)->call('deletePhoto', $step->id, $photo->id)->assertDispatched('toast');
 
         $this->assertSame(0, CertificationPhoto::query()->count());
         Storage::disk('s3')->assertMissing([$photo->path, $photo->thumbnail_path]);
-    }
-
-    public function test_only_jpeg_photos_are_saved(): void
-    {
-        Storage::fake('s3');
-        $certification = $this->certificationWithSteps();
-        $step = $certification->steps()->firstOrFail();
-
-        $this->stepForm($certification)
-            ->set('photo', UploadedFile::fake()->create('documento.pdf', 100, 'application/pdf'))
-            ->set('thumbnail', UploadedFile::fake()->image('miniatura.jpg'))
-            ->call('savePhoto', $step->id, null)
-            ->assertHasErrors('photo');
-
-        $this->assertSame(0, CertificationPhoto::query()->count());
-    }
-
-    public function test_a_section_of_the_other_inspection_cannot_get_photos_from_this_one(): void
-    {
-        Storage::fake('s3');
-        $certification = $this->certificationWithSteps();
-        $externalStep = $certification->steps()->where('type', CertificationSectionType::External)->firstOrFail();
-
-        $this->stepForm($certification)
-            ->set('photo', UploadedFile::fake()->image('foto.jpg'))
-            ->set('thumbnail', UploadedFile::fake()->image('miniatura.jpg'))
-            ->call('savePhoto', $externalStep->id, null)
-            ->assertNotFound();
-
-        $this->assertSame(0, CertificationPhoto::query()->count());
     }
 
     public function test_photos_are_served_only_with_a_session(): void

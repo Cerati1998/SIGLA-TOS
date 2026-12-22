@@ -16,6 +16,7 @@ import './kit-scanner';
 import './barcode-scanner';
 import './photo-capture';
 import './photo-field';
+import './photo-queue';
 import './photo-uploads';
 import './map-view';
 import './chart-view';

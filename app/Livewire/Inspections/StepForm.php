@@ -2,10 +2,9 @@
 
 namespace App\Livewire\Inspections;
 
-use App\Actions\Certifications\AddCertificationPhoto;
 use App\Actions\Certifications\DeleteCertificationPhoto;
+use App\Actions\Certifications\FindInspectionLock;
 use App\Actions\Certifications\ListExtraDevices;
-use App\Actions\Certifications\ReplaceCertificationPhoto;
 use App\Enums\CertificationSectionType;
 use App\Enums\Permission;
 use App\Livewire\Attributes\RequiresPermission;
@@ -13,22 +12,17 @@ use App\Models\Certification;
 use App\Models\CertificationPhoto;
 use App\Models\CertificationStep;
 use App\Models\Reinspection;
-use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\On;
 use Livewire\Component;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
-use Livewire\WithFileUploads;
 
 /**
  * The steps of the internal or the external inspection of a unit, one section at a time, where the inspector takes
- * its photos with the camera of the phone (H18). The photo arrives already compressed in the browser, with its
- * thumbnail; moving between the steps happens in the browser, and the server is called only to save or delete a
- * photo. A closed certification is only read, until it is reopened (H18, criterion 11). A device of a section can be
+ * its photos with the camera of the phone (H18). The photo queue of the browser uploads them in the background, outside
+ * this component (T147), which only shows and deletes them; moving between the steps happens in the browser. A closed certification is only read, until it is reopened (H18, criterion 11). A device of a section can be
  * replaced by an extra device of the unit, in its own window (H38); then the photos the section had no longer count.
  * In reinspection (H35, criteria 4 to 6) the certification stays closed and only its reopened sections of this
  * inspection are shown and edited: each incorrect series is replaced, and then the section takes its new photos.
@@ -41,23 +35,11 @@ use Livewire\WithFileUploads;
 #[RequiresPermission(Permission::CertificationsInspect)]
 class StepForm extends Component
 {
-    use WithFileUploads;
-
     #[Locked]
     public Certification $certification;
 
     #[Locked]
     public CertificationSectionType $type;
-
-    /**
-     * The photo uploaded last, compressed in the browser, waiting to be saved in a step.
-     */
-    public ?TemporaryUploadedFile $photo = null;
-
-    /**
-     * The thumbnail of the uploaded photo, made in the browser.
-     */
-    public ?TemporaryUploadedFile $thumbnail = null;
 
     /**
      * Get the sections of the inspection with their devices and photos, in their order.
@@ -144,47 +126,11 @@ class StepForm extends Component
     }
 
     /**
-     * Save the uploaded photo in a step, as a new one or in the place of one of its photos (criteria 5, 7 and 9).
-     * It answers true to the browser, which then takes the photo out of its upload queue.
+     * Show the photos that the browser uploaded in the background (T147).
      */
-    public function savePhoto(int $stepId, ?int $replacedPhotoId, AddCertificationPhoto $addPhoto, ReplaceCertificationPhoto $replacePhoto): bool
+    public function showUploadedPhotos(): void
     {
-        if ($this->refusedBecauseClosed($stepId)) {
-            return false;
-        }
-
-        if ($this->hasDevicesToReplace($stepId)) {
-            $this->dispatch('toast', icon: 'warning', title: 'Primero el dispositivo', text: 'Reemplaza la serie incorrecta antes de tomar las fotos nuevas.');
-
-            return false;
-        }
-
-        $this->validate([
-            'photo' => ['required', 'image', 'mimes:jpg,jpeg', 'max:3072'],
-            'thumbnail' => ['required', 'image', 'mimes:jpg,jpeg', 'max:512'],
-        ], [
-            'photo.*' => 'La foto no es válida. Tómala otra vez.',
-            'thumbnail.*' => 'La foto no es válida. Tómala otra vez.',
-        ]);
-
-        /** @var User $user */
-        $user = Auth::user();
-        $step = $this->step($stepId);
-        /** @var TemporaryUploadedFile $photo */
-        $photo = $this->photo;
-        /** @var TemporaryUploadedFile $thumbnail */
-        $thumbnail = $this->thumbnail;
-
-        if ($replacedPhotoId === null) {
-            $addPhoto->handle($step, $photo, $thumbnail, $user);
-        } else {
-            $replacePhoto->handle($this->photoOf($step, $replacedPhotoId), $photo, $thumbnail, $user);
-        }
-
-        $this->reset('photo', 'thumbnail');
         unset($this->steps);
-
-        return true;
     }
 
     /**
@@ -204,42 +150,20 @@ class StepForm extends Component
     }
 
     /**
-     * Refuse a change when the certification was closed, even if the screen was opened before (H18, criterion 11), or
-     * when the assignment of its kit was annulled (H32). In reinspection, a reopened section is edited (H35).
+     * Refuse a change when the section cannot be edited any more, even if the screen was opened before.
      */
     private function refusedBecauseClosed(int $stepId): bool
     {
-        $certification = $this->certification->refresh();
+        $lock = app(FindInspectionLock::class)->handle($this->certification->refresh(), $stepId);
         unset($this->reinspection);
 
-        if ($certification->isAnnulled()) {
-            $this->dispatch('toast', icon: 'warning', title: 'Asignación anulada', text: 'No se puede editar: se anuló la asignación de su kit.');
-
-            return true;
-        }
-
-        if (! $certification->isClosed()) {
+        if ($lock === null) {
             return false;
         }
 
-        if (in_array($stepId, $this->reinspection?->reopenedStepIds() ?? [], true)) {
-            return false;
-        }
-
-        $this->dispatch('toast', icon: 'warning', title: 'Certificación cerrada', text: 'No se puede editar. Para corregir sus fotos, reapertúrala desde Asignaciones.');
+        $this->dispatch('toast', icon: 'warning', title: $lock['title'], text: $lock['text']);
 
         return true;
-    }
-
-    /**
-     * Whether a reopened section still has an incorrect series to replace: its new photos come after it (H35).
-     */
-    private function hasDevicesToReplace(int $stepId): bool
-    {
-        return (bool) $this->reinspection?->devices()
-            ->where('certification_step_id', $stepId)
-            ->whereNull('security_device_replacement_id')
-            ->exists();
     }
 
     /**

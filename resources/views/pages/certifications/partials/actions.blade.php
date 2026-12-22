@@ -36,6 +36,7 @@
         container: @js($certification->container),
         reinspectionText: @js("{$certification->container} · {$reinspectionText}"),
         closeText: @js("La interna ({$progress['internal']['done']}/{$progress['internal']['total']}) y la externa ({$progress['external']['done']}/{$progress['external']['total']}) están completas. {$kitText}"),
+        photosAreIn() { return this.$store.photoQueue.readyToClose(`certification-${this.id}`); },
     }" @class(['flex items-center gap-1', '[&_a]:max-md:size-11 [&_button]:max-md:size-11' => $actionCount < 4])>
     @if ($actionCount >= 4)
         {{-- Four or more actions go in a menu, over the table (rule «Cuatro o más acciones de fila», T142). --}}
@@ -77,7 +78,7 @@
                     @endif
                 @elseif ($hasCloseAction && $status === CertificationStatus::InReinspection)
                     @if ($reinspectionCanClose)
-                        <flux:menu.item x-on:click="confirmAction('¿Cerrar la reinspección?', reinspectionText, () => $wire.closeReinspection(id))" wire:loading.attr="disabled" wire:target="closeReinspection" aria-label="Cerrar la reinspección de {{ $certification->container }}">
+                        <flux:menu.item x-on:click="confirmAction('¿Cerrar la reinspección?', reinspectionText, () => photosAreIn() && $wire.closeReinspection(id))" wire:loading.attr="disabled" wire:target="closeReinspection" aria-label="Cerrar la reinspección de {{ $certification->container }}">
                             <i class="fa-solid fa-lock fa-fw me-2.5 text-sm text-positive-600" aria-hidden="true"></i> Cerrar la reinspección
                         </flux:menu.item>
                     @else
@@ -91,7 +92,7 @@
                     @endif
                 @elseif ($hasCloseAction)
                     @if ($inspectionsComplete)
-                        <flux:menu.item x-on:click="confirmAction('¿Cerrar la certificación de ' + container + '?', closeText, () => $wire.close(id))" wire:loading.attr="disabled" wire:target="close" aria-label="{{ $closeLabel }} la certificación de {{ $certification->container }}">
+                        <flux:menu.item x-on:click="confirmAction('¿Cerrar la certificación de ' + container + '?', closeText, () => photosAreIn() && $wire.close(id))" wire:loading.attr="disabled" wire:target="close" aria-label="{{ $closeLabel }} la certificación de {{ $certification->container }}">
                             <i class="fa-solid fa-lock fa-fw me-2.5 text-sm text-brand" aria-hidden="true"></i> {{ $closeLabel }}
                         </flux:menu.item>
                     @else
@@ -149,7 +150,7 @@
             @if ($reinspectionCanClose)
                 <x-wire-button
                     positive
-                    x-on:click="confirmAction('¿Cerrar la reinspección?', reinspectionText, () => $wire.closeReinspection(id))"
+                    x-on:click="confirmAction('¿Cerrar la reinspección?', reinspectionText, () => photosAreIn() && $wire.closeReinspection(id))"
                     wire:loading.attr="disabled"
                     wire:target="closeReinspection"
                     title="Cerrar la reinspección"
@@ -173,7 +174,7 @@
             @if ($inspectionsComplete)
                 <x-wire-button
                     primary
-                    x-on:click="confirmAction('¿Cerrar la certificación de ' + container + '?', closeText, () => $wire.close(id))"
+                    x-on:click="confirmAction('¿Cerrar la certificación de ' + container + '?', closeText, () => photosAreIn() && $wire.close(id))"
                     wire:loading.attr="disabled"
                     wire:target="close"
                     title="{{ $closeLabel }}"

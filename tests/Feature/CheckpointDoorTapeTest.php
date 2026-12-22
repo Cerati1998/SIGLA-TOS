@@ -27,11 +27,11 @@ use App\Models\SecurityDeviceType;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use Tests\Concerns\UploadsPhotos;
 use Tests\TestCase;
 
 /**
@@ -41,7 +41,7 @@ use Tests\TestCase;
  */
 class CheckpointDoorTapeTest extends TestCase
 {
-    use RefreshDatabase;
+    use RefreshDatabase, UploadsPhotos;
 
     private User $inspector;
 
@@ -85,10 +85,7 @@ class CheckpointDoorTapeTest extends TestCase
 
         Livewire::actingAs($this->inspector)->test(UnitPicker::class)->call('open', $this->certification->id);
         $this->checkpoint = Checkpoint::query()->sole();
-        $this->form()
-            ->set('photo', UploadedFile::fake()->image('foto.jpg'))
-            ->set('thumbnail', UploadedFile::fake()->image('miniatura.jpg'))
-            ->call('savePhoto', $this->checkpoint->steps()->firstOrFail()->id, null);
+        $this->uploadCheckpointPhoto($this->checkpoint, $this->checkpoint->steps()->firstOrFail())->assertOk();
     }
 
     public function test_an_incorrect_door_tape_closes_the_checkpoint_only_with_an_observation(): void

@@ -5,8 +5,11 @@ namespace App\Providers;
 use App\Services\Monitoring\Gps24hmClient;
 use App\Services\Monitoring\MonitoringPlatform;
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -27,6 +30,15 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureRateLimiting();
+    }
+
+    /**
+     * Limit the photos that a user uploads per minute (T147), with room for an inspector who takes them in a row.
+     */
+    protected function configureRateLimiting(): void
+    {
+        RateLimiter::for('photo-uploads', fn (Request $request): Limit => Limit::perMinute(240)->by((string) $request->user()?->getAuthIdentifier()));
     }
 
     /**
