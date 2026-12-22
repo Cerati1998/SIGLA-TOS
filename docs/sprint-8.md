@@ -28,43 +28,50 @@ Propuesto por Claude Code, por confirmar: que ninguna foto tomada en una inspecc
 ## Tareas
 Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas nuevas siguen desde T147. Las horas son una propuesta de Claude Code.
 
-- [ ] **T147** · H18 y H34 · Mejorar la subida de fotos. Pedida por el usuario el 2026-12-22. Incluye:
+- [ ] **T147** · H18 y H34 · Mejorar la subida de fotos. Pedida por el usuario el 2026-12-22.
+
+  **Experiencia que debe lograr** (dicha por el usuario el 2026-12-22): apenas captura una foto, el inspector pasa a la siguiente sección sin preocuparse de si la anterior terminó de subir.
+
+  Incluye:
 
   **1. Que no se pierdan fotos**
-  - la cola se guarda en el teléfono (IndexedDB) y sigue sola al volver a la pantalla o recargarla;
+  - la foto se guarda en el teléfono (IndexedDB) apenas se captura, antes de comprimirla, y recién ahí cuenta como tomada;
+  - la cola sube en segundo plano desde cualquier pantalla de SIGLA, no solo la de la inspección, y sigue sola al recargar o volver a abrir SIGLA;
   - cada subida tiene un límite de tiempo: si se corta, no frena a las demás;
   - reintento automático, y al volver la red; tocar la foto para reintentar se mantiene;
-  - aviso antes de salir de la pantalla con fotos sin subir;
-  - contador «Faltan subir N fotos», y «En cola» en las que esperan, en vez de «Preparando…».
+  - cambiar de sección o de pantalla nunca espera ni pregunta; solo se avisa al cerrar o recargar la pestaña con fotos sin subir;
+  - contador discreto «Faltan subir N fotos», y «En cola» en las que esperan, en vez de «Preparando…».
 
   **2. Que suban más rápido**
   - una sola petición por foto, con su miniatura, a una ruta propia fuera de Livewire, con las mismas validaciones y permisos que hoy;
-  - 2 o 3 fotos a la vez;
+  - como máximo 2 fotos a la vez por teléfono, que baja a 1 y espera si el servidor responde lento o saturado;
+  - un límite de tiempo en el envío a S3, para no dejar procesos de PHP ocupados;
   - un identificador por foto, para que un reintento no la duplique;
   - un tope de subidas por minuto mayor que el actual.
 
   **Pruebas de la mejora**
   - automáticas, con PHPUnit: guardar una foto, repetir el mismo identificador sin duplicarla, y rechazarla sin permiso, si no es válida o con la certificación o el checkpoint cerrados;
-  - en el navegador, 20 fotos seguidas repartidas en varias secciones: con red normal, con red lenta, con un corte a la mitad, y saliendo y volviendo a la pantalla. En todas deben quedar guardadas las 20, sin repetidas y cada una en su sección;
+  - en el navegador, 20 fotos seguidas repartidas en varias secciones: con red normal, con red lenta, con un corte a la mitad, pasando de sección apenas se captura cada foto, y saliendo a otra pantalla y recargando. En todas deben quedar guardadas las 20, sin repetidas y cada una en su sección;
+  - carga: 10 inspectores a la vez con 20 fotos cada uno. Deben quedar las 200, y el resto de SIGLA debe seguir respondiendo;
   - comparar el tiempo total de las 20 fotos antes y después;
   - en un teléfono real, con la cámara, a cargo del usuario.
 
   Quién: el usuario con Claude Code. 3 h. Empieza cuando el usuario confirme el alcance y las suposiciones de abajo.
 
 ## Fuera de T147
-- Pasar el envío a S3 al worker, o subir directo del teléfono a S3: se evalúa después, con los tiempos medidos.
+- Pasar el envío a S3 al worker, o subir directo del teléfono a S3: se evalúa después, si la prueba de carga no pasa.
 - Las demás pantallas con una sola foto (descarte, reemplazo, anulación, dispositivos GPS y perfil), que no usan esta cola.
 - Recuperar las fotos ya perdidas: no llegaron al servidor.
 
 ## Suposiciones por confirmar
-1. Las fotos pendientes solo se suben con la pantalla de esa inspección o ese checkpoint abierta, en el mismo teléfono y navegador.
+1. Las fotos pendientes suben mientras SIGLA esté abierto y a la vista, en cualquier pantalla, en el mismo teléfono y navegador. Con el teléfono bloqueado o el navegador cerrado pueden pausarse, y siguen al volver a abrir SIGLA con la sesión iniciada.
 2. Las pendientes de otro usuario en el mismo teléfono no se suben con la cuenta de quien entra después.
 3. No se puede cerrar desde un teléfono que todavía tiene fotos de esa unidad sin subir. El servidor no puede saber de las que quedan en otro teléfono.
 4. Si la certificación o el checkpoint se cierra antes de que suban, esas fotos no se guardan y la pantalla lo avisa.
 
 ## Riesgos
 - **El teléfono puede borrar lo guardado** si se queda sin espacio o el usuario limpia los datos del navegador. En modo incógnito se pierde al cerrar.
-- **Más subidas a la vez cargan más al servidor.** Por eso el máximo de 2 o 3 y la medición.
+- **Más subidas a la vez cargan más al servidor.** Por eso el máximo de 2 y la prueba de carga. Falta saber cuántos procesos PHP permite producción (`pm.max_children`, en MultiPHP Manager de cPanel).
 
 ## Temas a resolver durante el sprint
 - Confirmar el Sprint Goal, el cierre, la capacidad y las horas.
