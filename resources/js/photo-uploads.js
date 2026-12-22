@@ -14,6 +14,7 @@ window.photoUploads = ({ container, group, target }) => ({
     capturing: null,
     refreshTimer: null,
     onPhotoSaved: null,
+    refreshing: null,
 
     pendingOf(stepId) {
         return this.$store.photoQueue.of(this.group, stepId ?? 'extra');
@@ -72,6 +73,9 @@ window.photoUploads = ({ container, group, target }) => ({
         this.onPhotoSaved = () => {
             this.refreshTimer ??= setTimeout(() => this.showSavedPhotos(), REFRESH_MS);
         };
+        this.$wire.$interceptMessage('showUploadedPhotos', ({ message }) => {
+            this.refreshing = message;
+        });
         this.$store.photoQueue.watch(this.group, this.onPhotoSaved);
     },
 
@@ -89,6 +93,7 @@ window.photoUploads = ({ container, group, target }) => ({
             return;
         } finally {
             this.refreshTimer = null;
+            this.refreshing = null;
         }
 
         if (this.$store.photoQueue.mine.some((item) => item.group === this.group && item.status === 'saved')) {
@@ -96,8 +101,12 @@ window.photoUploads = ({ container, group, target }) => ({
         }
     },
 
+    /**
+     * Leaving the screen drops the answer on its way, which would be drawn on a screen that is gone.
+     */
     destroy() {
         clearTimeout(this.refreshTimer);
+        this.refreshing?.cancel();
         this.$store.photoQueue.unwatch(this.group, this.onPhotoSaved);
     },
 });

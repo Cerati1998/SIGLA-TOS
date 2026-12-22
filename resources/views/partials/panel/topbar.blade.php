@@ -19,9 +19,9 @@
             <x-feather name="align-left" class="size-6" />
         </flux:button>
 
-        <x-panel.photo-queue class="max-md:order-3 max-md:ms-auto md:ms-auto" />
+        <x-panel.photo-queue class="md:ms-auto" />
 
-        <flux:dropdown position="bottom" align="end" class="max-md:order-4">
+        <flux:dropdown position="bottom" align="end" class="max-md:order-3 max-md:ms-auto">
             <button type="button" aria-label="Menú de usuario" class="flex size-11 cursor-pointer items-center justify-center">
                 <img src="{{ auth()->user()->profilePhotoUrl() }}" alt="" class="size-10 rounded-card bg-brand/10 object-cover">
             </button>

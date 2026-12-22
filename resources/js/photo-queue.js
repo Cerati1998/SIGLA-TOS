@@ -12,7 +12,7 @@ import { photoStore } from './photo-store';
  * `group` is the unit of the photo (`certification-5`, `checkpoint-3`) and `slot` its place on the screen.
  */
 const MAX_PARALLEL = 2;
-const SLOW_ANSWER_MS = 8000;
+const SLOW_ANSWER_MS = 3000;
 const STALLED_MS = 45000;
 const ANSWER_MS = 100000;
 const RETRY_SECONDS = [2, 5, 10, 20, 30, 60];
@@ -391,6 +391,11 @@ const queue = {
         this.failures = 0;
         this.online = true;
         this.adapt(answeredIn < SLOW_ANSWER_MS);
+
+        // Leave the server free for the other screens as long as it took to answer.
+        if (answeredIn >= SLOW_ANSWER_MS) {
+            this.pausedUntil = Date.now() + answeredIn;
+        }
 
         unkept.delete(item.id);
         await photoStore.delete(item.id).catch(() => {});
