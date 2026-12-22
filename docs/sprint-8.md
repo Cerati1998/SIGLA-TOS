@@ -65,7 +65,7 @@ Marca de avance: `[ ]` pendiente, `[x]` terminada. Las tareas nuevas siguen desd
   - 10 inspectores con 20 fotos cada uno, todas de golpe: las 200 en 65 s; otra pantalla tarda 1.5 s de mediana y 5.4 s en el peor momento.
 
   **Pendiente para cerrar T147** (código en la rama `feature/T147-subida-de-fotos`):
-  - la prueba en un teléfono real y el visto bueno del usuario, antes de abrir el PR;
+  - la prueba en un teléfono real y el visto bueno del usuario: se harán en producción, después del merge (decisión del usuario del 2026-12-22);
   - aprobar en el lienzo el aviso «Faltan subir N fotos» (página E5, puesto el 2026-12-22): se construyó sin ese paso;
   - revisar `pm.max_children` en producción;
   - al desplegar, correr la migración que agrega `upload_id` a las dos tablas de fotos.
